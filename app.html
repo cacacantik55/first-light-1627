@@ -197,6 +197,10 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 .gateList{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:14px}
 .gateList li::before{content:"✓ ";color:var(--planet);font-weight:800}
 .gateList li.fail::before{content:"✕ ";color:var(--kind)}
+.liveWrap{display:inline-flex;align-items:center;gap:7px}
+.liveDot{width:9px;height:9px;border-radius:50%;background:#2e9e4f;box-shadow:0 0 0 0 rgba(46,158,79,.45);animation:livePulse 2s infinite}
+.liveDot.stale{background:#c98a1b;animation:none}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(46,158,79,.45)}70%{box-shadow:0 0 0 8px rgba(46,158,79,0)}100%{box-shadow:0 0 0 0 rgba(46,158,79,0)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <a class="skip" href="#edition">Skip to today's edition</a>
@@ -220,7 +224,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <p class="lede" id="lede">Five verified good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
 <div class="cta"><a class="btn primary" href="#edition">Start today's five</a><a class="btn" href="/places">Spin the globe</a><a class="btn" href="/proven">Proven on-chain</a></div>
 </div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
-<div class="globeCap">Drag to spin · lit by the real sunrise line</div></div></div>
+<div class="globeCap" id="globeCap">Drag to spin · lit by the real sunrise line</div></div></div>
 <div class="arc" aria-hidden="true" id="arc">
 <svg viewBox="0 0 1000 74" preserveAspectRatio="none"><path d="M0,54 Q500,-46 1000,54" fill="none" stroke="#d8d0c2" stroke-width="1.5" stroke-dasharray="3 6"/></svg>
 <div class="horizon"></div><div id="sunDot"></div><div id="edDots"></div>
@@ -231,6 +235,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span><b id="countryCount">…</b> countries</span>
 <span><b id="srcCount">…</b> publishers answering</span>
 <span><b id="rejCount">…</b> kept out at the gate</span>
+<span class="liveWrap"><span class="liveDot" id="liveDot" aria-hidden="true"></span><b id="liveStatus">Live</b></span>
 <span>Updated <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
@@ -327,7 +332,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <section aria-labelledby="howH"><h2 id="howH">Method, and who is behind this</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The CDN caches for 30 minutes and the page re-checks every 10 minutes, so fresh stories keep appearing after the bounty ends with nobody pressing anything.</p></div>
+<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and edition update in place the moment a new story lands. Nobody has to press anything, day or night.</p></div>
 <div class="panel"><h3>Five gates, shown</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
 <div class="panel"><h3>How ranking works</h3><p>Brightest is arithmetic, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, fresh first, varied by category and country, ordered east to west.</p></div>
 <div class="panel"><h3>What we do not do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>

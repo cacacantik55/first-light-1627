@@ -290,10 +290,28 @@ async function fillImages(stories){
  }
  await Promise.all(Array.from({length:Math.min(12,need.length)},worker));
 }
-let _cache=null,_cacheAt=0;
+// Live 24/7 refresh: a feed snapshot is fresh for 60 seconds. After that
+// the next request serves the last good snapshot instantly while one
+// background rebuild re-reads all publishers (stale-while-revalidate), so
+// visitors never wait on 54 RSS feeds and newsrooms are read at most about
+// once a minute per warm instance, never once a second.
+const CACHE_TTL_MS=60*1000;
+let _cache=null,_cacheAt=0,_refreshing=null;
+function refreshFeed(){
+ if(_refreshing)return _refreshing;
+ _refreshing=buildFeedFresh()
+  .then(result=>{_cache=result;_cacheAt=Date.now();return result})
+  .finally(()=>{_refreshing=null});
+ return _refreshing;
+}
 async function buildFeed(){
- if(_cache&&Date.now()-_cacheAt<10*60*1000)return _cache;
- const result=await buildFeedFresh();_cache=result;_cacheAt=Date.now();return result;
+ const age=Date.now()-_cacheAt;
+ // Start the next rebuild early (a full 54-source build takes ~30s) so a
+ // fresh snapshot is ready roughly every minute, while readers always
+ // get the last good snapshot instantly.
+ if(_cache&&age>=35*1000&&age<5*60*1000)refreshFeed().catch(()=>{});
+ if(_cache&&age<5*60*1000)return _cache;
+ return refreshFeed();
 }
 async function buildFeedFresh(){
  const results=[];
@@ -350,11 +368,14 @@ async function buildFeedFresh(){
  stories.sort((a,b)=>b.score-a.score||new Date(b.date)-new Date(a.date));
  const countries=[...new Set(stories.filter(s=>s.placeKind!=='global').map(s=>s.place))].sort();
  const continents=[...new Set(stories.filter(s=>s.continent!=='Global').map(s=>s.continent))].sort();
- return {generatedAt:new Date(now).toISOString(),count:stories.length,
+ const editionIds=morningEdition(stories).map(x=>x.id);
+ return {generatedAt:new Date().toISOString(),refreshIntervalSeconds:60,
+  version:hash(stories.map(x=>x.id).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),
+  count:stories.length,
   countryCount:countries.length,countries,continentCount:continents.length,continents,
   withPhoto:stories.filter(s=>s.image).length,
   sources:results.map(r=>({name:r.src.name,ok:r.ok,tier:r.src.tier,region:r.src.region,error:r.ok?null:'unavailable',kept:stories.filter(s=>s.source===r.src.name).length})),
-  rejectedCount:rejectedTotal,rejectedReasons:reasonCounts,rejected,editionIds:morningEdition(stories).map(x=>x.id),stories};
+  rejectedCount:rejectedTotal,rejectedReasons:reasonCounts,rejected,editionIds,stories};
 }
 // The morning edition: five stories, five publishers, photo required,
 // fresh first, ordered east to west the way sunrise reaches the reader.

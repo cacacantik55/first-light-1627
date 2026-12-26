@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
   const safe=JSON.stringify(data).replace(/</g,'\\u003c');
   const out=html.replace('<script>','<script>window.__FEED__='+safe+'</script>\n<script>');
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=300');
   res.status(200).send(out);
  }catch(e){
   res.setHeader('Location','/app.html');res.status(302).send('');

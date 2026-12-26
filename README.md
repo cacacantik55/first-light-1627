@@ -44,8 +44,12 @@ it ends too: no infinite scroll, no outrage refill.
   multi-country stories are honestly Global, and publisher-base labels
   say so. Only real countries count toward the country total.
 - `api/home.js` server-renders the first paint with today's feed already
-  inside the page. The CDN caches for 30 minutes; the page re-checks
-  every 10 minutes, so fresh stories keep appearing after the bounty ends.
+  inside the page. The site runs 24/7: the feed snapshot is rebuilt about
+  every minute (60s CDN cache, stale-while-revalidate, ETag 304s), the
+  open page checks every 60 seconds without reloading, and the globe
+  markers, counters and edition update in place when a new story lands.
+  The globe itself rotates continuously and its sunrise terminator
+  follows the real UTC clock every second.
 - Contribute at `/submit`: the same five gates run on the server
   (`api/submit.js`), passing earns a queue ticket, then a prefilled GitHub
   issue carries it into the public queue. Nothing auto-publishes.

@@ -3,13 +3,13 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // The shareable morning card: today's five headlines on one page,
 // so the ritual itself can be shared, not only single stories.
 module.exports=async(req,res)=>{
- const d=await buildFeed();const ed=morningEdition(d.stories);
+ const d=await buildFeed();const ed=(d.editionIds&&d.editionIds.length?d.editionIds.map(id=>d.stories.find(x=>x.id===id)).filter(Boolean):morningEdition(d.stories));
  const host=req.headers.host,base='https://'+host;
  const date=new Date(d.generatedAt).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  const pubs=new Set(ed.map(s=>s.source)).size,cats=new Set(ed.map(s=>s.category)).size,conts=new Set(ed.filter(s=>s.continent!=='Global').map(s=>s.continent)).size,countries=new Set(ed.filter(s=>s.placeKind!=='global').map(s=>s.place)).size;
  const desc='Five good things that happened while you slept: '+ed.map(s=>s.title).join(' · ');
  res.setHeader('Content-Type','text/html; charset=utf-8');
- res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=3600');
+ res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=300');
  res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>First Light morning card · ${esc(date)}</title><meta name="description" content="${esc(desc.slice(0,300))}">
@@ -47,6 +47,7 @@ small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}</style></head>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition')}">WhatsApp</a>
 <button class="btn ghost" id="shareBtn" type="button">Copy link</button></p>
 <p><small id="shareStatus" role="status"></small></p>
+<p><small id="liveNote">● Live · checking for fresher good news every minute…</small></p>
 <script>
 document.getElementById('shareBtn').onclick=async()=>{
  const url=location.href;
@@ -60,6 +61,20 @@ document.getElementById('shareBtn').onclick=async()=>{
   else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url}catch{st.textContent='Copy this link: '+url}}
  }
 };
+(function(){
+ var current=${JSON.stringify(ed.map(s=>s.id))};
+ var note=document.getElementById('liveNote');
+ function check(){
+  fetch('/api/feed',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+   if(!d)return;
+   var ids=d.editionIds||[];
+   if(ids.join(',')!==current.join(',')){note.textContent='● Live · a fresher edition just landed, updating…';location.reload();return}
+   note.textContent='● Live · checked '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC · next check in a minute';
+  }).catch(function(){note.textContent='● Live · reconnecting…'});
+ }
+ setInterval(function(){if(!document.hidden)check()},60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+})();
 </script>
 <p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · every headline links to its original publisher</small></p>
 </main></body></html>`)};

@@ -6,6 +6,7 @@ const FLAGS={'Indonesia':'🇮🇩','India':'🇮🇳','Bhutan':'🇧🇹','Sing
 const CATCOLOR={'Planet':'#2e6b3e','Kindness':'#b23a48','Breakthroughs':'#3b4a8c','Community':'#9a5b00','Culture & Joy':'#7a3e7a','Good Things':'#9c4512','All':'#1a1714'};
 let DATA=null,cat='All',placeFilter='All',savedOnly=false,EDITION=[];
 const openReceipts=new Set();
+const openSummaries=new Set();
 const plural=(n,w)=>n+' '+(n===1?w:w.endsWith('y')?w.slice(0,-1)+'ies':w+'s');
 const HOUR=new Date().getHours();
 const DAYPART=HOUR<11?'morning':HOUR<17?'afternoon':'evening';
@@ -25,7 +26,7 @@ function summaryBlock(s){
  const full=s.summary||s.excerpt||'';
  const lead=s.excerpt||full;
  const rest=full.length>lead.length?full.slice(lead.length).trim():'';
- return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}"><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
+ return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}" ${openSummaries.has(s.id)?'open':''}><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
 }
 function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Receipt · 5/5 gates passed · score ${s.score}</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></details>`}
 function passBox(s){return `<div class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}<br>
@@ -105,10 +106,11 @@ function feedList(){
   :sort==='east'?[...list].sort((a,b)=>b.lon-a.lon||b.score-a.score)
   :[...list].sort((a,b)=>b.score-a.score||new Date(b.date)-new Date(a.date));
 }
-function renderFeed(append){
+function renderFeed(append,keepCount){
  if(!DATA)return;
  if(!append){currentList=feedList();renderedCount=0;$('#grid').innerHTML=''}
- const next=currentList.slice(renderedCount,renderedCount+18);
+ const want=append?18:Math.max(18,keepCount||0);
+ const next=currentList.slice(renderedCount,renderedCount+want);
  if(next.length)$('#grid').insertAdjacentHTML('beforeend',next.map(card).join(''));
  renderedCount+=next.length;
  $('#empty').hidden=currentList.length>0;
@@ -134,11 +136,16 @@ function renderAtlas(){
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
- if(!globeState.selected&&places.length){
+ if(places.length){
   const want=new URLSearchParams(location.search).get('country');
-  const first=places.find(x=>x.place===want)||places[0];
-  selectCountry(first.place,!!want);
+  const keep=places.find(x=>x.place===globeState.selected);
+  const first=keep||places.find(x=>x.place===want)||places[0];
+  // Re-render the panel on every live refresh so counts and previews stay
+  // current, but never re-spin the globe under the reader.
+  selectCountry(first.place,!keep&&!!want);
  }
+ const cap=$('#globeCap');
+ if(cap)cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing · drag to spin · lit by the real sunrise line';
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport'); if(pp)pp.textContent=readPlaces.size?
@@ -164,7 +171,7 @@ function render(){
  $('#countryCount').textContent=DATA.countryCount;
  $('#srcCount').textContent=DATA.sources.filter(x=>x.ok).length+' / '+DATA.sources.length;
  $('#rejCount').textContent=DATA.rejectedCount;
- $('#updated').textContent=new Date(DATA.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+ $('#updated').textContent=new Date(DATA.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC';
  EDITION=(DATA.editionIds&&DATA.editionIds.length?DATA.editionIds.map(id=>all.find(x=>x.id===id)).filter(Boolean):morningEdition(all));
  if(EDITION.length<5)EDITION=morningEdition(all);
  if(EDITION.length){
@@ -202,7 +209,7 @@ function render(){
  const placeSel=$('#placeSel');
  placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('');
  $('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.tier)}</td><td>${x.ok?'answering':'unavailable right now'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
- renderAtlas();renderFiltered();renderFeed(false);
+ renderAtlas();renderFiltered();renderFeed(false,renderedCount);
 }
 document.addEventListener('click',async e=>{
  const placeBtn=e.target.closest('[data-place]');
@@ -247,22 +254,79 @@ document.addEventListener('change',e=>{
   localStorage.setItem('fl-streak-days',JSON.stringify([...days]));if(DATA)render()}
 });
 document.addEventListener('toggle',e=>{
- const d=e.target.closest&&e.target.closest('[data-receipt]');if(!d)return;
- d.open?openReceipts.add(d.dataset.receipt):openReceipts.delete(d.dataset.receipt);
+ const d=e.target.closest&&e.target.closest('[data-receipt]');
+ if(d){d.open?openReceipts.add(d.dataset.receipt):openReceipts.delete(d.dataset.receipt);return}
+ const sm=e.target.closest&&e.target.closest('[data-summary]');
+ if(sm)sm.open?openSummaries.add(sm.dataset.summary):openSummaries.delete(sm.dataset.summary);
 },true);
+// ---- Live 24/7 engine ----
+// The globe rotates every animation frame and the sunrise line follows the
+// real UTC clock. News itself is checked every 60 seconds (publishers do
+// not publish every second, and reading 54 newsrooms every second would
+// hammer them), with ETag revalidation so an unchanged minute costs a
+// tiny 304. New stories, globe markers, counters and the edition update
+// in place: no reload, scroll/filter/search/open receipts all preserved.
+const LIVE_MS=60*1000;
+let liveTimer=0,nextCheckAt=Date.now()+LIVE_MS,checking=false,liveFailures=0,lastVersion='';
+function setLive(text,stale){
+ const el=$('#liveStatus'),dot=$('#liveDot');
+ if(el)el.textContent=text;
+ if(dot)dot.classList.toggle('stale',!!stale);
+}
+function scheduleLive(delay){
+ clearTimeout(liveTimer);
+ nextCheckAt=Date.now()+delay;
+ liveTimer=setTimeout(()=>{if(document.hidden){scheduleLive(5000);return}load(false)},delay);
+}
 async function load(manual,btn){
+ if(checking)return;checking=true;
  const label=btn?btn.textContent:'';
  if(manual){$('#status').textContent='Checking publishers…';$('#edStatus').textContent='Checking publishers…';
   if(btn){btn.disabled=true;btn.textContent='Checking…'}}
- try{const r=await fetch('/api/feed');if(!r.ok)throw new Error(r.status);const fresh=await r.json();
-  if(fresh.generatedAt!==lastGeneratedAt){const y=window.scrollY;DATA=fresh;lastGeneratedAt=fresh.generatedAt;render();
-   if(manual)window.scrollTo(0,y)}
-  if(manual){const msg='Fresh good news loaded at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC.';
-   $('#status').textContent=msg;$('#edStatus').textContent=msg;}}
- catch(e){const msg=DATA?'Refresh failed, showing the last good edition.':'Publishers are slow right now. Tap Refresh in a moment.';
-  $('#status').textContent=msg;$('#edStatus').textContent=msg}
- finally{if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent=label}}
+ setLive('Live · checking…',false);
+ try{
+  const r=await fetch('/api/feed',{cache:'no-cache'});
+  if(r.status===304){liveFailures=0;scheduleLive(LIVE_MS);
+   if(manual){const msg='Already showing the freshest good news.';
+    $('#status').textContent=msg;$('#edStatus').textContent=msg}
+   return}
+  if(!r.ok)throw new Error(r.status);
+  const fresh=await r.json();
+  liveFailures=0;
+  const changed=fresh.generatedAt!==lastGeneratedAt||(fresh.version&&fresh.version!==lastVersion);
+  if(changed){
+   const oldIds=new Set(DATA?DATA.stories.map(x=>x.id):[]);
+   const landed=fresh.stories.filter(x=>!oldIds.has(x.id)).length;
+   const y=window.scrollY,active=document.activeElement;
+   const focusId=active&&active.id,selStart=active&&active.selectionStart,selEnd=active&&active.selectionEnd;
+   DATA=fresh;lastGeneratedAt=fresh.generatedAt;lastVersion=fresh.version||'';
+   render();window.scrollTo(0,y);
+   if(focusId){const el=document.getElementById(focusId);
+    if(el&&document.activeElement!==el){el.focus({preventScroll:true});
+     try{el.setSelectionRange(selStart,selEnd)}catch(e){}}}
+   if(landed>0&&oldIds.size){
+    const msg='● Live · '+plural(landed,'new good thing')+' just landed, globe and counters updated.';
+    $('#status').textContent=msg;$('#edStatus').textContent=msg;
+   }
+  }
+  scheduleLive(Math.max(15,(fresh.refreshIntervalSeconds||60))*1000);
+  if(manual){const msg='Fresh good news loaded at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC.';
+   $('#status').textContent=msg;$('#edStatus').textContent=msg}
+ }catch(e){
+  liveFailures++;
+  scheduleLive(Math.min(5*60*1000,LIVE_MS*Math.pow(2,Math.min(3,liveFailures-1))));
+  setLive('Live · reconnecting…',true);
+  const msg=DATA?'Refresh failed, showing the last good edition. Retrying automatically.':'Publishers are slow right now. Retrying automatically.';
+  $('#status').textContent=msg;$('#edStatus').textContent=msg;
+ }finally{
+  checking=false;
+  if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent=label}
+ }
 }
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&Date.now()>=nextCheckAt-1000)load(false)});
+window.addEventListener('focus',()=>{if(Date.now()>=nextCheckAt-1000)load(false)});
+window.addEventListener('online',()=>load(false));
 let qTimer=0;
 $('#q').oninput=()=>{$('#clearQ').hidden=!$('#q').value;clearTimeout(qTimer);qTimer=setTimeout(()=>renderFeed(false),160)};
 $('#clearQ').onclick=()=>{$('#q').value='';$('#clearQ').hidden=true;renderFeed(false);$('#q').focus()};
@@ -273,14 +337,21 @@ $('#savedBtn').onclick=()=>{savedOnly=!savedOnly;renderFeed(false)};
 $('#refresh').onclick=e=>load(true,e.currentTarget);
 $('#more').onclick=()=>renderFeed(true);
 $('#rejQ').oninput=e=>{if(DATA)renderRejected(e.target.value.trim().toLowerCase())};
-setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
-(function sun(){
- const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+// One-second heartbeat: UTC clock, sunrise dot and live countdown tick
+// every second even between the one-minute news checks.
+function tickClock(){
+ const now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  const t=Math.min(1,Math.max(0,(mins-300)/(1140-300)));
- const dot=$('#sunDot');dot.style.left=(4+t*92)+'%';
- dot.style.bottom=(20+Math.sin(t*Math.PI)*40)+'px';
- $('#localClock').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
-})();
+ const dot=$('#sunDot');
+ if(dot){dot.style.left=(4+t*92)+'%';dot.style.bottom=(20+Math.sin(t*Math.PI)*40)+'px'}
+ const clock=$('#localClock');
+ if(clock)clock.textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC';
+ if(!checking){
+  const secs=Math.max(0,Math.round((nextCheckAt-Date.now())/1000));
+  setLive(document.hidden?'Live · paused in background':'Live · next check in '+secs+'s',liveFailures>0);
+ }
+}
+setInterval(tickClock,1000);
 
 // ---- V7 globe: dot-matrix earth, drag to spin, real sunrise terminator ----
 const LAND_ROWS="............................#....##....####..#####################...............##.#...............................#................................./.........................####.#.##.#.#.###.........################................................##............#########.........###.#............../.......................###....#..#.##.#.#.#.........#############................................##.....#...###########.####...##...................../........####..............######...#..########......#.##########.#...................##..........##....##.###################################........./#.....######################......#.#..##...###......########.#..................##########..#..#.#####.##############################################/.###.##################################.....###.#....#######......###...........#########...##########################################################/...#....#############################..#.....#.#......####.........#...........####.#################################################################./......##############################.......##..........##....................#####..########################################################...####.../..........#.......##################......#######............................##.##..##################################################........#......./........#...........##################.....######.......................##....####..#################################################.......###......./.....................####################.########.....................#..#....#####################################################..#.....##......../......................###################.#########......................##..##########################################################.....#........#/......................#.########################...##.....................###########################################################.#.............../.......................#########################..........................################.#####.####################################.#.............../.......................#######################.#..........................######.######....###..####################################..#.............../.......................#######################.........................#####....#..####.....###..################################....#................/.......................#####################...........................####........##.##########.############################..#.....#................/........................###################............................###..........#..#########.#############################..#....#................/.........................##################.............................########..........###################################...#.###................./..........................###############..............................##########..##.....####################################...#..................../............................##########.##..............................########################.##############################......................../...........................#.#####.......#...........................####################.#####..############################........................./............................#.####...................................#####################.######...#..######################........................./...............................###......##..........................######################.#########....###################.........................../...............................####..##....#........................######################..########.....######...#####.............................../................................######.........#....................#######################.######.......#####....#####......#......................../....................................####............................#######################..####.........##........####.....#......................../.......................................#.........#..................##########################............##........#####....##......................./.......................................#....###......................########################.##...........#..........##............................../........................................##########...................###########################...........##.......#.........##....................../...........................................########....................####..##################.............#........#.....#.#......................../...........................................###########.........................################....................#.#....##........................../..........................................############.........................##############.......................###.####.#..#...................../.........................................###############.......................#############.........................#...###.#...##.................../.........................................##################.....................############..........................#......#..#######.............../.........................................###################....................###########..........................................###.#............/..........................................##################.....................##########...............................###.#......##.#....#......../...........................................#################.....................###########........................................................../...........................................################.....................############...#.................................###..#.............../............................................###############.....................############..##...............................#####..##........#...../.............................................##############.....................##########...###..............................##########............../..............................................############.......................########....##.............................#############......#....../..............................................############.......................#########...##...........................################............/..............................................#########..........................########.................................#################.........../.............................................##########..........................########..................................################.........../.............................................#########............................######...................................################.........../.............................................########..............................####....................................####....########.........../.............................................######........................................................................#.......#.#####............/............................................#######..................................................................................#####............/............................................#####...................................................................................................#./.............................................###........................................................................................#.........##../.............................................###.................................................................................................#..../...........................................####......................................................................................................./...........................................####......................................................................................................./............................................##....#.................................................................................................../.............................................##......................................................................................................./......................................................................................................................................................".split('/');
@@ -524,5 +595,9 @@ $('#addShare').onclick=async()=>{
  try{await navigator.clipboard.writeText(out.value);$('#addStatus').textContent='Submission text copied.'}
  catch{out.select();$('#addStatus').textContent='Select and copy the submission text above.'}
 };
-dayCopy();updateProg();
-if(window.__FEED__){DATA=window.__FEED__;lastGeneratedAt=DATA.generatedAt;render()}else load(false);
+dayCopy();updateProg();tickClock();
+if(window.__FEED__){
+ DATA=window.__FEED__;lastGeneratedAt=DATA.generatedAt;lastVersion=DATA.version||'';render();
+ const ageMs=Date.now()-new Date(DATA.generatedAt).getTime();
+ scheduleLive(Math.max(5000,LIVE_MS-(isNaN(ageMs)?0:ageMs)));
+}else load(false);
