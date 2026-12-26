@@ -49,24 +49,24 @@ module.exports=async(req,res)=>{
  const done=(ok,message,extra)=>res.status(ok?200:422).json({ok,message,gates,...(extra||{})});
  let host='';
  try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('protocol');host=parsed.hostname.replace(/^www\./,'')}catch{
-  gates.push({ok:false,label:'Gate 1 · original publisher',detail:'that link does not look like a real URL'});
+  gates.push({ok:false,label:'Check 1 of 5 · original publisher',detail:'that link does not look like a real URL'});
   return done(false,'Gate 1 failed: that link does not look like a real URL.');
  }
  if(AGGREGATORS.some(d=>host===d||host.endsWith('.'+d))){
-  gates.push({ok:false,label:'Gate 1 · original publisher',detail:host+' is a social feed or aggregator'});
+  gates.push({ok:false,label:'Check 1 of 5 · original publisher',detail:host+' is a social feed or aggregator'});
   return done(false,'Gate 1 failed: link the original story itself, not a social feed or aggregator.');
  }
  const known=SOURCES.some(s=>host===s.domain||host.endsWith('.'+s.domain));
- gates.push({ok:true,label:'Gate 1 · original publisher',
+ gates.push({ok:true,label:'Check 1 of 5 · original publisher',
   detail:known?host+' is a publisher we already read':host+' would be a new publisher for us'});
 
  const slug=decodeURIComponent(url).replace(/[-_/]+/g,' ');
  if(DOOM.test(slug+' '+why)){
-  gates.push({ok:false,label:'Gate 4 · no doom, outrage, sales or bait',detail:'the framing reads like doom or bait'});
+  gates.push({ok:false,label:'Check 4 of 5 · no doom, outrage, sales or bait',detail:'the framing reads like doom or bait'});
   return done(false,'Gate 4 failed: a clear good outcome, told plainly, please.');
  }
  if(why.length<25||!GOOD.test(why)){
-  gates.push({ok:false,label:'Gate 3 · clear good outcome',detail:'one honest sentence: who did what, and what changed'});
+  gates.push({ok:false,label:'Check 3 of 5 · clear good outcome',detail:'one honest sentence: who did what, and what changed'});
   return done(false,'Gate 3 failed: one honest sentence with a clear good outcome, please.');
  }
 
@@ -76,34 +76,34 @@ module.exports=async(req,res)=>{
   const r=await safeFetch(url);
   const type=r.headers.get('content-type')||'';
   if(type&&!/text\/html|application\/xhtml|text\/plain/i.test(type))throw new Error('content-type');
-  if(!r.ok){gates.push({ok:false,label:'Gate 2 · fresh and reachable',detail:'publisher answered HTTP '+r.status});
+  if(!r.ok){gates.push({ok:false,label:'Check 2 of 5 · fresh and reachable',detail:'publisher answered HTTP '+r.status});
    return done(false,'Gate 2 failed: the publisher page did not answer cleanly.');}
   const reader=r.body.getReader();let bytes=0;const chunks=[];while(bytes<200000){const{done,value}=await reader.read();if(done)break;chunks.push(value);bytes+=value.length}try{await reader.cancel()}catch(e){}const html=Buffer.concat(chunks).toString('utf8').slice(0,200000);
   const m=html.match(/article:published_time["'][^>]+content=["']([^"']+)["']/i)
     ||html.match(/"datePublished"\s*:\s*"([^"]+)"/i);
   if(m){const age=(Date.now()-Date.parse(m[1]))/864e5;
-   if(age>30||age<-1){gates.push({ok:false,label:'Gate 2 · fresh within 30 days',detail:'published '+m[1].slice(0,10)});
+   if(age>30||age<-1){gates.push({ok:false,label:'Check 2 of 5 · fresh within 30 days',detail:'published '+m[1].slice(0,10)});
     return done(false,'Gate 2 failed: First Light keeps the last 30 days so the morning stays honest.');}
    freshDetail='published '+m[1].slice(0,10)+', inside 30 days';}
  }catch(e){
-  gates.push({ok:false,label:'Gate 2 · fresh and reachable',detail:'publisher did not answer in time'});
+  gates.push({ok:false,label:'Check 2 of 5 · fresh and reachable',detail:'publisher did not answer in time'});
   return done(false,'Gate 2 failed: the publisher page did not answer. Try again in a moment.');
  }
- gates.push({ok:true,label:'Gate 2 · fresh and reachable',detail:freshDetail});
+ gates.push({ok:true,label:'Check 2 of 5 · fresh and reachable',detail:freshDetail});
 
- gates.push({ok:true,label:'Gate 3 · clear good outcome',detail:'stated plainly in your sentence'});
- gates.push({ok:true,label:'Gate 4 · no doom, outrage, sales or bait',detail:'clean framing'});
+ gates.push({ok:true,label:'Check 3 of 5 · clear good outcome',detail:'stated plainly in your sentence'});
+ gates.push({ok:true,label:'Check 4 of 5 · no doom, outrage, sales or bait',detail:'clean framing'});
 
  try{
   const feed=await buildFeed();
   if(feed.stories.some(s=>s.link===url)){
-   gates.push({ok:false,label:'Gate 5 · not a duplicate',detail:'already in the feed'});
+   gates.push({ok:false,label:'Check 5 of 5 · not a duplicate',detail:'already in the feed'});
    return done(false,'Gate 5: that story is already in the feed. Good eye.');
   }
  }catch(e){/* duplicate check is best-effort */}
- gates.push({ok:true,label:'Gate 5 · not a duplicate',detail:'not in the current feed'});
+ gates.push({ok:true,label:'Check 5 of 5 · not a duplicate',detail:'not in the current feed'});
 
- return done(true,'All five gates passed.',{
+ return done(true,'All five checks passed.',{
   ticket:ticket(url,why),
   queuedAt:new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',
  });

@@ -56,14 +56,14 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,9vw,66px);li
 .lede{font-size:clamp(15.5px,4vw,18.5px);line-height:1.65;color:#4a4238;max-width:680px;margin:0}
 .lede strong{color:var(--ink)}
 .cta{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 4px}
-.arc{position:relative;height:74px;margin-top:10px}
+.arc{position:relative;height:88px;margin-top:10px}
 .arc svg{position:absolute;inset:0;width:100%;height:100%}
 .arc .horizon{position:absolute;left:0;right:0;bottom:20px;border-top:1.5px solid var(--line2)}
-.arc .tick{position:absolute;bottom:2px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+.arc .tick{position:absolute;bottom:0;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
 .arc .tick.l{left:0}.arc .tick.r{right:0}.arc .tick.c{left:50%;transform:translateX(-50%)}
 #sunDot{position:absolute;width:22px;height:22px;border-radius:50%;background:#d97706;transform:translate(-50%,50%)}
 .eddot{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);transform:translate(-50%,50%);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
-.arcLegend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.arcLegend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:8px}
 .arcLegend b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:9.5px;margin-right:5px;vertical-align:-3px}
 .counters{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line2);margin-top:8px;padding:11px 0 15px;font-size:12.5px;color:var(--muted)}
 .counters b{color:var(--ink)}
@@ -173,6 +173,7 @@ html[data-theme="dark"] .endband button,html[data-theme="dark"] .endband a.btn{b
 html[data-theme="dark"] .phwrap,html[data-theme="dark"] .noimg,html[data-theme="dark"] .skel{background:#2a241c}
 html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:#2c261e}
 html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
+html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px solid #55483a}html[data-theme="dark"] .proofStrip b{color:#f6c177}html[data-theme="dark"] .proofStrip a{color:#ffd9a0}
 #themeBtn{flex:0 0 auto;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:16px;line-height:1}
 /* ---- globe ---- */
 .heroGrid{display:grid;grid-template-columns:1fr;gap:6px}
@@ -285,7 +286,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="dateline"><span id="issueNo">Vol. sunrise · No doom · No infinite scroll</span><span id="localClock">UTC</span></div>
 <div class="heroGrid"><div>
 <h1 id="heroTitle">While you slept,<br>the world did<br>some good.</h1>
-<p class="lede" id="lede">Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
+<p class="lede" id="lede">Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows why we kept it. <strong>Then the feed ends.</strong></p>
 <div class="cta"><a class="btn primary" href="#edition">Start today's five</a><button type="button" id="swipeStart">Sunrise swipe</button><a class="btn" href="/places">Spin the globe</a><button type="button" id="installBtn" hidden>Install app</button></div>
 </div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
 <div class="globeCap" id="globeCap">Drag to spin · gold dashed line = where the sun is rising now</div></div></div>
@@ -296,7 +297,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 </div><div class="arcLegend" id="arcLegend" aria-label="Sunrise edition countries east to west"></div>
 <div class="counters">
 <span><b id="count">…</b> checked good stories kept</span>
-<span><b id="countryCount">…</b> countries</span>
+<span><b id="countryCount">…</b> countries named in stories</span>
 <span><b id="srcCount">…</b> publishers answering</span>
 <span><b id="rejCount">…</b> headlines kept out, with reasons</span>
 <span class="liveWrap"><span class="liveDot" id="liveDot" aria-hidden="true"></span><b id="liveStatus">Live</b></span>
@@ -306,7 +307,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span>Feed built <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
-</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>Saved</b> = your bookmarks on this phone only.</span></div></div></header>
+</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>Saved</b> = your bookmarks on this device only.</span></div></div></header>
 
 <main class="wrap">
 <!-- TODAY -->
@@ -321,12 +322,12 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div id="endBand"></div>
 </section>
 <section aria-labelledby="moreH"><h2 id="moreH">Latest arrivals</h2>
-<p class="sub">The newest good things first, checked every minute around the clock. When a publisher posts a new story that passes the gates, it lands here and on the globe without reloading. The full feed underneath keeps everything from the last 30 days, and it ends too.</p>
+<p class="sub">The newest good things first, checked every minute around the clock. When a publisher posts a new story that passes the five checks, it lands here and on the globe without reloading. The full feed underneath keeps everything from the last 30 days, and it ends too.</p>
 <div class="teaser" id="teaser"></div>
 <p style="margin-top:16px"><a class="btn primary" href="/feed">Open the full feed</a> <a class="btn" href="/places">Browse by country</a></p>
 </section>
 <section aria-labelledby="queueH"><h2 id="queueH">Dawn Queue: good things visitors sent us</h2>
-<p class="sub">Visitors can send a good thing through the same five gates. Tickets wait in public for a maintainer; nothing auto-publishes, and nobody has to make an account here.</p>
+<p class="sub">Visitors can send a good thing through the same five checks. Tickets wait in public for a maintainer; nothing auto-publishes, and nobody has to make an account here.</p>
 <div class="queueGrid" id="dawnQueue"><div class="queueCard"><p>Checking the public queue…</p></div></div>
 <p style="margin-top:14px"><a class="btn primary" href="/submit">Send a good thing</a> <a class="btn" href="https://github.com/cacacantik55/first-light-1627/issues">Open the public queue</a></p>
 </section>
@@ -336,7 +337,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div data-view="feed" hidden>
 <section id="feed" aria-labelledby="feedH">
 <h2 id="feedH">The full feed</h2>
-<p class="sub" id="feedSub">Everything that passed the gates in the last 30 days.</p>
+<p class="sub" id="feedSub">Everything that passed the five checks in the last 30 days.</p>
 <div class="controls-panel">
 <div class="chiprow"><div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
 <button id="refresh" type="button" aria-label="Check for new stories now" title="Check for new stories now"><span class="spin" aria-hidden="true">↻</span><span>Check new</span></button></div>
@@ -381,7 +382,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <!-- FILTERED -->
 <div data-view="filtered" hidden>
 <section aria-labelledby="receiptsH"><h2 id="receiptsH">Kept out, in public: what we rejected and why</h2>
-<p class="sub">Manufactured positivity is easy to fake, so the gate is public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
+<p class="sub">Manufactured positivity is easy to fake, so the checks are public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
 <div class="statgrid" id="rejStats"></div>
 <p><input type="text" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
 <div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
@@ -405,8 +406,8 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <section aria-labelledby="howH"><h2 id="howH">How it works, in plain words</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Where the news comes from</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
-<div class="panel"><h3>The five checks every story must pass</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
+<div class="panel"><h3>Where the news comes from</h3><p>Our server reads the public news feeds (RSS) of independent good-news publishers, plus a small set of regional news wires filtered by the same five checks. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
+<div class="panel"><h3>The five checks every story must pass</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open “Why we kept it” on any card and the checks it passed are right there.</p></div>
 <div class="panel"><h3>How “best first” is decided</h3><p>“Best first” is simple counting, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card names them as corroboration.</p></div>
 <div class="panel"><h3>What we never do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
 <div class="panel"><h3>Pass it on: do one small good thing</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
@@ -424,8 +425,8 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="panel"><form id="addForm">
 <label>Original story URL<input id="addUrl" type="url" required placeholder="https://…"></label>
 <label>Why is it good? <span class="sub">(one honest sentence)</span><textarea id="addWhy" rows="3" required placeholder="A stranger did X, and Y changed because of it."></textarea></label>
-<label>Category (optional)<select id="addCat" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card);color:var(--ink)"><option value="">Let the gate decide</option><option>Kindness</option><option>Planet</option><option>Breakthroughs</option><option>Community</option><option>Culture &amp; Joy</option></select></label>
-<button type="submit" class="on" id="addBtn">Send it to the gate</button>
+<label>Category (optional)<select id="addCat" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card);color:var(--ink)"><option value="">Let the checks decide</option><option>Kindness</option><option>Planet</option><option>Breakthroughs</option><option>Community</option><option>Culture &amp; Joy</option></select></label>
+<button type="submit" class="on" id="addBtn">Run the five checks</button>
 <div id="ticketBox"></div>
 <p class="status" id="addStatus" role="status"></p>
 <textarea id="addOut" rows="5" hidden readonly aria-label="Ready to submit text"></textarea>
@@ -439,7 +440,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <!-- SAVED -->
 <div data-view="saved" hidden>
 <section aria-labelledby="savedH"><h2 id="savedH">Your saved stories</h2>
-<p class="sub">Bookmarks live only in this browser on this phone. No account, nothing uploaded. Removing one can be undone straight away.</p>
+<p class="sub">Bookmarks live only in this browser on this device. No account, nothing uploaded. Removing one can be undone straight away.</p>
 <p class="status" id="savedStatus" role="status"></p>
 <div class="grid" id="savedGrid"></div>
 <p class="sub" id="savedEmpty" hidden>You have not saved anything yet. Tap <strong>Save</strong> on any story and it will wait for you here. <a class="btn" href="/feed">Browse all news</a></p>
@@ -449,7 +450,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <footer><div class="wrap">First Light · open source (MIT) · headlines, summaries and photos belong to their publishers and link back to them ·
 <a href="https://github.com/cacacantik55/first-light-1627">GitHub repo</a> ·
 <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> ·
-<a href="/method">How it works</a> · <a href="/proven">Proof on-chain</a> · <a href="/filtered">Kept out</a> · <a href="/rss.xml">RSS</a> · <a href="/edition">Morning card</a></div></footer>
+<a href="/method">How it works</a> · <a href="/proven">Proof on-chain</a> · <a href="/filtered">Kept out</a> · <a href="/rss.xml">RSS</a> · <a href="/edition">Morning card</a> · <a href="/">Today</a> · <a href="/feed">All news</a> · <a href="/places">Countries</a> · <a href="/submit">Send news</a> · <a href="/saved">Saved</a><br><span id="footerLive">Live · checking publishers every minute</span></div></footer>
 <div class="swipeOverlay" id="swipeOverlay" hidden role="dialog" aria-modal="true" aria-label="Sunrise swipe: today’s five good things">
 <div class="swipeTop"><span id="swipeCount">1 / 5</span><span>East to west</span><button type="button" id="swipeClose" class="ghost">Close</button></div>
 <div class="swipeCard" id="swipeCard"></div>

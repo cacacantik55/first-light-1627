@@ -18,7 +18,7 @@ const done=new Set(store('fl-done','[]'));
 const todayKey='fl-read-'+new Date().toDateString();
 const read=new Set(store(todayKey,'[]'));
 const readPlaces=new Set(store('fl-read-places','[]'));
-function age(h){if(h<1/12)return 'just now';if(h<1){const m=Math.max(1,Math.round(h*60));return m+(m===1?' minute ago':' minutes ago')}if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
+function age(h){if(h<1/12)return 'just now';if(h<1){const m=Math.max(1,Math.round(h*60));return m+(m===1?' minute ago':' minutes ago')}if(h<24){const hh=Math.max(1,Math.round(h));return hh+(hh===1?' hour ago':' hours ago')};const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
 function ageHoursLive(s){const t=new Date(s.date).getTime();return isNaN(t)?(s.ageHours||0):Math.max(0,(Date.now()-t)/36e5)}
 function utcTime(iso){const d=iso?new Date(iso):new Date();return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC'}
 function newestOf(list){return list&&list.length?list.reduce((a,b)=>new Date(b.date)>new Date(a.date)?b:a):null}
@@ -32,17 +32,18 @@ function updateFreshness(checkedIso){
  document.querySelectorAll('[data-age]').forEach(el=>{const s=byId[el.dataset.age];if(s)el.textContent=age(ageHoursLive(s))});
 }
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
-function placeholder(s){return `<div class="noimg" aria-hidden="true"><span>${CATMARK[s.category]||'☀'} ${esc(s.category)}<br><small>via ${esc(s.source)}</small></span></div>`}
+function placeholder(s){return `<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
 function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}"></div>`:placeholder(s)}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
+function stripTitleEcho(s,text){const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);const tw=norm(s.title).filter(w=>w.length>1),xw=String(text||'').split(/\s+/);let n=0,xi=0;while(n<tw.length&&xi<xw.length){const w=norm(xw[xi]).filter(v=>v.length>1)[0];if(!w){xi++;continue}if(w!==tw[n])break;n++;xi++}return n>=Math.min(6,tw.length)&&n>=Math.min(6,tw.length)?xw.slice(xi).join(' ').replace(/^[\s:—-]+/,''):text}
 function summaryBlock(s){
- const full=s.summary||s.excerpt||'';
- const lead=s.excerpt||full;
+ const full=stripTitleEcho(s,s.summary||s.excerpt||'');
+ const lead=stripTitleEcho(s,s.excerpt||full);
  const rest=full.length>lead.length?full.slice(lead.length).trim():'';
  return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}" ${openSummaries.has(s.id)?'open':''}><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
 }
 function alsoLine(s){return (s.alsoReportedBy||[]).length?`<p class="also">Also reported by ${s.alsoReportedBy.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(', ')}</p>`:''}
-function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why it is here · 5 checks passed · score ${s.score}/100</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
+function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why we kept it · 5 checks passed · freshness and outcome score ${s.score}/100</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
 function passBox(s){return `<div class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}<br>
 <label><input type="checkbox" data-done="${s.id}" ${done.has(s.id)?'checked':''}> I did this</label></div>`}
 function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions">
@@ -71,15 +72,15 @@ function ecard(s,i,lead){
 }
 function morningEdition(list){
  const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');
- const poolAll=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const poolAll=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
  const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
  const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
  const GOODC=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|celebrat\w+|donat\w+|gift\w*|support\w*|hope|joy|honou?r\w*)\b/gi;
- const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
+ const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[336,true,false],[9999,false,false]]){
+ for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
   for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
    if(varyCat&&cats.has(s.category))continue;
@@ -126,6 +127,13 @@ function feedList(){
   :sort==='east'?[...list].sort((a,b)=>b.lon-a.lon||b.score-a.score)
   :[...list].sort((a,b)=>b.score-a.score||new Date(b.date)-new Date(a.date));
 }
+function feedListBase(){
+ const all=allStories(),q=$('#q').value.trim().toLowerCase();
+ const edIds=new Set(EDITION.map(x=>x.id)),dedupe=!q&&!savedOnly&&placeFilter==='All';
+ return all.filter(x=>(placeFilter==='All'||x.place===placeFilter)&&(!savedOnly||savedIds.has(x.id))&&
+  (!dedupe||!edIds.has(x.id))&&
+  (!q||(x.title+' '+(x.summary||x.excerpt)+' '+x.place+' '+x.continent+' '+x.source+' '+x.category).toLowerCase().includes(q)));
+}
 function renderFeed(append,keepCount){
  if(!DATA)return;
  if(!append){currentList=feedList();renderedCount=0;$('#grid').innerHTML=''}
@@ -143,7 +151,7 @@ function renderFeed(append,keepCount){
   note.textContent=(!q0()&&cat==='All'&&placeFilter==='All'&&!savedOnly)
    ?'All = '+DATA.count+' checked stories in total. This list shows '+currentList.length+' because today\'s '+edN+' are on the Today page and are not repeated here ('+currentList.length+' + '+edN+' = '+DATA.count+').'
    :'Showing '+currentList.length+' of '+DATA.count+' checked stories after your filters.'}
- $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.countryCount,'country')+' are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
+ $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.reportedCountryCount||DATA.countryCount,'country')+' named in the stories are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
  document.querySelectorAll('#cats button').forEach(b=>{
   const on=b.dataset.cat===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   b.style.borderBottomColor=on?(CATCOLOR[b.dataset.cat]||'#1a1714'):'transparent'});
@@ -159,7 +167,7 @@ function renderAtlas(){
  $('#placeStats').innerHTML=
   `<div class="stat"><div class="n">${DATA.count}</div><div class="l">checked stories kept</div></div>
    <div class="stat"><div class="n">${DATA.reportedCountryCount||DATA.countryCount}</div><div class="l">countries named in reporting</div></div>
-   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries including publisher home</div></div>
+   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries in total, adding publisher-home-only labels</div></div>
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
@@ -176,8 +184,8 @@ function renderAtlas(){
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport');const passportText=readPlaces.size?
-  'Your country passport (a fun stamp collection, not a real passport): '+[...readPlaces].sort().join(' · ')+' — '+plural(readPlaces.size,'country')+' read so far. Opening a story stamps its country here. Stored only in your browser.':
-  'Your country passport is a fun stamp collection, not a real passport. It is empty for now: open any story and its country gets stamped here. Stored only in your browser, no account.';
+  'Countries you have read here (just a fun list on this device, not a real passport): '+[...readPlaces].sort().join(' · ')+' — '+plural(readPlaces.size,'country')+' read so far. Stored only in your browser.':
+  'Countries you have read here: none yet. Open any story and its country is added to this list. It is only a fun list stored in your browser, not a real passport and no account.';
  if(pp)pp.textContent=passportText;const pp2=$('#passport2');if(pp2)pp2.textContent=passportText;
 }
 let rejShown=50;
@@ -186,8 +194,7 @@ function renderFiltered(){
  const sum=reasons.reduce((a,x)=>a+x[1],0);
  $('#rejStats').innerHTML=
   `<div class="stat"><div class="n">${DATA.rejectedCount}</div><div class="l">headlines kept out in total</div></div>`+
-  reasons.map(([r,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${esc(r)}</div></div>`).join('')+
-  `<div class="stat"><div class="n">${sum}</div><div class="l">reasons added together = the total</div></div>`;
+  reasons.map(([r,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${esc(r)}</div></div>`).join('');
  rejShown=50;renderRejected('');
 }
 function renderRejected(q){
@@ -195,7 +202,7 @@ function renderRejected(q){
  const page=list.slice(0,rejShown);
  $('#rejected').innerHTML=page.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}</td></tr>`).join('')
   ||'<tr><td colspan="3">Nothing turned away matches that search.</td></tr>';
- $('#rejNote').textContent='Showing '+page.length+' of '+plural(list.length,'kept-out example')+' we keep for display (up to six per publisher, so one busy wire cannot fill the page). The full total kept out is '+DATA.rejectedCount+', and the reason counts above add up to that total. Searching only filters these examples.';
+ $('#rejNote').textContent='Showing '+page.length+' of '+plural(list.length,'kept-out example')+' we keep for display (up to six per publisher, so one busy wire cannot fill the page). The full total kept out is '+DATA.rejectedCount+'; each headline is counted once, under its first failed check, so the reason counts add up to that total. Searching only filters these examples.';
  const rm=$('#rejMore');if(rm){rm.hidden=page.length>=list.length;rm.textContent='Show more kept-out examples ('+(list.length-page.length)+' more examples, then it ends)'}
 }
 let currentView='today';
@@ -204,6 +211,12 @@ function syncNav(){
   const on=a.dataset.nav===currentView;
   a.classList.toggle('active',on);
   if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function showToast(msg){
+ document.querySelectorAll('.toast').forEach(x=>x.remove());
+ const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+ t.innerHTML='<span></span>';t.querySelector('span').textContent=msg;
+ document.body.appendChild(t);setTimeout(()=>t.remove(),4500);
 }
 function showUndo(id,story){
  document.querySelectorAll('.toast').forEach(x=>x.remove());
@@ -223,12 +236,12 @@ function renderSaved(){
  const list=[...savedIds].map(id=>byId[id]||savedMap[id]).filter(Boolean);
  grid.innerHTML=list.map((x,i)=>card(x,'',i+1)).join('');
  $('#savedEmpty').hidden=list.length>0;
- const st=$('#savedStatus');if(st)st.textContent=list.length?plural(list.length,'saved story')+' on this phone.':'';
+ const st=$('#savedStatus');if(st)st.textContent=list.length?plural(list.length,'saved story')+' on this device.':'';
 }
 function render(){
  if(!DATA)return;const all=DATA.stories;
  $('#count').textContent=DATA.count;
- $('#countryCount').textContent=DATA.countryCount;
+ $('#countryCount').textContent=DATA.reportedCountryCount||DATA.countryCount;
  $('#srcCount').textContent=DATA.sources.filter(x=>x.ok).length+' / '+DATA.sources.length;
  $('#rejCount').textContent=DATA.rejectedCount;
  $('#updated').textContent=utcTime(DATA.generatedAt);updateFreshness(DATA.generatedAt);
@@ -242,7 +255,7 @@ function render(){
   $('#edBadge').textContent=`Edition No. ${DATA.editionNumber||''} · ${DATA.editionDate||''} UTC · ${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · frozen for today · newest ${age(newest)} · oldest ${age(oldest)}`;
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
-   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=6+t*88,bottom=24+Math.sin(t*Math.PI)*30;
+   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=10+t*80,bottom=34+Math.sin(t*Math.PI)*30;
    return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${i+1}. ${esc(s.place)}">${i+1}</span>`}).join('');
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
@@ -259,18 +272,19 @@ function render(){
  <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+location.origin+'/edition')}">WhatsApp</a>
  <button type="button" id="copyMorning">Copy link</button>
  <button type="button" id="again">Check for fresher good news</button></div></div>`;
- updateProg();
+ updateProg();const fl=$('#footerLive');if(fl)fl.textContent='Live · '+DATA.count+' stories · checked '+utcTime(DATA.generatedAt)+' · checks again every minute';
  const edIds=new Set(EDITION.map(x=>x.id));
  $('#teaser').innerHTML=[...all].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6)
   .map(s=>card(s,ageHoursLive(s)<24?' · NEW':'')).join('');
  const cats=['All',...new Set(all.map(x=>x.category))];
  if(!cats.includes(cat))cat='All';
  const chipsEl=$('#cats'),keepScroll=chipsEl.scrollLeft;
- chipsEl.innerHTML=cats.map(c=>{const n=c==='All'?all.length:all.filter(x=>x.category===c).length;
+ const chipBase=feedListBase();
+ chipsEl.innerHTML=cats.map(c=>{const n=c==='All'?chipBase.length:chipBase.filter(x=>x.category===c).length;
   return `<button type="button" data-cat="${esc(c)}" class="${c===cat?'on':''}" aria-pressed="${c===cat}"><span class="dot" style="background:${CATCOLOR[c]||'#9c4512'}"></span>${esc(c)} ${n}</button>`}).join('');
  chipsEl.scrollLeft=keepScroll;
  const placeSel=$('#placeSel');
- placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('');
+ placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
  $('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.tier)}</td><td>${x.ok?'answering':'unavailable right now'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
  renderAtlas();renderFiltered();renderFeed(false,renderedCount);renderSaved();
 }
@@ -349,7 +363,7 @@ function scheduleLive(delay){
  liveTimer=setTimeout(()=>{if(document.hidden){scheduleLive(5000);return}load(false)},delay);
 }
 async function load(manual,btn){
- if(checking)return;checking=true;
+ if(checking){if(manual)showToast('Already checking publishers…');return}checking=true;let manualMsg='';
  const label=btn?btn.textContent:'';
  if(manual){$('#status').textContent='Checking publishers for new stories…';$('#edStatus').textContent='Checking publishers for new stories…';
   if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');
@@ -363,7 +377,7 @@ async function load(manual,btn){
    if(built){lastGeneratedAt=built;const u=$('#updated');if(u)u.textContent=utcTime(built)}
    updateFreshness(new Date().toISOString());
    const msg='● Live · checked '+utcTime()+', no new story since the last check · '+freshnessText()+'.';
-   $('#status').textContent=msg;$('#edStatus').textContent=msg;
+   $('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg='Checked just now — no new story since the last check.';
    return}
   if(!r.ok)throw new Error(r.status);
   const fresh=await r.json();
@@ -381,21 +395,22 @@ async function load(manual,btn){
      try{el.setSelectionRange(selStart,selEnd)}catch(e){}}}
    if(landed>0&&oldIds.size){
     const msg='● Live · '+plural(landed,'new good thing')+' just landed, globe and counters updated.';
-    $('#status').textContent=msg;$('#edStatus').textContent=msg;
+    $('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg=msg.replace('● Live · ','Checked — ');
    }
   }
   if(!changed){DATA=fresh;lastGeneratedAt=fresh.generatedAt;const u=$('#updated');if(u)u.textContent=utcTime(fresh.generatedAt);const c=$('#count');if(c)c.textContent=fresh.count;const rc=$('#rejCount');if(rc)rc.textContent=fresh.rejectedCount}
   scheduleLive(Math.max(15,(fresh.refreshIntervalSeconds||60))*1000);
   updateFreshness(new Date().toISOString());
   if(manual||changed){const msg='● Live · checked '+utcTime()+' · '+fresh.count+' stories · '+freshnessText()+'.';
-   if(!$('#status').textContent.includes('just landed')){$('#status').textContent=msg;$('#edStatus').textContent=msg}}
+   if(!$('#status').textContent.includes('just landed')){$('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg='Checked just now · '+fresh.count+' stories · '+freshnessText()+'.'}}
  }catch(e){
   liveFailures++;
   scheduleLive(Math.min(5*60*1000,LIVE_MS*Math.pow(2,Math.min(3,liveFailures-1))));
   setLive('Live · reconnecting…',true);
   const msg=DATA?'Refresh failed, showing the last good edition. Retrying automatically.':'Publishers are slow right now. Retrying automatically.';
-  $('#status').textContent=msg;$('#edStatus').textContent=msg;
+  $('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg=msg;
  }finally{
+  if(manual&&manualMsg)showToast(manualMsg);
   checking=false;
   if(btn&&document.contains(btn)){btn.disabled=false;btn.removeAttribute('aria-busy');
    if(btn.id==='refresh')btn.innerHTML='<span class="spin" aria-hidden="true">↻</span><span>Check new</span>';
@@ -414,9 +429,9 @@ $('#sort').onchange=()=>renderFeed(false);
 $('#placeSel').onchange=e=>{placeFilter=e.target.value;renderFeed(false)};
 $('#savedBtn').onclick=()=>{savedOnly=!savedOnly;renderFeed(false)};
 $('#refresh').onclick=e=>load(true,e.currentTarget);
-$('#more').onclick=()=>renderFeed(true);
+$('#more').onclick=()=>{const before=renderedCount;renderFeed(true);const first=document.querySelectorAll('#grid .card')[before];if(first){first.scrollIntoView({behavior:'smooth',block:'start'});const h=first.querySelector('h3 a');if(h)h.focus({preventScroll:true})}$('#status').textContent='Showing '+renderedCount+' of '+currentList.length+' stories.'};
 $('#rejQ').oninput=e=>{if(DATA){rejShown=50;renderRejected(e.target.value.trim().toLowerCase())}};
-const rejMoreBtn=$('#rejMore');if(rejMoreBtn)rejMoreBtn.onclick=()=>{rejShown+=50;renderRejected($('#rejQ').value.trim().toLowerCase())};
+const rejMoreBtn=$('#rejMore');if(rejMoreBtn)rejMoreBtn.onclick=()=>{rejShown+=50;renderRejected($('#rejQ').value.trim().toLowerCase());rejMoreBtn.scrollIntoView({behavior:'smooth',block:'center'})};
 // One-second heartbeat: UTC clock, sunrise dot and live countdown tick
 // every second even between the one-minute news checks.
 function tickClock(){
@@ -531,7 +546,6 @@ function drawGlobe(cv,rot,markers,opts){
    const hitsLabel=placed.some(q=>rect.x<q.x+q.w+4&&rect.x+rect.w+4>q.x&&rect.y<q.y+q.h+4&&rect.y+rect.h+4>q.y);
    const hitsMarker=hits.some(q=>q.place!==m.place&&rect.x<q.x+q.r&&rect.x+rect.w>q.x-q.r&&rect.y<q.y+q.r&&rect.y+rect.h>q.y-q.r);
    if(!hitsLabel&&!hitsMarker){chosen={x,y,rect};break}
-   if(!chosen&&!hitsLabel)chosen={x,y,rect};
   }
   if(!chosen)continue;
   placed.push(chosen.rect);drawn++;
@@ -694,17 +708,17 @@ const PUBLISHERS=['goodnewsnetwork.org','goodgoodgood.co','optimistdaily.com','r
 const AGGREGATORS=['facebook.com','instagram.com','x.com','twitter.com','tiktok.com','youtube.com','reddit.com','news.google.com','flipboard.com','apple.news','msn.com','yahoo.com','aol.com'];
 $('#addForm').onsubmit=async e=>{e.preventDefault();
  const url=$('#addUrl').value.trim(),why=$('#addWhy').value.trim(),catSel=$('#addCat').value;
- const btn=$('#addBtn');btn.disabled=true;btn.textContent='Running the five gates on the server…';
+ const btn=$('#addBtn');btn.disabled=true;btn.textContent='Running the five checks…';
  $('#ticketBox').innerHTML='';
  const fail=(msg,gates)=>{$('#addStatus').textContent=msg;$('#addOut').hidden=true;$('#addShare').hidden=true;$('#addIssue').hidden=true;
-  if(gates)$('#ticketBox').innerHTML='<div class="ticket"><strong>Gate verdict</strong><ul class="gateList">'+
+  if(gates)$('#ticketBox').innerHTML='<div class="ticket"><strong>Check result</strong><ul class="gateList">'+
    gates.map(g=>`<li class="${g.ok?'':'fail'}">${esc(g.label)}${g.detail?' — '+esc(g.detail):''}</li>`).join('')+'</ul></div>'};
  try{
   const r=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},
    body:JSON.stringify({url,why,category:catSel})});
   const d=await r.json();
-  if(!d.ok){fail(d.message||'The gate turned that away.',d.gates);return}
-  $('#addStatus').textContent='All five gates passed on the server. Your queue ticket is below.';
+  if(!d.ok){fail(d.message||'That did not pass the checks.',d.gates);return}
+  $('#addStatus').textContent='All five checks passed. Your queue ticket is below.';
   $('#ticketBox').innerHTML=`<div class="ticket"><div class="sub" style="margin:0">Queue ticket · ${esc(d.queuedAt)}</div>
    <div class="code">${esc(d.ticket)}</div>
    <ul class="gateList">${d.gates.map(g=>`<li>${esc(g.label)}${g.detail?' — '+esc(g.detail):''}</li>`).join('')}</ul>
@@ -713,12 +727,12 @@ $('#addForm').onsubmit=async e=>{e.preventDefault();
   out.value='A good thing worth sharing: '+why+'\nOriginal source: '+url+'\nFirst Light queue ticket: '+d.ticket+'\nvia First Light (poidh #1627)';
   const issue='https://github.com/cacacantik55/first-light-1627/issues/new?title='+
    encodeURIComponent('Good thing submission ['+d.ticket+']: '+why.slice(0,70))+'&body='+
-   encodeURIComponent('**Queue ticket:** '+d.ticket+'\n\n**Why it is good:** '+why+'\n\n**Original source:** '+url+(catSel?'\n\n**Suggested category:** '+catSel:'')+'\n\nSubmitted via First Light /submit. Server gate verdict: all five gates passed. Please review before adding it to the feed.');
+   encodeURIComponent('**Queue ticket:** '+d.ticket+'\n\n**Why it is good:** '+why+'\n\n**Original source:** '+url+(catSel?'\n\n**Suggested category:** '+catSel:'')+'\n\nSubmitted via First Light /submit. Server check result: all five checks passed. Please review before adding it to the feed.');
   const a=$('#addIssue');a.href=issue;a.hidden=false;a.textContent='Send ticket to the public queue';
   $('#addShare').hidden=false;
  }catch(err){
-  fail('The gate server is unreachable right now. Copy your link and sentence, then try again in a moment — nothing was submitted.');
- }finally{btn.disabled=false;btn.textContent='Send it to the gate'}
+  fail('The checker is unreachable right now. Copy your link and sentence, then try again in a moment — nothing was submitted.');
+ }finally{btn.disabled=false;btn.textContent='Run the five checks'}
 };
 $('#addShare').onclick=async()=>{
  const out=$('#addOut');
@@ -748,15 +762,15 @@ function paintSwipe(){
  const doneSwipe=swipeIndex>=EDITION.length;
  $('#swipeCount').textContent=doneSwipe?'Caught up':(swipeIndex+1)+' / '+EDITION.length;
  $('#swipePrev').disabled=swipeIndex===0;
- $('#swipeNext').textContent=doneSwipe?'Close':'Next good thing';
+ $('#swipeNext').textContent=doneSwipe?'Close':'Next good thing';$('#swipeClose').hidden=doneSwipe;$('#swipePrev').textContent=doneSwipe?'Back to story 5':'Back';
  const readBtn=$('#swipeRead');
  if(doneSwipe){
-  $('#swipeCard').innerHTML=`<div class="swipeText" style="position:absolute;inset:auto 0 0"><p>FIRST LIGHT · EDITION NO. ${DATA?DATA.editionNumber||'':''}</p><h3>You are caught up.</h3><p>Five good things, east to west. No infinite scroll, no outrage refill. Come back tomorrow.</p></div>`;
+  $('#swipeCard').innerHTML=`<div class="swipeText" style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;background:none;padding-top:20px"><p>FIRST LIGHT · EDITION NO. ${DATA?DATA.editionNumber||'':''}</p><h3>You are caught up.</h3><p>Five good things, east to west. No infinite scroll, no outrage refill. Come back tomorrow.</p><ol style="line-height:1.7;color:#e7dcc8">${EDITION.map((x,i)=>`<li>${esc(x.place)} — ${esc(x.title)}</li>`).join('')}</ol><p><a class="btn" href="/feed" style="background:#f3ead9;color:#14110d">Browse all news</a></p></div>`;
   readBtn.href='/edition';readBtn.textContent='Morning card';return;
  }
  const s=EDITION[swipeIndex];
  const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=nextS.image}
- $('#swipeCard').innerHTML=`<div class="noimg" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀</span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
+ $('#swipeCard').innerHTML=`<div class="noimg" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀<br><small>No photo from ${esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
  <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
  <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;

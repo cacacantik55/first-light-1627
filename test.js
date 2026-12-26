@@ -30,3 +30,8 @@ assert.strictEqual(cleanSummary('Happy Eco News A Forest Wins Protection Reading
 assert.ok(!/Reading Time/.test(cleanSummary('Reading Time: 6 minutes Real summary here.','T','S')));
 assert.ok(leadOf('word '.repeat(200)).endsWith('…'));
 console.log('First Light tests passed: frozen edition, east-west order, decode, place (incl. Port of Spain / china-clay / Galileo), classify');
+// V16: summary must not repeat the headline, edition must not use old stories.
+assert.strictEqual(cleanSummary('Delacour Langur Conservation Gets a Boost as One Vietnamese Forest Wins Protection After surveys, the forest is protected.','Delacour’s Langur Conservation Gets a Boost as One Vietnamese Forest Wins Protection','Happy Eco News'),'After surveys, the forest is protected.');
+const oldPool=[...stories.slice(0,5),mk(9,'2026-11-27T00:00:00Z','Afghanistan','Planet','Afghanistan',68)];
+assert.ok(!morningEdition(oldPool,day).some(s=>s.id==='9'),'30-day-old story must not enter while-you-slept edition');
+console.log('V16 tests passed: summary title echo stripped, old story excluded from edition');

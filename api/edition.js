@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=300');
  res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><script>try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('fl-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<title>First Light morning card · ${esc(date)}</title><meta name="description" content="${esc(desc.slice(0,300))}">
+<title>${reqDate===d.editionDate?'First Light morning card':'First Light archive morning card'} · ${esc(date)}</title><meta name="description" content="${esc(desc.slice(0,300))}">
 <link rel="canonical" href="${base}/edition/${reqDate}">
 <meta property="og:title" content="While you slept: five good things (${esc(date)})">
 <meta property="og:description" content="${esc(desc.slice(0,300))}">
@@ -67,7 +67,7 @@ html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
 <p><a class="btn" href="/">Open today's edition</a>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(base+'/edition')}">Post on X</a>
 <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition')}">WhatsApp</a>
-<button class="btn ghost" id="shareBtn" type="button">Copy link</button><a class="btn ghost" href="/api/og?date=${reqDate}" download="first-light-${reqDate}.svg">Download morning card</a></p>
+<button class="btn ghost" id="shareBtn" type="button">Share / copy link</button><a class="btn ghost" href="/api/og?date=${reqDate}" download="first-light-${reqDate}.svg">Download morning card</a></p>
 <p><small id="shareStatus" role="status"></small></p>
 <p><small id="liveNote">● Live · checking for fresher good news every minute…</small></p>
 <script>
@@ -80,7 +80,7 @@ document.getElementById('shareBtn').onclick=async()=>{
  const st=document.getElementById('shareStatus');const btn=document.getElementById('shareBtn');const old=btn.textContent;
  try{
   if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.'}
-  else{await navigator.clipboard.writeText(url);btn.textContent='Link copied ✓';st.textContent='Link copied: '+url;setTimeout(()=>btn.textContent=old,2000)}
+  else{await navigator.clipboard.writeText(url);btn.textContent='Share link copied ✓';st.textContent='Link copied: '+url;setTimeout(()=>btn.textContent=old,2000)}
  }catch(e){
   if(e&&e.name==='AbortError'){st.textContent='Share cancelled.'}
   else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url}catch{st.textContent='Copy this link: '+url}}
@@ -102,5 +102,5 @@ document.getElementById('shareBtn').onclick=async()=>{
  else note.textContent='● Archive · frozen edition for ${reqDate} UTC · this page does not update live; today\'s edition is live at /edition';
 })();
 </script>
-<p><small>Archive: <a href="/edition/${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)}">yesterday (${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)} UTC)</a> · <a href="/edition">today (live)</a> · archive pages are frozen for their UTC date and do not update; they are rebuilt only from stories still in the 30-day feed.</small></p><p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · every headline links to its original publisher</small></p>
+<p><small>Menu: <a href="/">Today</a> · <a href="/feed">All news</a> · <a href="/places">Countries</a> · <a href="/saved">Saved</a> · <a href="/submit">Send news</a></small></p><p><small>Archive: <a href="/edition/${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)}">yesterday (${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)} UTC)</a> · <a href="/edition">today (live)</a> · archive pages are frozen for their UTC date and do not update; they are rebuilt only from stories still in the 30-day feed.</small></p><p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · every headline links to its original publisher</small></p>
 </main></body></html>`)};

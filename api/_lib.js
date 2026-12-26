@@ -254,12 +254,21 @@ function cleanSummary(t,title='',source=''){
       .replace(/\s+source\s*$/i,'')
       .replace(/\s*(read more|continue reading|the post .* appeared first|sign up for .*newsletter).*$/i,'').trim();
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- // Strip a leading "<Source> <exact title>" echo, in either order.
- for(const prefix of [source+' '+title,title,source]){
+ // Strip a leading "<Source> <title>" echo, exact or near-exact: some
+ // publishers repeat the headline then continue in the same breath
+ // ("... Forest Wins Protection After surveys..."), so match the title
+ // word-by-word and drop that many words when most of it matches.
+ for(let iter=0;iter<3;iter++)for(const prefix of [source+' '+title,title,source]){
   if(!prefix.trim())continue;
-  const words=norm(prefix).split(' ').filter(Boolean);
-  const head=t.split(/\s+/).slice(0,words.length).join(' ');
-  if(words.length>2&&norm(head)===norm(prefix)){t=t.split(/\s+/).slice(words.length).join(' ').trim();break}
+  const words=norm(prefix).split(' ').filter(w=>w.length>1);
+  const xw=t.split(/\s+/);let n=0,xi=0;
+  while(n<words.length&&xi<xw.length){
+   const xwWord=norm(xw[xi]).split(' ').filter(w=>w.length>1)[0];
+   if(!xwWord){xi++;continue}
+   if(xwWord!==words[n])break;
+   n++;xi++}
+  if(words.length>2&&n>=Math.min(6,words.length)&&n>=Math.min(6,words.length)){
+   t=xw.slice(xi).join(' ').replace(/^[\s:—-]+/,'').trim();break}
  }
  t=t.replace(/^(by )?[A-Z][A-Z .&'-]{8,60}?(?=[A-Z][a-z])/,'')
     .replace(/^by [a-z .&'-]{3,60}?(?=[A-Z][a-z])/i,'').trim();
@@ -375,7 +384,9 @@ async function buildFeedFresh(){
    if(!title||!link)reason='missing title or source link';
    else if(!(host===src.domain||host.endsWith('.'+src.domain)))reason='link leaves publisher domain';
    else if(ageDays>FRESH_DAYS||ageDays<-1)reason='outside '+FRESH_DAYS+'-day freshness window';
-   else if(BAD.test(title)||COMMERCIAL.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage, sales or bait framing';
+   else if(/horoscope|good news in history|annual report|quote of the day|christmas greetings|podcast transcript/i.test(title))reason='not a reported story (horoscope, history note or housekeeping)';
+   else if(/what gift|gift guide|watch list|movies to watch|gifts to bring|shop now|discount|coupon|deal of|sponsored|giveaway|lottery|lotto|jackpot|casino|betting/i.test(title)||COMMERCIAL.test(title))reason='shopping, sales or prize bait';
+   else if(BAD.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage or negative framing';
    else if(LISTICLE.test(title)||BAIT2.test(title))reason='listicle, not a reported outcome';
    else if(src.tier==='wire'?!STRONG.test(title):!new RegExp(GOOD.source,'i').test(title))reason='no clear good outcome in the headline';
    const key=title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -431,7 +442,7 @@ async function buildFeedFresh(){
  const newestStoryAt=stories.length?stories.map(s=>s.date).sort().slice(-1)[0]:null;
  return {generatedAt:new Date().toISOString(),refreshIntervalSeconds:60,newestStoryAt,
   storiesLast24h:stories.filter(s=>now-new Date(s.date).getTime()<=864e5).length,
-  version:hash(stories.map(x=>[x.id,x.title,x.date,x.image,x.category,x.place,x.score,(x.alsoReportedBy||[]).length].join(':')).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),editionDate,editionNumber:editionNumberFor(editionDate),reportedCountryCount:new Set(stories.filter(s=>s.placeKind==='reported').map(s=>s.place)).size,publisherBaseCountryCount:new Set(stories.filter(s=>s.placeKind==='publisher-base').map(s=>s.place)).size,corroboratedCount:stories.filter(s=>(s.alsoReportedBy||[]).length).length,
+  version:hash(stories.map(x=>[x.id,x.title,x.date,x.image,x.category,x.place,x.score,(x.alsoReportedBy||[]).length].join(':')).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),editionDate,editionNumber:editionNumberFor(editionDate),reportedCountryCount:new Set(stories.filter(s=>s.placeKind==='reported').map(s=>s.place)).size,publisherBaseCountryCount:new Set(stories.filter(s=>s.placeKind==='publisher-base').map(s=>s.place)).size,publisherOnlyCountryCount:countries.filter(c=>!stories.some(s=>s.place===c&&s.placeKind==='reported')).length,corroboratedCount:stories.filter(s=>(s.alsoReportedBy||[]).length).length,
   count:stories.length,
   countryCount:countries.length,countries,continentCount:continents.length,continents,
   withPhoto:stories.filter(s=>s.image).length,
@@ -449,15 +460,15 @@ function morningEdition(stories,dateStr=editionDateFor()){
  // Frozen means frozen: rank only on fields that cannot move during the
  // day (title, date, source, category, place). Live score, corroboration
  // count and late og:image fills must never reshuffle today's five.
- const poolAll=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const poolAll=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
  const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
  const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
  const signals=s=>(s.title.match(GOOD)||[]).length;
- const rank=s=>signals(s)*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
+ const rank=s=>signals(s)*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[336,true,false],[9999,false,false]]){
+ for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
   for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
    if(varyCat&&cats.has(s.category))continue;
