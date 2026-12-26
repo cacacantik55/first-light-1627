@@ -309,8 +309,12 @@ async function buildFeed(){
  // Start the next rebuild early (a full 54-source build takes ~30s) so a
  // fresh snapshot is ready roughly every minute, while readers always
  // get the last good snapshot instantly.
- if(_cache&&age>=35*1000&&age<5*60*1000)refreshFeed().catch(()=>{});
- if(_cache&&age<5*60*1000)return _cache;
+ if(_cache&&age>=35*1000&&age<CACHE_TTL_MS)refreshFeed().catch(()=>{});
+ if(_cache&&age<CACHE_TTL_MS)return _cache;
+ // Past 60s, await the rebuild: serverless instances can freeze a
+ // background promise after responding, so stale-forever is possible if
+ // we only fire-and-forget. The CDN stale-while-revalidate window keeps
+ // readers instant while this one revalidating request does the work.
  return refreshFeed();
 }
 async function buildFeedFresh(){
