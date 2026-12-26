@@ -4,7 +4,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // so the ritual itself can be shared, not only single stories.
 module.exports=async(req,res)=>{
  const rawDate=String(req.query.date||'');const validDate=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)&&!isNaN(Date.parse(rawDate+'T00:00:00Z'))&&new Date(Date.parse(rawDate+'T00:00:00Z')).toISOString().slice(0,10)===rawDate;
- if(rawDate&&(!validDate||rawDate>new Date().toISOString().slice(0,10)||rawDate<'2026-12-21')){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.status(404).send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edition not found · First Light</title><body style="font-family:Georgia,serif;background:#faf7f0;color:#1a1714;margin:40px"><h1>That edition date does not exist.</h1><p>Editions start on 2026-12-21 UTC and future editions are not published early.</p><p><a href="/edition">Open today’s morning card</a> · <a href="/">Today</a></p></body></html>')}
+ if(rawDate&&(!validDate||rawDate>new Date().toISOString().slice(0,10)||rawDate<'2026-12-21')){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.status(404).send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edition not found · First Light</title><script>try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("fl-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><style>body{font-family:Georgia,serif;background:#faf7f0;color:#1a1714;margin:0}main{max-width:640px;margin:auto;padding:40px 20px}nav{font-family:system-ui;padding:14px 18px;border-bottom:1px solid #d8d0c2;display:flex;gap:14px;flex-wrap:wrap}nav a{color:#9c4512;font-weight:650;text-decoration:none}h1{font-size:clamp(32px,8vw,48px);font-weight:500;line-height:1.1}.btn{display:inline-block;font-family:system-ui;border:1px solid #1a1714;background:#1a1714;color:#faf7f0;text-decoration:none;font-weight:650;border-radius:4px;padding:12px 19px;margin:8px 8px 0 0}html[data-theme="dark"] body{background:#14110d;color:#f3ead9}html[data-theme="dark"] .btn{background:#f3ead9;color:#14110d}</style></head><body><nav><a href="/">First Light</a><a href="/feed">All news</a><a href="/places">Countries</a><a href="/edition">Morning card</a><a href="/saved">Saved</a></nav><main><p><small>FIRST LIGHT · 404</small></p><h1>That edition date does not exist.</h1><p>Editions start on 2026-12-21 UTC and future editions are not published early.</p><p><a class="btn" href="/edition">Open today’s morning card</a><a class="btn" href="/">Today</a></p></main></body></html>')}
  const d=await buildFeed();const reqDate=validDate?rawDate:d.editionDate;const ed=reqDate===d.editionDate?d.editionIds.map(id=>d.stories.find(x=>x.id===id)).filter(Boolean):morningEdition(d.stories,reqDate);
  const host=req.headers.host,base='https://'+host;
  const date=new Date(reqDate+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -67,10 +67,10 @@ html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
 <div class="s">via ${esc(s.source)} · <a href="${esc(s.link)}" rel="noopener">original story</a></div></li>`).join('')}</ol>
 <p>Five good things. Five minutes. Then close the tab.</p>
 <p><a class="btn" href="/">Open today's edition</a>
-<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(base+'/edition')}">Post on X</a>
-<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition')}">WhatsApp</a>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(base+'/edition/'+reqDate)}">Post on X</a>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition/'+reqDate)}">WhatsApp</a>
 <button class="btn ghost" id="shareBtn" type="button">Share / copy link</button><a class="btn ghost" href="/api/og?date=${reqDate}" download="first-light-${reqDate}.svg">Download morning card</a></p>
-<p><small id="shareStatus" role="status"></small></p>
+<p><small id="shareStatus" role="status" aria-live="polite" style="display:block;min-height:20px;font-weight:700"></small></p>
 <p><small id="liveNote">${reqDate===d.editionDate?'● Live · checking for fresher good news every minute…':'● Archive · frozen edition for '+reqDate+' UTC · this page does not update live'}</small></p>
 <script>
 (function(){try{var n=JSON.parse(localStorage.getItem('fl-saved')||'[]').length;var a=document.querySelector('[data-saved-link] span');if(a&&n)a.textContent='Saved · '+n;a.style.whiteSpace='nowrap'}catch(e){}
@@ -81,11 +81,11 @@ document.getElementById('shareBtn').onclick=async()=>{
  const payload={title:document.title,text:'Five good things that happened while you slept, then the feed ends.',url};
  const st=document.getElementById('shareStatus');const btn=document.getElementById('shareBtn');const old=btn.textContent;
  try{
-  if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.';btn.textContent='Shared ✓'}
+  if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.';btn.textContent='Shared ✓';setTimeout(()=>btn.textContent=old,2500)}
   else{await navigator.clipboard.writeText(url);btn.textContent='Share link copied ✓';st.textContent='Link copied: '+url;setTimeout(()=>btn.textContent=old,2000)}
  }catch(e){
   if(e&&e.name==='AbortError'){st.textContent='Share cancelled.'}
-  else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url;btn.textContent='Link copied ✓'}catch{st.textContent='Copy this link: '+url}}
+  else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url;btn.textContent='Link copied ✓';setTimeout(()=>btn.textContent=old,2500)}catch{st.textContent='Copy this link: '+url}}
  }
 };
 (function(){

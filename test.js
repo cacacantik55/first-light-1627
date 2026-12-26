@@ -94,3 +94,10 @@ assert.ok(isHeavyStory('Protection extended','Citizens fled Russia’s war of ag
 assert.ok(isHeavyStory('Farmers helped at border','They cross with an armed escort beside the border fence.'));
 assert.ok(!isHeavyStory('Warm welcome returns','Neighbours award a warm welcome to new families.'));
 console.log('V21 tests passed: war/armed heavy gate');
+// V22: edition quality, Riga geo, Denmark fragment, rescue category.
+assert.strictEqual(placeOf('Music of Riga’s adoptive son','moved to Rīga from his native Germany in 1753',src).place,'Latvia');
+assert.strictEqual(classify('Boys hailed as heroes after rescuing woman from Denmark beach',''),'Kindness');
+assert.ok(!/Source:|Well done/.test(cleanSummary('When friends spotted a woman struggling. Source: Boys hailed as heroes – ABC News Well done.','Boys hailed as heroes','Not All News Is Bad')));
+const weakPool=[...stories.slice(0,5),{...mk(7,'2026-12-25T21:00:00Z','G','Planet','United States',-98),title:'Christmastown warming winters are rewriting the script'}];
+assert.ok(!morningEdition(weakPool,day).some(s=>s.id==='7'),'weak warming story must not enter edition');
+console.log('V22 tests passed: edition quality, Riga, Denmark fragment, rescue category');

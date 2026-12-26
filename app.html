@@ -297,7 +297,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <div class="dateline"><span id="issueNo">Vol. sunrise · No doom · No infinite scroll</span><span id="localClock">UTC</span></div>
 <div class="heroGrid"><div>
 <h1 id="heroTitle">While you slept,<br>the world did<br>some good.</h1>
-<p class="lede" id="lede">Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows why we kept it. <strong>Then the feed ends.</strong></p>
+<p class="lede" id="lede">Five source-linked good things, frozen for today (UTC), ordered east to west. Each one links to its original publisher and shows why we kept it. <strong>Then the feed ends.</strong></p>
 <div class="cta"><a class="btn primary" href="#edition">Start today's five</a><button type="button" id="swipeStart">Sunrise swipe</button><a class="btn" href="/places">Spin the globe</a><button type="button" id="installBtn" hidden>Install app</button></div>
 </div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
 <div class="globeCap" id="globeCap">Drag to spin · gold dashed line = where the sun is rising now</div></div></div>
@@ -354,7 +354,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <button id="refresh" type="button" aria-label="Check for new stories now" title="Check for new stories now"><span class="spin" aria-hidden="true">↻</span><span>Check new</span></button></div>
 <p class="feedCountNote" id="feedCountNote" role="status"></p>
 <div class="controls">
-<span class="searchwrap"><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="q" placeholder="Search stories, places, publishers" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
+<span class="searchwrap"><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="q" placeholder="Search stories" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
 <select id="placeSel" aria-label="Filter by country"></select>
 <select id="sort" aria-label="Sort stories"><option value="bright">Sort: best first</option><option value="new">Sort: newest first</option><option value="east">Sort: east to west</option></select>
 <button id="savedBtn" type="button" aria-pressed="false">Only my saved</button>
@@ -395,7 +395,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <section aria-labelledby="receiptsH"><h2 id="receiptsH">Kept out, in public: what we rejected and why</h2>
 <p class="sub">Manufactured positivity is easy to fake, so the checks are public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p><p class="warning"><strong>Heads-up:</strong> this page shows rejected headlines, so some words here are upsetting or negative. That is the point of the public record. The reason shown is only the <strong>first check that failed</strong>; automatic labels can be wrong, and a headline can fail more than one check.</p>
 <div class="statgrid" id="rejStats"></div>
-<p><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines"></p>
+<p><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search headlines" aria-label="Search turned-away headlines"></p>
 <div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
 <p class="sub" id="rejNote" style="margin-top:12px"></p><button class="more" id="rejMore" type="button" hidden>Show more kept-out examples</button>
 </section>
@@ -436,7 +436,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <div class="panel"><form id="addForm">
 <label>Original story URL<input id="addUrl" type="url" required placeholder="https://…"></label>
 <label>Why is it good? <span class="sub">(one honest sentence)</span><textarea id="addWhy" rows="3" required placeholder="A stranger did X, and Y changed because of it."></textarea></label>
-<label>Category (optional)<select id="addCat" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card);color:var(--ink)"><option value="">Let the checks decide</option><option>Kindness</option><option>Planet</option><option>Breakthroughs</option><option>Community</option><option>Culture &amp; Joy</option></select></label>
+<label>Category (optional)<select id="addCat" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card);color:var(--ink)"><option value="">Let the checks decide</option><option>Kindness</option><option>Planet</option><option>Breakthroughs</option><option>Community</option><option>Culture &amp; Joy</option><option>Good Things</option></select></label>
 <button type="submit" class="on" id="addBtn">Run the five checks</button>
 <div id="ticketBox"></div>
 <p class="status" id="addStatus" role="status"></p>

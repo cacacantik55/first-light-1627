@@ -116,6 +116,7 @@ function classify(title,excerpt){
  if(/\b(sistine|murals?|new york jets|documentary|film festival|christmas traditions|walking soccer|soccer|football club|choir|orchestra|theatre|theater|museum exhibition|art exhibition)\b/i.test(title))return 'Culture & Joy';
  if(/\b(consulate|diplomat\w*|guest of honor|guest of honour|city council|town hall|public library|free lunch|school meals?)\b/i.test(title))return 'Community';
  if(/\b(listen again|music of|concert|pianist|choir|orchestra|bake|baking|ties knot|wedding|champion .*retire|badminton)\b/i.test(title))return 'Culture & Joy';
+ if(/\b(hailed as heroes|heroes after rescuing|rescuing (?:a |the )?(?:woman|man|child|girl|boy|swimmer))\b/i.test(title))return 'Kindness';
  if(/\b(nature recover|clay pit|wildlife|hippo|gorillas?|dolphins?|otters?|salmon|conservation|forest|ocean|river|species|habitat|beach|park)\b/i.test(title))return 'Planet';
  if(/\b(rescuers?|emergency of|urges .*kindness|kitchen serving|free meals a day|community kitchen)\b/i.test(title))return 'Community';
  if(/\b(strangers?|volunteers?|donat\w+|toy drive|kindness|children'?s hospitals?|radio stations run by kids|chase down|stolen van|doctor .*save children)\b/i.test(title))return 'Kindness';
@@ -188,7 +189,7 @@ const PLACES=[
  ['Croatia','Europe',16,45,/croatia|zagreb/i],
  ['Ukraine','Europe',32,49,/ukraine|kyiv|kiev/i],
  ['Estonia','Europe',25,59,/estonia|estonian|tallinn/i],
- ['Latvia','Europe',25,57,/latvia|latvian|riga/i],
+ ['Latvia','Europe',25,57,/latvia|latvian|riga|rīga/i],
  ['Lithuania','Europe',24,56,/lithuania|vilnius/i],
  ['United States','North America',-98,39,/united states|u\.s\.|america|new york|california|texas|texans?|florida|maryland|frederick|ohio|seattle|portland|arizona|los angeles|chicago|boston|denver|atlanta|houston|phoenix|las vegas|san francisco|washington,? d\.?c\.?|tennessee|north carolina|south carolina|georgia|virginia|colorado|oregon|washington state|pennsylvania|michigan|minnesota|wisconsin|illinois|nevada|utah|montana|alaska|hawaii|new mexico|oklahoma|kansas|nebraska|iowa|missouri|arkansas|louisiana|mississippi|alabama|kentucky|indiana|virginia beach|detroit|milwaukee|memphis|nashville|kansas city|st\. louis|pittsburgh|cleveland|cincinnati|columbus|charlotte|raleigh|richmond|baltimore|philadelphia|san diego|san jose|austin|dallas|sacramento|tucson|albuquerque|tulsa|omaha|wichita|boise|reno|spokane|tacoma|eugene|salem|bend|asheville|savannah|charleston|knoxville|lexington|louisville|grand rapids|sarasota|sloan kettering|ann arbor|madison|des moines|lincoln|fargo|sioux falls|billings|anchorage|honolulu|connecticut|vermont|maine|new hampshire|rhode island|delaware|new jersey|wyoming|idaho|south dakota|north dakota|west virginia|ucla|harvard|stanford|kansans?|new yorkers?|americans?|american history|congress|fda|u\.s\. congress|latinas? in congress/i],
  ['Canada','North America',-106,56,/canada|canadian|toronto|vancouver|montreal|nova scotia|british columbia|alberta|ontario|quebec|manitoba|saskatchewan|newfoundland|sudbury/i],
@@ -293,7 +294,7 @@ function cleanSummary(t,title='',source=''){
  t=t.replace(/\breading time:\s*\d+\s*minutes?\b/gi,' ')
       .replace(/\s*\[\.\.\.\]\s*$/,'')
       .replace(/\s+source\s*$/i,'')
-      .replace(/\s*(read more|continue reading|the post .* appeared first|sign up for .*newsletter).*$/i,'').trim();
+      .replace(/\s*source:\s+.*$/i,'').replace(/\s+well done\.?\s*$/i,'').replace(/\s*(read more|continue reading|the post .* appeared first|sign up for .*newsletter).*$/i,'').replace(/\b0\.\s+(?=[A-Z])/g,'').trim();
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  // Strip a leading "<Source> <title>" echo, exact or near-exact: some
  // publishers repeat the headline then continue in the same breath
@@ -532,7 +533,8 @@ function morningEdition(stories,dateStr=editionDateFor()){
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
  const signals=s=>(s.title.match(GOOD)||[]).length;
- const rank=s=>signals(s)*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
+ const weak=/warming winters|rewriting the script|\burges\b|amid .*recovery|beneficiaries|philanthropic|foundation|group rallies|corporate|\bcampaign\b/i;
+ const rank=s=>signals(s)*6-(scary.test(s.title)?18:0)-(weak.test(s.title)?30:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
  for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();

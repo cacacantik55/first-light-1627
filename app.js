@@ -30,6 +30,7 @@ function updateFreshness(checkedIso){
  const ns=$('#newestStory');if(ns)ns.textContent=n?age(ageHoursLive(n)):'—';
  const l24=$('#last24');if(l24)l24.textContent=DATA.stories.filter(s=>Date.now()-new Date(s.date).getTime()<=864e5).length;
  const lc=$('#lastChecked');if(lc&&checkedIso)lc.textContent=utcTime(checkedIso);
+ const fl=$('#footerLive');if(fl&&checkedIso)fl.textContent='Live · '+DATA.count+' stories · last checked '+utcTime(checkedIso)+' · checks again every minute';
  const byId={};DATA.stories.forEach(s=>byId[s.id]=s);
  document.querySelectorAll('[data-age]').forEach(el=>{const s=byId[el.dataset.age];if(s)el.textContent=age(ageHoursLive(s))});
 }
@@ -80,7 +81,8 @@ function morningEdition(list){
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
  const GOODC=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|celebrat\w+|donat\w+|gift\w*|support\w*|hope|joy|honou?r\w*)\b/gi;
- const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
+ const weak=/warming winters|rewriting the script|\burges\b|amid .*recovery|beneficiaries|philanthropic|foundation|group rallies|corporate|\bcampaign\b/i;
+ const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-(weak.test(s.title)?30:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
  for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
@@ -99,7 +101,7 @@ function streak(){
  return n;
 }
 function dayCopy(){
- const t={morning:['While you slept,<br>the world did<br>some good.',"Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>",'Today\'s sunrise edition','Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.'],
+ const t={morning:['While you slept,<br>the world did<br>some good.',"Five source-linked good things, frozen for today (UTC), ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>",'Today\'s sunrise edition','Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.'],
  afternoon:['Since this morning,<br>the world did<br>some good.','Five source-linked good things from the last day, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.'],
  evening:['Today,<br>the world did<br>some good.','Five source-linked good things to end the day with, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.']}[DAYPART];
  $('#heroTitle').innerHTML=t[0];$('#lede').innerHTML=t[1];$('#edH').textContent=t[2];$('#edSub').textContent=t[3];
@@ -781,6 +783,7 @@ async function loadQueue(){
 loadQueue();setInterval(()=>{if(!document.hidden)loadQueue()},5*60*1000);
 // ---- Sunrise swipe: five cards, east to west, then it ends ----
 let swipeIndex=0,swipeStartX=null,lastFocus=null;
+function hiRes(u){return String(u||'').replace('fit-in/800x600','fit-in/1280x960').replace(/-(\d{3,4})x(\d{3,4})(\.(?:jpe?g|png|webp))/i,'-1280x720$3').replace(/([?&](?:w|width)=)\d+/i,'$11280')}
 function paintSwipe(){
  const ov=$('#swipeOverlay');if(!ov||!EDITION.length)return;
  const doneSwipe=swipeIndex>=EDITION.length;
@@ -799,10 +802,10 @@ function paintSwipe(){
   readBtn.href='/edition';readBtn.textContent='Morning card';return;
  }
  const s=EDITION[swipeIndex];
- const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=nextS.image}
- $('#swipeCard').innerHTML=`<div class="noimg ${s.image?'loading':''}" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀<br><small>${s.image?'Photo loading… from '+esc(s.source):'No photo from '+esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" data-source="${esc(s.source)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)">`:''}
+ const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=hiRes(nextS.image)}
+ $('#swipeCard').innerHTML=`<div class="noimg ${s.image?'loading':''}" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀<br><small>${s.image?'Photo loading… from '+esc(s.source):'No photo from '+esc(s.source)}</small></span></div>${s.image?`<img src="${esc(hiRes(s.image))}" data-src="${esc(s.image)}" data-source="${esc(s.source)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)">`:''}
  <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
- <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
+ <p>${esc(s.excerpt||s.summary||s.title)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;
  readBtn.href=s.link;readBtn.textContent='Read original';
  markRead(s.id)
