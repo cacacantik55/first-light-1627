@@ -61,7 +61,7 @@ const SOURCES=[
 ];
 const FRESH_DAYS=30;
 const BAD=/\b(killed|kills|kill|killing|dies|died|obituary|accused|sanctions|warfare|strikes in|disrupt\w*|deported|tariffs?|swap line|swelters?|chess|organ donation|data centers?|flight delays|murder\w*|shooting|shot dead|war crime|airstrike\w*|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|dies in|death toll|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|deal of|shop now|sponsored|fundrais\w*|donate now|go ?fund ?me|horoscope|lottery|lotto|jackpot|casino|betting|quote of the day|good news in history|christmas greetings|annual report|what gift|gift guide|watch list|movies to watch|gifts to bring|protest\w*|strike action|resign\w*|arrest\w*|charged with|trial|verdict|guilty|prison|jail|flood\w* kill|earthquake|wildfire|hurricane|missile|invasion|ceasefire|hostage|election campaign|democrats?|republicans?|trump|biden|netanyahu|putin|zelensky|stock market|shares fall|shares rise|earnings|quarterly|ipo|merger|layoffs?|bankrupt\w*|inflation|recession|deadly|grim picture|landslides?|gaps in support|prediction|premier league|\bnba\b|fall silent|ecommerce|bans on development|search for survivors)\b/i;
-const STRONG=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|kindness|volunteer\w*|reunit\w+|adopt\w+|heal\w*|cure|conservation|endangered|release[ds]?|celebrat\w+|donat\w+|milestone|eradicate\w*|honou?r\w*|reviv\w+|comeback|hero\w*|phase out|grant for|free lunch|serving .* food|celebrates? \d|charity|champion|making new|require .* to protect|record .*bonus)/i;
+const STRONG=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|kindness|volunteer\w*|reunit\w+|adopt\w+|heal\w*|cure|conservation|endangered|release[ds]?|celebrat\w+|donat\w+|milestone|eradicate\w*|honou?r\w*|reviv\w+|comeback|hero\w*|phase out|grant for|free lunch|serving .* food|celebrates? \d|charity|champion|making new|require .* to protect|record .*bonus|outsell\w+|passes? .*law|animal welfare|skyrocket\w+|literacy|sanitation|seaweed|miracle|finally retire)/i;
 const COMMERCIAL=/(divorce|ex-wife|ex-husband|bitter .*battle|ordered to pay|outlines .*approach|nutritional approach|contains milk lipids|product traceability|formula milk|now available to buy|shop the collection|limited-time offer)/i;
 const NEGWIRE=/(hiding actual costs|reimbursement cuts?|planned cuts|funding model hiding|urges restraint on .* consumption|energy drink consumption|poll:|voting preferences|hard-right|cyber attacks?|jailed|hospitali[sz]ation|dangerous .*climb|won'?t pay|sovereignty bill|debt-for-assets|economic winter|conflict-hit|abducted|martyred|healthcare giants|delivers over .*trucks|production of gold|winter bonus|services being restored|mobile user issue|rebuts|call for release|honours? .*remembers|tackle .*crisis|social care crisis|ev war|costly comeback|gaining ground in .* war|package insert|ministry orders|drug label|side effects? update)/i;
 const NEGLEAK=/(climate crisis|funding gaps?|face hurdles|conflict continue|hunting and conflict|worsened by climate|amazon burns|burns as|at risk of|in decline|struggling to|shortage of|underfunded|overcrowded|threatens to|warns? of|fears? of|disease.*worsen|revive .*interest in climate)/i;
@@ -83,6 +83,9 @@ function isHeavyStory(title,excerpt){
  if(/\b(?:refugee camp|displaced (?:people|families|children)|forced to flee|fled (?:war|persecution|violence)|fleeing (?:war|persecution|violence))\b/i.test(text))return true;
  if(/\b(?:suicidal|mental[- ]health crisis|severe depression|self-harm)\b/i.test(text))return true;
  if(/\bglaciers?\b[^.]{0,60}\b(?:melting|retreating|shrinking|disappearing|collapsing)\b|\bmelting glaciers?\b|\bice loss\b/i.test(text))return true;
+ // V20 audit: heavy backgrounds that slipped through as Kindness/Planet.
+ if(/\b(?:inmates?|prisoners?|paralyz\w+|paralys\w+|orphaned|strippers?|strip club|illegal wildlife trade|taken from (?:her|his|its|their) family|beside (?:his|her|its|their) mother'?s body|mother'?s body|mudslide|landslide emergency)\b/i.test(text))return true;
+ if(/\brefugees?\b/i.test(text)&&!/\b(?:granted protection|under \w+ protection|temporary protection)\b/i.test(text))return true;
  return false;
 }
 const MONTHS={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
@@ -99,7 +102,7 @@ const LISTICLE=/(^\s*(\d+|ten|five|seven|nine)\b.*\b(things|ways|tips|reasons|fa
 const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|first|record|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|treatment|solar|renewable|conservation|endangered|release[ds]?|return\w*|free[ds]?|builds?|built|opens?|opened|launches?|achiev\w+|milestone|hope|joy|celebrat\w+|donat\w+|gift\w*|support\w*|miracle|finally|inspir\w+|greener|retire\w*|mission|stitch\w*|powering|ban[sn]?|connects?|habitat|signed|signing|designed|glow\w*|lights?|schools?|homes?|water|forest|ocean|wildlife|species|bees?|farmers?|students?|children|kids|mother|father|grandmother|neighbours?|neighbors?|stranger|garden|library|museum|festival|music|art|dance|song|poem|photo|wedding|birthday|eradicate\w*|eliminat\w*|outliv\w*|brings back|sparked|movement|drops?|falls?|declin\w*|soap|teachers?|effect|gave|giving|millions|walking|athletes|phase out|protects|boost|wins|honou?r\w*|grant|funding for|reopens?|reviv\w+|thriving|flourish\w*|comeback|surviv\w+|hero\w*|generos\w*|compassion|friendship|together|united|peace|agreement to protect|village|glaciers?|charity|champion|ranking|protein|making new|new ones)\b/gi;
 const CATS=[
  ['Breakthroughs',/\b(nuclear|geothermal|reactors?|scientists?|researchers?|research|study|breakthrough|discover\w*|vaccine|treatment|cure|spaceflight|space|nasa|telescope|technology|robot\w*|medicine|medical|health|startup|bone|jawbone|viking|subtitles?|hearing loss|soil test|malaria|eradicate\w*|cells?|device|invention|engineer\w*|mars|moon|astronaut\w*|ai model|battery|solar cell)\b/gi],
- ['Kindness',/\b(kindness|stranger|volunteer\w*|donat\w*|donor|gift\w*|helped|helping|rescu\w*|adopt\w*|reunit\w*|charity|free meals?|free cuts?|shelter|signed back|deaf|toy drive|toys?|retire\w*|neighbours?|neighbors?|mother|grandmother|grandfather|mums?|seniors?|support system|serving [\d,]+ free|barber|hospitali[sz]ed children|raise\w*|raised|raising|work for free|lost boy|found safe|chosen family|voicemails?|hero\w*|generos\w*|compassion)\b/gi],
+ ['Kindness',/\b(kindness|stranger|volunteer\w*|donat\w*|donor|gift\w*|helped|helping|rescu\w*|adopt(?:s|ed|ing|ion)|reunit\w*|charity|free meals?|free cuts?|shelter|signed back|deaf|toy drive|seniors?|support system|serving [\d,]+ free|barber|hospitali[sz]ed children|raise\w*|raised|raising|work for free|lost boy|found safe|chosen family|voicemails?|hero\w*|generos\w*|compassion)\b/gi],
  ['Planet',/\b(climate|forest|ocean|river|wildlife|species|conservation|solar|renewable|recycl\w*|trees?|coral|whale|birds?|animals?|cobra|snake|jaguar|bees?|habitat|environment|emissions?|garden|beach|park|wind farm|seaweed|packaging|soil|farm\w*|yield|mustard|hills?|sacred|protect\w*|animal welfare|electric vehicles?|ev boom|otters?|salmon|shark|tigers?|nature|peat reefs?|soap|cooking oil|safe water|sanitation|rooftop solar|seed banks?|poultry|agriculture|logging|raptors?|mangrove\w*|wetland\w*|reef|glaciers?|pollinat\w*|clean energy|microgrid)\b/gi],
  ['Community',/\b(community|communities|village|town|city|school|library|students|teachers|classrooms?|local|festival|museum|officers?|gram sabha|kindergarten\w*|streets?|primary students?|free lunch|literacy|election|campus|surveillance pricing|homes?|kitchen|housing|cooperative|toolkit|neighbours?|neighbors?)\b/gi],
  ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|documentary|traditions|festival|choir|orchestra|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
@@ -111,7 +114,10 @@ function classify(title,excerpt){
  if(/\b(robot|startup|spaceflight|vaccine|telescope)\b/i.test(title))return 'Breakthroughs';
  if(/\b(sistine|murals?|new york jets|documentary|film festival|christmas traditions|walking soccer|soccer|football club|choir|orchestra|theatre|theater|museum exhibition|art exhibition)\b/i.test(title))return 'Culture & Joy';
  if(/\b(consulate|diplomat\w*|guest of honor|guest of honour|city council|town hall|public library|free lunch|school meals?)\b/i.test(title))return 'Community';
- if(/\b(inmates?|strangers?|volunteers?|donat\w+|toy drive|kindness|children'?s hospitals?|radio stations run by kids|chase down|stolen van|doctor .*save children)\b/i.test(title))return 'Kindness';
+ if(/\b(listen again|music of|concert|pianist|choir|orchestra|bake|baking|ties knot|wedding|champion .*retire|badminton)\b/i.test(title))return 'Culture & Joy';
+ if(/\b(nature recover|clay pit|wildlife|hippo|gorillas?|dolphins?|otters?|salmon|conservation|forest|ocean|river|species|habitat|beach|park)\b/i.test(title))return 'Planet';
+ if(/\b(rescuers?|emergency of|urges .*kindness|kitchen serving|free meals a day|community kitchen)\b/i.test(title))return 'Community';
+ if(/\b(strangers?|volunteers?|donat\w+|toy drive|kindness|children'?s hospitals?|radio stations run by kids|chase down|stolen van|doctor .*save children)\b/i.test(title))return 'Kindness';
  if(/\b(latinas? .*congress|serve in congress|fields medal|mathematician)\b/i.test(title))return /medal|mathematician/i.test(title)?'Breakthroughs':'Community';
  if(/\b(king cobras?|animal welfare|wildlife|otters?|salmon|shark species|jaguar reserve|forest logging|mangroves?)\b/i.test(title))return 'Planet';
  let best='Good Things',bestScore=0;
@@ -423,7 +429,7 @@ async function buildFeedFresh(){
  await Promise.all(Array.from({length:16},sourceWorker));
  // One gentle retry, in parallel, for publishers that timed out under load.
  await Promise.all(results.map(async(r,i)=>{if(!r.ok){const retry=await fetchSource(r.src);if(retry.ok)results[i]=retry}}));
- const now=Date.now(),stories=[],rejected=[];const seen=new Set();const seenTitles=[];const seenSummaries=new Set();const seenLinks=new Set();const storyByKey=new Map();let rejectedTotal=0;
+ const now=Date.now(),stories=[],allCandidates=[],rejected=[];const seen=new Set();const seenTitles=[];const seenSummaries=new Set();const seenLinks=new Set();const storyByKey=new Map();let rejectedTotal=0;
  const reasonCounts={};
  for(const {src,items} of results){const rejBefore=rejected.length;const candidates=[];
   for(const it of items){
@@ -438,7 +444,7 @@ async function buildFeedFresh(){
    else if(isDeathStory(title,it.excerpt)||isNegativeSummary(title,it.excerpt))reason='death or missing-person story, not good news';
    else if(isHeavyStory(title,it.excerpt))reason='heavy background (death, displacement, crisis or melting ice), not a light good-news story';
    else if(staleEvent(it.excerpt,now))reason='outside '+FRESH_DAYS+'-day freshness window';
-   else if((BAD.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))&&!/stages a comeback|comeback after|recover\w+ after|restor\w+ after/i.test(title))reason='doom, outrage or negative framing';
+   else if(((BAD.test(title)&&!/world champion|championship|miracle|finally retire/i.test(title))||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))&&!/stages a comeback|comeback after|recover\w+ after|restor\w+ after/i.test(title))reason='doom, outrage or negative framing';
    else if(LISTICLE.test(title)||BAIT2.test(title))reason='listicle, not a reported outcome';
    else if(src.tier==='wire'?!STRONG.test(title):!new RegExp(GOOD.source,'i').test(title))reason='no clear good outcome in the headline';
    const key=title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -469,13 +475,14 @@ async function buildFeedFresh(){
    const candidate={id:hash(link),title,link,source:src.name,host,date:new Date(ts).toISOString(),
     ageHours:Math.max(0,Math.round((now-ts)/36e5)),excerpt:leadOf(it.excerpt),summary:it.excerpt,
     image:it.image.replace('fit-in/1280x960','fit-in/800x600'),editionPhoto:!!it.image,stableRank:signals*5+(it.image?12:0)+(it.excerpt.length>200?6:it.excerpt.length>90?3:0),category:cat,
-    place:pl.place,continent:pl.continent,lon:pl.lon,lat:pl.lat,placeKind:pl.placeKind,score,
+    place:pl.place,continent:pl.continent,lon:pl.lon,lat:pl.lat,placeKind:pl.placeKind,score,editionCategory:classify(title,''),editionPlace:(placeOf(title,'',src).place),
     gates:['Original publisher link ('+host+')','Published '+new Date(ts).toISOString().slice(0,10)+', inside '+FRESH_DAYS+' days','Clear good outcome in the headline','No doom, outrage, sales or bait framing','Not a duplicate of another story'],alsoReportedBy:[]};
    candidates.push(candidate);storyByKey.set(key,candidate);if(sumKey.length>120)storyByKey.set('sum:'+sumKey,candidate);const titleRecord=seenTitles[seenTitles.length-1];if(titleRecord&&titleRecord.key===key)titleRecord.story=candidate;
   }
   // Rank before the per-publisher cap, so a busy newsroom's best stories
   // win the slots instead of whichever happened to be first in the feed.
   candidates.sort((a,b)=>b.stableRank-a.stableRank||new Date(b.date)-new Date(a.date)||a.id.localeCompare(b.id));
+  allCandidates.push(...candidates);
   stories.push(...candidates.slice(0,src.cap||14));
  }
  stories.sort((a,b)=>b.score-a.score||new Date(b.date)-new Date(a.date));
@@ -484,11 +491,17 @@ async function buildFeedFresh(){
  const countries=[...new Set(stories.filter(s=>s.placeKind!=='global').map(s=>s.place))].sort();
  const continents=[...new Set(stories.filter(s=>s.continent!=='Global').map(s=>s.continent))].sort();
  const editionDate=editionDateFor();
- let edition=morningEdition(stories,editionDate);
+ // Edition pool is every candidate BEFORE the per-publisher cap, ranked
+ // only on title/date/source fields, so cap churn or late summary/image
+ // enrichment on another instance cannot flip Greece to the US mid-day.
+ let edition=morningEdition(allCandidates.length?allCandidates:stories,editionDate);
  if(_editionCache.date===editionDate&&_editionCache.ids.length===5){
-  const kept=_editionCache.ids.map(id=>stories.find(x=>x.id===id)).filter(Boolean);
-  if(kept.length===5)edition=kept.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
+  const kept=_editionCache.ids.map(id=>allCandidates.find(x=>x.id===id)||stories.find(x=>x.id===id)).filter(Boolean);
+  if(kept.length===5)edition=kept;
+  else if(kept.length>=3){const fill=edition.filter(x=>!kept.some(k=>k.id===x.id));edition=[...kept,...fill].slice(0,5)}
  }
+ edition=[...edition].sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
+ for(const e of edition)if(!stories.some(x=>x.id===e.id))stories.push(e);
  const editionIds=edition.map(x=>x.id);
  if(editionIds.length===5)_editionCache={date:editionDate,ids:editionIds};
  const newestStoryAt=stories.length?stories.map(s=>s.date).sort().slice(-1)[0]:null;
@@ -512,7 +525,7 @@ function morningEdition(stories,dateStr=editionDateFor()){
  // Frozen means frozen: rank only on fields that cannot move during the
  // day (title, date, source, category, place). Live score, corroboration
  // count and late og:image fills must never reshuffle today's five.
- const poolAll=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
+ const poolAll=stories.filter(s=>s.title.length>=12&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
  const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
  const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
@@ -523,9 +536,9 @@ function morningEdition(stories,dateStr=editionDateFor()){
  for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
   for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
-   if(varyCat&&cats.has(s.category))continue;
-   if(varyPlace&&s.placeKind!=='global'&&places.has(s.place))continue;
-   out.push(s);srcs.add(s.source);cats.add(s.category);places.add(s.place)}
+   if(varyCat&&cats.has(s.editionCategory||s.category))continue;
+   if(varyPlace&&s.placeKind!=='global'&&places.has(s.editionPlace||s.place))continue;
+   out.push(s);srcs.add(s.source);cats.add(s.editionCategory||s.category);places.add(s.editionPlace||s.place)}
   if(out.length===5)return out.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
  }
  return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));

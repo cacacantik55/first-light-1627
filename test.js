@@ -73,3 +73,17 @@ assert.strictEqual(classify('New mental health treatment helps patients','resear
 assert.strictEqual(classify('Glaciers are making new ones',''),'Planet');
 assert.strictEqual(classify('Refugees granted protection and school places',''),'Community');
 console.log('V19 tests passed: heavy death/refugee/mental-health/glacier gate and categories');
+
+// V20: heavy audit stories out, Kindness/category and kept-out reasons fixed.
+assert.ok(isHeavyStory('Three Inmates Rush Into Burning Home to Rescue 2 Children',''));
+assert.ok(isHeavyStory('Stranger Rents Home for Girl Paralyzed in Accident',''));
+assert.ok(isHeavyStory('Orphaned Hippo Rescued in Kenya','Found beside his mother’s body.'));
+assert.ok(isHeavyStory('‘Tatas for Toys’ strippers break own record',''));
+assert.ok(isHeavyStory('South Sudanese refugee honoured as Poet of the Year','living in a refugee camp'));
+assert.ok(isHeavyStory('Congo’s endangered gorillas get a ray of hope','taken from her family and sold into the illegal wildlife trade'));
+assert.ok(!isHeavyStory('Refugees granted protection and school places',''));
+assert.strictEqual(classify('LISTEN AGAIN: Music of Johann Gottfried Müthel, Rīga’s adoptive son',''),'Culture & Joy');
+assert.strictEqual(classify('Caring for Ennals Pool: What a Former Cornish Clay Pit Taught Us About Helping Nature Recover',''),'Planet');
+assert.strictEqual(classify('How This Bengaluru Mother Gets Her Kids to Bake and Celebrate Christmas',''),'Culture & Joy');
+assert.strictEqual(classify('Volunteers rescue stranded dolphins',''),'Planet');
+console.log('V20 tests passed: inmates/paralyzed/orphaned/strippers/refugee/gorilla heavy gate, Kindness fixes');

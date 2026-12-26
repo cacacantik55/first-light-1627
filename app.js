@@ -16,8 +16,9 @@ function store(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch{retu
 const savedIds=new Set(store('fl-saved','[]'));
 const savedMap=store('fl-saved-map','{}');
 const done=new Set(store('fl-done','[]'));
-const todayKey='fl-read-'+new Date().toDateString();
-const read=new Set(store(todayKey,'[]'));
+const todayKey='fl-read-'+new Date().toISOString().slice(0,10);
+const read=new Set([...store(todayKey,'[]'),...store('fl-read-all','[]')]);
+function markRead(id){if(read.has(id))return;read.add(id);try{localStorage.setItem(todayKey,JSON.stringify([...read]));localStorage.setItem('fl-read-all',JSON.stringify([...read].slice(-500)))}catch(e){}updateProg()}
 const readPlaces=new Set(store('fl-read-places','[]'));
 function age(h){if(h<1/12)return 'just now';if(h<1){const m=Math.max(1,Math.round(h*60));return m+(m===1?' minute ago':' minutes ago')}if(h<24){const hh=Math.max(1,Math.round(h));return hh+(hh===1?' hour ago':' hours ago')};const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
 function ageHoursLive(s){const t=new Date(s.date).getTime();return isNaN(t)?(s.ageHours||0):Math.max(0,(Date.now()-t)/36e5)}
@@ -35,7 +36,7 @@ function updateFreshness(checkedIso){
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
 function placeholder(s,loading){return loading?`<div class="noimg loading" aria-hidden="true"><span>${CATMARK[s.category]||'☀'}<br><small>Photo loading…<br>from ${esc(s.source)}</small></span></div>`:`<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
 function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s,true)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}" data-source="${esc(s.source)}"></div>`:`<div class="phwrap">${placeholder(s)}</div>`}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}${read.has(s.id)?'<span class="kseg openedTag">Opened ✓</span>':''}</div>`}
 function stripTitleEcho(s,text){const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);const tw=norm(s.title).filter(w=>w.length>1),xw=String(text||'').split(/\s+/);let n=0,xi=0;while(n<tw.length&&xi<xw.length){const w=norm(xw[xi]).filter(v=>v.length>1)[0];if(!w){xi++;continue}if(w!==tw[n])break;n++;xi++}return n>=Math.min(6,tw.length)&&n>=Math.min(6,tw.length)?xw.slice(xi).join(' ').replace(/^[\s:—-]+/,''):text}
 function summaryBlock(s){
  const full=stripTitleEcho(s,s.summary||s.excerpt||'');
@@ -73,7 +74,7 @@ function ecard(s,i,lead){
 }
 function morningEdition(list){
  const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');
- const poolAll=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
+ const poolAll=list.filter(s=>s.title.length>=12&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
  const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
  const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
@@ -106,7 +107,7 @@ function dayCopy(){
 function updateProg(){
  const n=EDITION.filter(s=>read.has(s.id)).length;
  $('#progText').textContent=!EDITION.length?'':n===EDITION.length?'Edition complete. Officially caught up on the good stuff.':n+' of '+EDITION.length+' edition '+(EDITION.length===1?'story':'stories')+' opened.';
- const nav=$('#navSaved .lb');if(nav)nav.textContent='Saved';const nc=$('#navSavedCount');if(nc){nc.textContent=savedIds.size;nc.hidden=!savedIds.size}
+ const sb2=$('#savedBtn');if(sb2)sb2.textContent='Only my saved'+(savedIds.size?' ('+savedIds.size+')':'');const nav=$('#navSaved .lb');if(nav)nav.textContent='Saved';const nc=$('#navSavedCount');if(nc){nc.textContent=savedIds.size;nc.hidden=!savedIds.size}
 }
 let currentList=[],renderedCount=0,lastGeneratedAt='';
 function allStories(){
@@ -256,11 +257,11 @@ function render(){
  if(!DATA)return;const all=DATA.stories;
  $('#count').textContent=DATA.count;
  $('#countryCount').textContent=DATA.reportedCountryCount||DATA.countryCount;
- $('#srcCount').textContent=DATA.sources.filter(x=>x.ok).length+' / '+DATA.sources.length;
+ const okN=DATA.sources.filter(x=>x.ok).length;$('#srcCount').textContent=okN+' of '+DATA.sources.length;const srcLab=$('#srcLabel');if(srcLab)srcLab.textContent='publishers responded'+(okN<DATA.sources.length?' ('+(DATA.sources.length-okN)+' did not respond this check)':'');
  $('#rejCount').textContent=DATA.rejectedCount;
  $('#updated').textContent=utcTime(DATA.generatedAt);updateFreshness(DATA.generatedAt);
  EDITION=(DATA.editionIds&&DATA.editionIds.length?DATA.editionIds.map(id=>all.find(x=>x.id===id)).filter(Boolean):morningEdition(all));
- if(EDITION.length<5)EDITION=morningEdition(all);
+ if(EDITION.length<5){const fill=morningEdition(all).filter(x=>!EDITION.some(e=>e.id===x.id));EDITION=[...EDITION,...fill].slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id))}
  if(EDITION.length){
   const pubs=new Set(EDITION.map(x=>x.source)).size,catsN=new Set(EDITION.map(x=>x.category)).size,
    conts=new Set(EDITION.filter(x=>x.continent!=='Global').map(x=>x.continent)).size,
@@ -298,7 +299,8 @@ function render(){
   return `<button type="button" data-cat="${esc(c)}" class="${c===cat?'on':''}" aria-pressed="${c===cat}"><span class="dot" style="background:${CATCOLOR[c]||'#9c4512'}"></span>${esc(label)} ${n}</button>`}).join('');
  chipsEl.scrollLeft=keepScroll;
  const placeSel=$('#placeSel');
- placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
+ const namedN=DATA.reportedCountryCount||DATA.countryCount,homeOnlyN=Math.max(0,(DATA.countryCount||0)-namedN);
+ placeSel.innerHTML='<option value="All">All countries ('+namedN+' named in stories'+(homeOnlyN?' + '+homeOnlyN+' publisher-home only':'')+')</option>'+DATA.countries.map(c=>{const n=all.filter(x=>x.place===c).length,rep=all.filter(x=>x.place===c&&x.placeKind==='reported').length;return `<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)} (${n})${rep?'':' · publisher-home only'}</option>`}).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
  const tierName=t=>({'good-news':'Good-news publisher','wire':'General news wire (stricter check)','planet':'Planet publisher','community':'Community publisher','kindness':'Kindness publisher'}[t]||t);$('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(tierName(x.tier))}</td><td>${x.ok?'Responded':'Did not respond'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
  renderAtlas();renderFiltered();renderFeed(false,renderedCount);renderSaved();
 }
@@ -312,9 +314,10 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#again')){load(true,e.target.closest('#again'));return}
  const cm=e.target.closest('#copyMorning');
  if(cm){const url=location.origin+'/edition';const old=cm.textContent;
-  try{await navigator.clipboard.writeText(url);cm.textContent='Link copied ✓';
-   $('#edStatus').textContent='Morning card link copied: '+url}
-  catch{$('#edStatus').textContent='Copy this morning card link: '+url}
+  try{if(navigator.share){await navigator.share({title:'First Light morning card',text:'Five good things that happened while you slept, then the feed ends.',url});cm.textContent='Shared ✓';$('#edStatus').textContent='Morning card share sheet opened.';showToast('Morning card share sheet opened.')}
+   else{await navigator.clipboard.writeText(url);cm.textContent='Link copied ✓';
+   $('#edStatus').textContent='Morning card link copied: '+url;showToast('Morning card link copied ✓')}}
+  catch(err){if(err&&err.name==='AbortError'){cm.textContent=old;return}$('#edStatus').textContent='Copy this morning card link: '+url;showToast('Copy this morning card link: '+url)}
   setTimeout(()=>cm.textContent=old,2000);return}
  const saveBtn=e.target.closest('[data-save]');
  if(saveBtn){const id=saveBtn.dataset.save;
@@ -328,7 +331,7 @@ document.addEventListener('click',async e=>{
   updateProg();renderSaved();if(savedOnly)renderFeed(false);if(wasSaved)showUndo(id,removedStory);return}
  const readLink=e.target.closest('[data-read]');
  if(readLink){const id=readLink.dataset.read;
-  if(!read.has(id)){read.add(id);localStorage.setItem(todayKey,JSON.stringify([...read]));updateProg()}
+  markRead(id)
   const st=allStories().find(x=>x.id===id);
   if(st&&st.placeKind!=='global'&&!readPlaces.has(st.place)){readPlaces.add(st.place);
    localStorage.setItem('fl-read-places',JSON.stringify([...readPlaces]));if(DATA)renderAtlas()}}
@@ -802,7 +805,7 @@ function paintSwipe(){
  <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;
  readBtn.href=s.link;readBtn.textContent='Read original';
- if(!read.has(s.id)){read.add(s.id);localStorage.setItem(todayKey,JSON.stringify([...read]));updateProg()}
+ markRead(s.id)
 }
 function openSwipe(){if(!EDITION.length)return;lastFocus=document.activeElement;swipeIndex=0;$('#swipeOverlay').hidden=false;document.body.style.overflow='hidden';paintSwipe();$('#swipeNext').focus()}
 function closeSwipe(){$('#swipeOverlay').hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus()}

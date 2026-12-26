@@ -79,11 +79,11 @@ document.getElementById('shareBtn').onclick=async()=>{
  const payload={title:document.title,text:'Five good things that happened while you slept, then the feed ends.',url};
  const st=document.getElementById('shareStatus');const btn=document.getElementById('shareBtn');const old=btn.textContent;
  try{
-  if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.'}
+  if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.';btn.textContent='Shared ✓'}
   else{await navigator.clipboard.writeText(url);btn.textContent='Share link copied ✓';st.textContent='Link copied: '+url;setTimeout(()=>btn.textContent=old,2000)}
  }catch(e){
   if(e&&e.name==='AbortError'){st.textContent='Share cancelled.'}
-  else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url}catch{st.textContent='Copy this link: '+url}}
+  else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url;btn.textContent='Link copied ✓'}catch{st.textContent='Copy this link: '+url}}
  }
 };
 (function(){

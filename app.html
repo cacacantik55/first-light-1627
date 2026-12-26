@@ -74,7 +74,7 @@ h2{font-family:Georgia,serif;font-size:clamp(25px,6vw,37px);font-weight:500;lett
 .sub{color:var(--muted);margin:0 0 15px;max-width:740px;line-height:1.65}
 .badge{display:block;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:9px 2px;font-size:13px;font-weight:650;letter-spacing:.03em;color:#4a4238;margin:4px 0 16px}
 /* ---- edition front page (vertical, never clipped) ---- */
-.edgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.edgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}.ecard{align-self:start}
 @media(min-width:820px){.edgrid{grid-template-columns:1fr 1fr}.edside{display:contents}.ecard.lead{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .85fr}.ecard.lead .phwrap{height:100%;min-height:300px}}
 .edside{display:grid;gap:14px}
 .card,.ecard{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
@@ -151,7 +151,7 @@ footer a{color:var(--accent)}
 .atlas svg{width:100%;height:auto;display:block}
 .countrychips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .countrychips button{font-size:13px;padding:7px 12px;min-height:38px}
-.countrychips button b{color:var(--accent)}
+.countrychips button b{color:var(--accent)}.countrychips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}.countrychips button.on b{color:inherit;text-decoration:underline}html[data-theme="dark"] .countrychips button.on{background:#f3ead9;color:#14110d;border-color:#f3ead9}.openedTag{color:var(--planet);font-weight:700}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:15px}
 .stat .n{font-family:Georgia,serif;font-size:34px;line-height:1}
@@ -239,7 +239,7 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 .swipeNav{display:flex;gap:9px;padding:13px 12px calc(13px + env(safe-area-inset-bottom))}
 .swipeNav button,.swipeNav a.btn{flex:1;background:#f3ead9;color:#14110d;border-color:#f3ead9}
 .swipeNav .ghost,.swipeTop button{background:transparent;color:#f3ead9;border-color:#6b5a44}
-.swipeNav button:disabled{opacity:.34;cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:1px;filter:grayscale(.4)}
+.swipeNav button:disabled{opacity:.45;cursor:not-allowed}
 .also{font-size:12.5px;color:var(--accent);font-weight:700}
 @media(max-width:760px){
  .topnav .wrap{padding-top:8px;padding-bottom:9px;gap:6px 9px}
@@ -309,7 +309,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <div class="counters">
 <span><b id="count">…</b> checked good stories kept</span>
 <span><b id="countryCount">…</b> countries named in stories</span>
-<span><b id="srcCount">…</b> publishers answering</span>
+<span><b id="srcCount">…</b> <span id="srcLabel">publishers responded</span></span>
 <span><b id="rejCount">…</b> headlines kept out, with reasons</span>
 <span class="liveWrap"><span class="liveDot" id="liveDot" aria-hidden="true"></span><b id="liveStatus">Live</b></span>
 <span>Newest story <b id="newestStory">…</b></span>
@@ -405,7 +405,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <!-- PROVEN -->
 <div data-view="proven" hidden>
 <section aria-labelledby="provenH"><h2 id="provenH">Proof: real prizes for real good things</h2>
-<p class="sub">In plain words: someone offered a prize for doing a real good thing, a stranger did it, the prize giver accepted their proof, and the prize was recorded publicly. “On-chain” just means that public record cannot be quietly edited. ETH is the prize money; each card also shows roughly what it is worth in rupiah. Tap a link to check it yourself.</p><p class="sub"><strong>Words on this page:</strong> a <strong>bounty</strong> is a prize offer; a <strong>claim</strong> is the winner’s proof entry; <strong>Base</strong> and <strong>Arbitrum</strong> are two public record books (networks); a <strong>wallet</strong> is the winner’s public account address; and a <strong>payment record</strong> is the public receipt. You do not need a wallet or any money to read them.</p>
+<p class="sub">In plain words: someone offered a prize for doing a real good thing, a stranger did it, the prize giver accepted their proof, and the prize was recorded publicly. “On-chain” just means that public record cannot be quietly edited. ETH is the prize money; each card also shows roughly what it is worth in rupiah. Tap a link to check it yourself.</p><p class="sub"><strong>Words on this page:</strong> a <strong>bounty</strong> is a prize offer; a <strong>claim</strong> is the winner’s proof entry; <strong>Base</strong> and <strong>Ethereum</strong> are two public record books (networks); <strong>ETH</strong> is Ethereum’s prize money (the same ETH on both records); a <strong>wallet</strong> is the winner’s public account address; and a <strong>payment record</strong> is the public receipt. You do not need a wallet or any money to read them.</p>
 <div class="statgrid" id="provenStats"></div>
 <div class="provenGrid" id="provenGrid"><div class="panel"><p>Checking the chain…</p></div></div>
 <p class="sub" style="margin-top:14px" id="provenNote"></p>
