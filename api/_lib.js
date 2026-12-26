@@ -60,8 +60,9 @@ const SOURCES=[
 
 ];
 const FRESH_DAYS=30;
-const BAD=/\b(killed|kills|kill|killing|dies|died|obituary|accused|sanctions|warfare|strikes in|disrupt\w*|deported|tariffs?|swap line|swelters?|chess|organ donation|data centers?|flight delays|murder\w*|shooting|shot dead|war crime|airstrike\w*|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|dies in|death toll|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|deal of|shop now|sponsored|fundrais\w*|donate now|go ?fund ?me|horoscope|lottery|casino|betting|quote of the day|good news in history|christmas greetings|annual report|what gift|gift guide|watch list|movies to watch|gifts to bring|protest\w*|strike action|resign\w*|arrest\w*|charged with|trial|verdict|guilty|prison|jail|flood\w* kill|earthquake|wildfire|hurricane|missile|invasion|ceasefire|hostage|election campaign|democrats?|republicans?|trump|biden|netanyahu|putin|zelensky|stock market|shares fall|shares rise|earnings|quarterly|ipo|merger|layoffs?|bankrupt\w*|inflation|recession|deadly|grim picture|landslides?|gaps in support|prediction|premier league|\bnba\b|fall silent|ecommerce|bans on development|search for survivors)\b/i;
+const BAD=/\b(killed|kills|kill|killing|dies|died|obituary|accused|sanctions|warfare|strikes in|disrupt\w*|deported|tariffs?|swap line|swelters?|chess|organ donation|data centers?|flight delays|murder\w*|shooting|shot dead|war crime|airstrike\w*|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|dies in|death toll|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|deal of|shop now|sponsored|fundrais\w*|donate now|go ?fund ?me|horoscope|lottery|lotto|jackpot|casino|betting|quote of the day|good news in history|christmas greetings|annual report|what gift|gift guide|watch list|movies to watch|gifts to bring|protest\w*|strike action|resign\w*|arrest\w*|charged with|trial|verdict|guilty|prison|jail|flood\w* kill|earthquake|wildfire|hurricane|missile|invasion|ceasefire|hostage|election campaign|democrats?|republicans?|trump|biden|netanyahu|putin|zelensky|stock market|shares fall|shares rise|earnings|quarterly|ipo|merger|layoffs?|bankrupt\w*|inflation|recession|deadly|grim picture|landslides?|gaps in support|prediction|premier league|\bnba\b|fall silent|ecommerce|bans on development|search for survivors)\b/i;
 const STRONG=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|kindness|volunteer\w*|reunit\w+|adopt\w+|heal\w*|cure|conservation|endangered|release[ds]?|celebrat\w+|donat\w+|milestone|eradicate\w*|honou?r\w*|reviv\w+|comeback|hero\w*|phase out|grant for|free lunch|serving .* food|celebrates? \d)/i;
+const COMMERCIAL=/(divorce|ex-wife|ex-husband|bitter .*battle|ordered to pay|outlines .*approach|nutritional approach|contains milk lipids|product traceability|formula milk|now available to buy|shop the collection|limited-time offer)/i;
 const NEGWIRE=/(poll:|voting preferences|hard-right|cyber attacks?|jailed|hospitali[sz]ation|dangerous .*climb|won'?t pay|sovereignty bill|debt-for-assets|economic winter|conflict-hit|abducted|martyred|healthcare giants|delivers over .*trucks|production of gold|winter bonus|services being restored|mobile user issue|rebuts|call for release|honours? .*remembers|tackle .*crisis|social care crisis|ev war|costly comeback|gaining ground in .* war|package insert|ministry orders|drug label|side effects? update)/i;
 const NEGLEAK=/(climate crisis|funding gaps?|face hurdles|conflict continue|hunting and conflict|worsened by climate|amazon burns|burns as|at risk of|in decline|struggling to|shortage of|underfunded|overcrowded|threatens to|warns? of|fears? of|disease.*worsen|revive .*interest in climate)/i;
 const RESCUEOK=/\b(rescu\w+|saved?|recover\w+|surviv\w+|reunit\w+|found safe|hero\w*)\b/i;
@@ -111,7 +112,7 @@ const PLACES=[
  ['Vietnam','Asia',106,16,/vietnam|hanoi|saigon/i],
  ['Philippines','Asia',122,13,/philippines|manila|philippine/i],
  ['Malaysia','Asia',102,4,/malaysia|kuala lumpur/i],
- ['China','Asia',105,35,/china|beijing|shanghai|chinese|yingrong|suying/i],
+ ['China','Asia',105,35,/china(?![- ]clay)|beijing|shanghai|chinese|yingrong|suying|guizhou|yunnan/i],
  ['Pakistan','Asia',70,30,/pakistan|karachi|lahore/i],
  ['Cambodia','Asia',105,12,/cambodia|phnom penh/i],
  ['Myanmar','Asia',96,22,/myanmar|burma/i],
@@ -125,12 +126,12 @@ const PLACES=[
  ['Iraq','Asia',44,33,/iraq|baghdad/i],
  ['Afghanistan','Asia',68,34,/afghanistan|kabul/i],
  ['Mongolia','Asia',105,47,/mongolia/i],
- ['United Kingdom','Europe',-2,54,/britain|british|england|scotland|wales|london|\buk\b|cornwall|yorkshire|devon|fleetwood|manchester|edinburgh|cardiff|belfast|chester zoo/i],
+ ['United Kingdom','Europe',-2,54,/britain|british|england|scotland|wales|london|\buk\b|cornwall|yorkshire|devon|fleetwood|manchester|edinburgh|cardiff|belfast|chester zoo|cornish|cornwall/i],
  ['Ireland','Europe',-8,53,/ireland|irish|dublin/i],
  ['France','Europe',2,47,/france|paris|french/i],
  ['Germany','Europe',10,51,/germany|berlin|munich|german/i],
- ['Spain','Europe',-4,40,/spain|madrid|barcelona|spanish/i],
- ['Italy','Europe',13,43,/italy|rome|milan|italian/i],
+ ['Spain','Europe',-4,40,/(?<!port of )spain(?! and tobago)|madrid|barcelona|spanish(?! clay)/i],
+ ['Italy','Europe',13,43,/italy|rome|milan|italian|galileo/i],
  ['Netherlands','Europe',6,52,/netherlands|amsterdam|dutch/i],
  ['Belgium','Europe',5,51,/belgium|brussels/i],
  ['Switzerland','Europe',8,47,/switzerland|zurich|geneva|swiss/i],
@@ -160,6 +161,7 @@ const PLACES=[
  ['Panama','North America',-80,9,/panama/i],
  ['Cuba','North America',-79,22,/cuba|havana/i],
  ['Jamaica','North America',-77,18,/jamaica/i],
+ ['Trinidad and Tobago','North America',-61,10,/trinidad|tobago|port of spain/i],
  ['Brazil','South America',-52,-10,/brazil|brazilian|são paulo|sao paulo|rio de janeiro|amazon rainforest|amazon/i],
  ['Colombia','South America',-74,4,/colombia|colombian|bogot[aá]|medell[ií]n|orinoco/i],
  ['Peru','South America',-75,-9,/peru|lima|peruvian/i],
@@ -287,8 +289,11 @@ async function fillImages(stories){
    try{const html=await fetchText(s.link,5000);
     const m=html.match(/property=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']/i)
       ||html.match(/content=["']([^"']+)["'][^>]+property=["']og:image(?::url)?["']/i)
-      ||html.match(/name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)
-      ||html.match(/"image"\s*:\s*"(https?:[^"]+\.(?:jpe?g|png|webp)[^"]*)"/i);
+      ||html.match(/name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']/i)
+      ||html.match(/<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i)
+      ||html.match(/"image"\s*:\s*(?:\[\s*)?"(https?:[^"]+\.(?:jpe?g|png|webp)[^"]*)"/i)
+      ||html.match(/"image"\s*:\s*\{[^}]*"url"\s*:\s*"(https?:[^"]+)"/i)
+      ||html.match(/<img[^>]+(?:data-src|data-lazy-src|src)=["']([^"']+\.(?:jpe?g|png|webp)[^"']*)["']/i);
     if(m&&!s.image){let u=decode(m[1]);try{u=new URL(u,s.link).href}catch{}
      if(!/logo|icon|avatar|gravatar/i.test(u)){s.image=u;_imageCache.set(s.link,u);/* image fetch success must not move ranking or the frozen edition */}}
     if((s.summary||'').length<40){
@@ -296,7 +301,7 @@ async function fillImages(stories){
      if(dm){const desc=decode(dm[1]);if(desc.length>(s.summary||'').length){s.summary=desc;s.excerpt=leadOf(desc)}}}
    }catch{}}
  }
- await Promise.race([Promise.all(Array.from({length:Math.min(20,need.length)},worker)),new Promise(r=>setTimeout(r,14000))]);
+ await Promise.race([Promise.all(Array.from({length:Math.min(30,need.length)},worker)),new Promise(r=>setTimeout(r,22000))]);
 }
 // Live 24/7 refresh: a feed snapshot is fresh for 60 seconds. After that
 // the next request serves the last good snapshot instantly while one
@@ -349,7 +354,7 @@ async function buildFeedFresh(){
    if(!title||!link)reason='missing title or source link';
    else if(!(host===src.domain||host.endsWith('.'+src.domain)))reason='link leaves publisher domain';
    else if(ageDays>FRESH_DAYS||ageDays<-1)reason='outside '+FRESH_DAYS+'-day freshness window';
-   else if(BAD.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage, sales or bait framing';
+   else if(BAD.test(title)||COMMERCIAL.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage, sales or bait framing';
    else if(LISTICLE.test(title)||BAIT2.test(title))reason='listicle, not a reported outcome';
    else if(src.tier==='wire'?!STRONG.test(title):!new RegExp(GOOD.source,'i').test(title))reason='no clear good outcome in the headline';
    const key=title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -413,7 +418,8 @@ function editionDateFor(date=new Date()){return date.toISOString().slice(0,10)}
 function editionNumberFor(dateStr){const start=Date.parse('2026-12-21T00:00:00Z');const day=Date.parse(dateStr+'T00:00:00Z');return Math.max(1,Math.floor((day-start)/864e5)+1)}
 function morningEdition(stories,dateStr=editionDateFor()){
  const cutoff=Date.parse(dateStr+'T00:00:00Z');
- const pool=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const poolAll=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const pool=poolAll.filter(s=>s.image).length>=5?poolAll.filter(s=>s.image):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
  const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0)+Math.min(6,(s.alsoReportedBy||[]).length*3);

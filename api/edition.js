@@ -11,7 +11,7 @@ module.exports=async(req,res)=>{
  res.setHeader('Content-Type','text/html; charset=utf-8');
  res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=300');
  res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><script>try{var q=new URLSearchParams(location.search).get('theme');var t=q||localStorage.getItem('fl-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>First Light morning card · ${esc(date)}</title><meta name="description" content="${esc(desc.slice(0,300))}">
 <link rel="canonical" href="${base}/edition/${reqDate}">
 <meta property="og:title" content="While you slept: five good things (${esc(date)})">
@@ -44,11 +44,23 @@ li a{color:inherit;text-decoration:none}li a:hover{text-decoration:underline}
 .t{font-size:20px;line-height:1.32;margin:5px 0}.s{font-family:system-ui;font-size:13px;color:#8a7f6f}
 .btn{display:inline-block;white-space:nowrap;font-family:system-ui;cursor:pointer;border:1px solid #1a1714;background:#1a1714;color:#faf7f0;text-decoration:none;font-weight:650;border-radius:4px;padding:12px 19px;margin:8px 8px 0 0}
 .btn.ghost{background:transparent;color:#1a1714;border-color:#c9c0ae}
-small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}</style></head>
-<body><nav aria-label="First Light menu"><a class="brand" href="/">First Light</a><span class="menuHint">Menu — tap one, nothing is hidden:</span><span class="links"><a href="/" aria-label="Today: five good things"><span>Today</span></a><a href="/feed" aria-label="All news"><span>All news</span></a><a href="/places" aria-label="Countries: good news by country"><span>Countries</span></a><a href="/proven" aria-label="Proof: good things proven on-chain"><span>Proof</span></a><a href="/filtered" aria-label="Kept out: headlines we turned away"><span>Kept out</span></a><a href="/method" aria-label="How it works"><span>How it works</span></a><a href="/submit" aria-label="Send news: share a good thing"><span>Send news</span></a><a href="/feed?saved=1" aria-label="Saved stories"><span>Saved</span></a></span></nav><main><p><small>FIRST LIGHT · MORNING CARD · EDITION NO. ${editionNumberFor(reqDate)}</small></p>
+small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}
+html[data-theme="dark"] body{background:#14110d;color:#f3ead9}
+html[data-theme="dark"] nav{background:#14110d;border-bottom-color:#453b2c}
+html[data-theme="dark"] nav .brand{color:#f3ead9}
+html[data-theme="dark"] nav .links a{color:#b8ab94}
+html[data-theme="dark"] li,html[data-theme="dark"] .receipt{background:#1e1a15;border-color:#332c22}
+html[data-theme="dark"] .badge{color:#d8cbb2;border-color:#453b2c}
+html[data-theme="dark"] .btn{background:#f3ead9;color:#14110d;border-color:#f3ead9}
+html[data-theme="dark"] .btn.ghost{background:transparent;color:#f3ead9;border-color:#55483a}
+html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
+#themeBtn{float:right;margin-left:10px;width:38px;height:38px;border-radius:50%;border:1px solid #c9c0ae;background:transparent;color:inherit;cursor:pointer;font-size:16px}
+@media(max-width:760px){nav .links a{background:#fffdf8}html[data-theme="dark"] nav .links a{background:#1e1a15;border-color:#453b2c;color:#f3ead9}}
+</style></head>
+<body><nav aria-label="First Light menu"><a class="brand" href="/">First Light</a><span class="menuHint">Menu — tap one, nothing is hidden:</span><span class="links"><a href="/" aria-label="Today: five good things"><span>Today</span></a><a href="/feed" aria-label="All news"><span>All news</span></a><a href="/places" aria-label="Countries: good news by country"><span>Countries</span></a><a href="/proven" aria-label="Proof: good things proven on-chain"><span>Proof</span></a><a href="/filtered" aria-label="Kept out: headlines we turned away"><span>Kept out</span></a><a href="/method" aria-label="How it works"><span>How it works</span></a><a href="/submit" aria-label="Send news: share a good thing"><span>Send news</span></a><a href="/saved" data-saved-link aria-label="Saved stories"><span>Saved</span></a></span><button id="themeBtn" type="button" aria-label="Toggle dark theme" title="Dark / light">☾</button></nav><main><p><small>FIRST LIGHT · MORNING CARD · EDITION NO. ${editionNumberFor(reqDate)}</small></p>
 <h1>While you slept,<br>five good things happened.</h1>
 <p><span class="badge">${esc(date)} · ${pubs} publisher${pubs===1?'':'s'} · ${cats} categor${cats===1?'y':'ies'} · ${countries} countr${countries===1?'y':'ies'} · ${conts} continent${conts===1?'':'s'}</span></p>
-<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher base)':''}</div>
+<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''}</div>
 <div class="t"><a href="/s/${s.id}">${esc(s.title)}</a></div>
 <div class="s">via ${esc(s.source)} · <a href="${esc(s.link)}" rel="noopener">original story</a></div></li>`).join('')}</ol>
 <p>Five good things. Five minutes. Then close the tab.</p>
@@ -59,13 +71,16 @@ small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}</style></head>
 <p><small id="shareStatus" role="status"></small></p>
 <p><small id="liveNote">● Live · checking for fresher good news every minute…</small></p>
 <script>
+(function(){try{var n=JSON.parse(localStorage.getItem('fl-saved')||'[]').length;var a=document.querySelector('[data-saved-link] span');if(a&&n)a.textContent='Saved ('+n+')'}catch(e){}
+var b=document.getElementById('themeBtn');function paint(){if(b)b.textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}paint();
+if(b)b.onclick=function(){var dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('fl-theme',dark?'dark':'light')}catch(e){}paint()};})();
 document.getElementById('shareBtn').onclick=async()=>{
  const url=location.href;
  const payload={title:document.title,text:'Five good things that happened while you slept, then the feed ends.',url};
- const st=document.getElementById('shareStatus');
+ const st=document.getElementById('shareStatus');const btn=document.getElementById('shareBtn');const old=btn.textContent;
  try{
   if(navigator.share){await navigator.share(payload);st.textContent='Share sheet opened.'}
-  else{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url}
+  else{await navigator.clipboard.writeText(url);btn.textContent='Link copied ✓';st.textContent='Link copied: '+url;setTimeout(()=>btn.textContent=old,2000)}
  }catch(e){
   if(e&&e.name==='AbortError'){st.textContent='Share cancelled.'}
   else{try{await navigator.clipboard.writeText(url);st.textContent='Link copied: '+url}catch{st.textContent='Copy this link: '+url}}

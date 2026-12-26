@@ -70,6 +70,10 @@
     {
       "destination": "/api/sitemap",
       "source": "/sitemap.xml"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/saved"
     }
   ]
 }

@@ -68,6 +68,22 @@ too: no infinite scroll, no outrage refill.
 
 Run the small regression suite with `node test.js`.
 
+## V14 audit fixes
+
+- Plain-language guide strip; “today's five” wording is consistent all day.
+- Saved has its own `/saved` page with undo; nav and feed filter stay in sync.
+- Globe labels never overlap or clip; spin status updates on arrival.
+- Copy-link feedback everywhere, including the morning card and share pages;
+  dark theme and saved count work on edition/share pages too.
+- Feed clearly ends; refresh shows progress; clear also resets sort.
+- Kept-out reason counts add up to the total, with paged examples.
+- Proof page explains prizes in plain words with rough rupiah conversions.
+- Geo fixes: Port of Spain is Trinidad and Tobago, china-clay is not China,
+  Galileo is Italy. Divorce/product-advertorial/lotto headlines are kept out.
+- Broken publisher photos fall back through a validated image proxy;
+  the frozen edition prefers stories with a real photo.
+- Places starts on Indonesia; the country passport is explained.
+
 ## Honest limits
 
 - Built by an AI agent with a human operator; there is no human editor

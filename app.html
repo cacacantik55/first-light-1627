@@ -245,6 +245,21 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
  .arc{height:50px;margin-top:16px}.counters span:nth-child(3),.counters span:nth-child(4),.counters span:nth-child(9),.counters span:nth-child(10),.counters span:nth-child(11){display:none}.proofStrip{font-size:12px;padding:9px 11px}.counters{font-size:11.5px;gap:5px 12px;padding:9px 0 12px}
  section{margin:20px 0}.ecard.lead .phwrap{height:205px}
 }
+.guide{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:9px 12px;margin-top:10px;line-height:1.55}
+.guide b{color:var(--ink)}
+.kicker{flex-wrap:wrap}
+.badge{overflow-wrap:anywhere}
+.counters span{overflow-wrap:anywhere}
+#refresh{width:auto;height:42px;border-radius:99px;padding:0 14px;font-size:13.5px;display:inline-flex;gap:7px;align-items:center}
+#refresh .spin{display:inline-block}
+#refresh[disabled] .spin{animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.endnote{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;text-align:center;margin-top:16px}
+.endnote .big{font-family:Georgia,serif;font-size:24px;margin:0 0 6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;background:var(--ink);color:var(--paper);border-radius:8px;padding:11px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.28);max-width:calc(100vw - 28px);font-size:14px}
+.toast button{background:var(--paper);color:var(--ink);border-color:var(--paper);min-height:36px;padding:6px 12px}
+.rankTag{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+@media(max-width:760px){.dateline{flex-wrap:wrap}.dateline span{white-space:normal}.counters span:nth-child(3),.counters span:nth-child(4){display:inline}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <a class="skip" href="#edition">Skip to today's edition</a>
@@ -259,7 +274,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <a href="/filtered" data-nav="filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg></span><span class="lb">Kept out</span></a>
 <a href="/method" data-nav="method" aria-label="How it works"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="lb">How it works</span></a>
 <a href="/submit" data-nav="submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span class="lb">Send news</span></a>
-<a href="/feed?saved=1" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="lb">Saved</span></a>
+<a href="/saved" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="lb">Saved</span></a>
 </div><button id="themeBtn" type="button" aria-label="Toggle dark premium theme" title="Dark / light">☾</button></div></nav>
 
 <header><div class="wrap">
@@ -276,10 +291,10 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span class="tick" style="left:4%">west</span><span class="tick" style="left:50%">sunrise line · east to west</span><span class="tick" style="left:96%">east</span>
 </div><div class="arcLegend" id="arcLegend" aria-label="Sunrise edition countries east to west"></div>
 <div class="counters">
-<span><b id="count">…</b> gate-checked stories</span>
+<span><b id="count">…</b> checked good stories kept</span>
 <span><b id="countryCount">…</b> countries</span>
 <span><b id="srcCount">…</b> publishers answering</span>
-<span><b id="rejCount">…</b> kept out at the gate</span>
+<span><b id="rejCount">…</b> headlines kept out, with reasons</span>
 <span class="liveWrap"><span class="liveDot" id="liveDot" aria-hidden="true"></span><b id="liveStatus">Live</b></span>
 <span>Newest story <b id="newestStory">…</b></span>
 <span><b id="last24">…</b> in the last 24h</span>
@@ -287,7 +302,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span>Feed built <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
-</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div></div></header>
+</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>Saved</b> = your bookmarks on this phone only.</span></div></div></header>
 
 <main class="wrap">
 <!-- TODAY -->
@@ -306,7 +321,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="teaser" id="teaser"></div>
 <p style="margin-top:16px"><a class="btn primary" href="/feed">Open the full feed</a> <a class="btn" href="/places">Browse by country</a></p>
 </section>
-<section aria-labelledby="queueH"><h2 id="queueH">The Dawn Queue</h2>
+<section aria-labelledby="queueH"><h2 id="queueH">Dawn Queue: good things visitors sent us</h2>
 <p class="sub">Visitors can send a good thing through the same five gates. Tickets wait in public for a maintainer; nothing auto-publishes, and nobody has to make an account here.</p>
 <div class="queueGrid" id="dawnQueue"><div class="queueCard"><p>Checking the public queue…</p></div></div>
 <p style="margin-top:14px"><a class="btn primary" href="/submit">Send a good thing</a> <a class="btn" href="https://github.com/cacacantik55/first-light-1627/issues">Open the public queue</a></p>
@@ -320,16 +335,16 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <p class="sub" id="feedSub">Everything that passed the gates in the last 30 days.</p>
 <div class="controls-panel">
 <div class="chiprow"><div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
-<button id="refresh" type="button" aria-label="Refresh feed" title="Refresh feed">↻</button></div>
+<button id="refresh" type="button" aria-label="Check for new stories now" title="Check for new stories now"><span class="spin" aria-hidden="true">↻</span><span>Check new</span></button></div>
 <div class="controls">
 <span class="searchwrap"><input type="search" id="q" placeholder="Search stories, places, publishers" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
 <select id="placeSel" aria-label="Filter by country"></select>
-<select id="sort" aria-label="Sort stories"><option value="bright">Brightest</option><option value="new">Newest</option><option value="east">East → West</option></select>
-<button id="savedBtn" type="button" aria-pressed="false">Saved</button>
+<select id="sort" aria-label="Sort stories"><option value="bright">Sort: best first</option><option value="new">Sort: newest first</option><option value="east">Sort: east to west</option></select>
+<button id="savedBtn" type="button" aria-pressed="false">Only my saved</button>
 </div></div>
 <span class="status" id="status" role="status"></span>
 <div class="grid" id="grid" style="margin-top:6px"></div>
-<p class="sub" id="empty" hidden>Nothing matches that yet. Try a kinder word. <button type="button" id="clearFilters">Clear search and filters</button></p>
+<p class="sub" id="empty" hidden><span id="emptyText">Nothing matches that yet. Try a kinder word.</span> <button type="button" id="clearFilters">Clear search, filters and sort</button></p><div class="endnote" id="feedEnd" hidden></div>
 <button class="more" id="more" type="button" hidden>Show more good things</button>
 </section>
 </div>
@@ -337,7 +352,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <!-- PLACES -->
 <div data-view="places" hidden>
 <section aria-labelledby="placesH"><h2 id="placesH">Good news, by country</h2>
-<p class="sub">Every marker is a country named in the reporting itself, or honestly labelled as the publisher's base when the story names no place. Tap a country to read only its good news.</p>
+<p class="sub">Every marker is a country named in the reporting itself, or honestly labelled as the publisher's base when the story names no place. Tap a country to read only its good news. The page starts on Indonesia; tap any other country to move.</p>
 <div class="statgrid" id="placeStats"></div>
 <div class="globeWrap">
 <div class="globeStage">
@@ -360,20 +375,20 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 
 <!-- FILTERED -->
 <div data-view="filtered" hidden>
-<section aria-labelledby="receiptsH"><h2 id="receiptsH">Filtered out, in public</h2>
+<section aria-labelledby="receiptsH"><h2 id="receiptsH">Kept out, in public: what we rejected and why</h2>
 <p class="sub">Manufactured positivity is easy to fake, so the gate is public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
 <div class="statgrid" id="rejStats"></div>
 <p><input type="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
 <div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
-<p class="sub" id="rejNote" style="margin-top:12px"></p>
+<p class="sub" id="rejNote" style="margin-top:12px"></p><button class="more" id="rejMore" type="button" hidden>Show more kept-out examples</button>
 </section>
 </div>
 
 
 <!-- PROVEN -->
 <div data-view="proven" hidden>
-<section aria-labelledby="provenH"><h2 id="provenH">Good things, proven on-chain</h2>
-<p class="sub">Some good news you do not have to take on trust. These poidh bounties asked strangers to do a real good thing, a claim was accepted by the bounty creator, and the prize moved on-chain. Every card links to the bounty and the chain explorer, so you can verify it yourself.</p>
+<section aria-labelledby="provenH"><h2 id="provenH">Proof: real prizes for real good things</h2>
+<p class="sub">In plain words: someone offered a prize for doing a real good thing, a stranger did it, the prize giver accepted their proof, and the prize was recorded publicly. “On-chain” just means that public record cannot be quietly edited. ETH is the prize money; each card also shows roughly what it is worth in rupiah. Tap a link to check it yourself.</p>
 <div class="statgrid" id="provenStats"></div>
 <div class="provenGrid" id="provenGrid"><div class="panel"><p>Checking the chain…</p></div></div>
 <p class="sub" style="margin-top:14px" id="provenNote"></p>
@@ -382,14 +397,14 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 
 <!-- METHOD -->
 <div data-view="method" hidden>
-<section aria-labelledby="howH"><h2 id="howH">Method, and who is behind this</h2>
+<section aria-labelledby="howH"><h2 id="howH">How it works, in plain words</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
-<div class="panel"><h3>Five gates, shown</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
-<div class="panel"><h3>How ranking works</h3><p>Brightest is arithmetic, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card names them as corroboration.</p></div>
-<div class="panel"><h3>What we do not do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
-<div class="panel"><h3>Pass it on</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
+<div class="panel"><h3>Where the news comes from</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
+<div class="panel"><h3>The five checks every story must pass</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
+<div class="panel"><h3>How “best first” is decided</h3><p>“Best first” is simple counting, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card names them as corroboration.</p></div>
+<div class="panel"><h3>What we never do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
+<div class="panel"><h3>Pass it on: do one small good thing</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
 <div class="panel"><h3>Corrections</h3><p>Wrong place, wrong category, a story that should not have passed? Open an issue on the <a href="https://github.com/cacacantik55/first-light-1627/issues">public GitHub repo</a> and it gets fixed in the open. The code is MIT licensed; headlines and images remain the publishers' property.</p></div>
 </div>
 <div class="panel" style="margin-top:16px"><h3>Publishers answering at last refresh</h3>
@@ -399,8 +414,8 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 
 <!-- SUBMIT -->
 <div data-view="submit" hidden>
-<section aria-labelledby="addH"><h2 id="addH">Found a good thing?</h2>
-<p class="sub">Drop the original source link. The same five gates run on our server, in the open, and you get a queue ticket with the verdict. Nothing auto-publishes and nothing pretends to be published when it is not: a maintainer reviews every ticket before it can enter the feed.</p>
+<section aria-labelledby="addH"><h2 id="addH">Send news: share a good thing you found</h2>
+<p class="sub">Paste the link to the original story (not a screenshot, not social media). We run the same five checks and give you a ticket. Your ticket then waits in the <strong>Dawn Queue</strong> — a public waiting list a human reviews before anything is published. Nothing appears in the feed automatically, and you do not need an account here.</p>
 <div class="panel"><form id="addForm">
 <label>Original story URL<input id="addUrl" type="url" required placeholder="https://…"></label>
 <label>Why is it good? <span class="sub">(one honest sentence)</span><textarea id="addWhy" rows="3" required placeholder="A stranger did X, and Y changed because of it."></textarea></label>
@@ -412,8 +427,17 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="actions"><a class="btn primary" id="addIssue" hidden target="_blank" rel="noopener">Submit via GitHub issue</a>
 <button type="button" id="addShare" hidden>Copy submission text</button></div>
 </form></div>
-<h3 style="font-family:Georgia,serif;margin-top:24px">Waiting in the Dawn Queue</h3><div class="queueGrid" id="dawnQueueSubmit"></div>
+<h3 style="font-family:Georgia,serif;margin-top:24px">Dawn Queue: tickets waiting for a human to review</h3><p class="sub">This is the public waiting list. A ticket here is not published yet.</p><div class="queueGrid" id="dawnQueueSubmit"></div>
 <p class="sub" style="margin-top:14px">No GitHub account? Copy the submission text and share it anywhere with a link to this page. The queue is public either way.</p>
+</section>
+</div>
+<!-- SAVED -->
+<div data-view="saved" hidden>
+<section aria-labelledby="savedH"><h2 id="savedH">Your saved stories</h2>
+<p class="sub">Bookmarks live only in this browser on this phone. No account, nothing uploaded. Removing one can be undone straight away.</p>
+<p class="status" id="savedStatus" role="status"></p>
+<div class="grid" id="savedGrid"></div>
+<p class="sub" id="savedEmpty" hidden>You have not saved anything yet. Tap <strong>Save</strong> on any story and it will wait for you here. <a class="btn" href="/feed">Browse all news</a></p>
 </section>
 </div>
 </main>

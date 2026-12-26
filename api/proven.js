@@ -15,8 +15,17 @@ async function fetchBounty(chain,id){
  if(!r.ok)throw new Error('HTTP '+r.status);
  return r.json();
 }
+async function ethIdr(){
+ try{
+  const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=idr,usd',
+   {headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/14.0)'}});
+  if(r.ok){const d=await r.json();if(d.ethereum&&d.ethereum.idr)return{idr:d.ethereum.idr,usd:d.ethereum.usd||null,at:new Date().toISOString(),source:'CoinGecko'}}
+ }catch(e){}
+ return null;
+}
 module.exports=async(req,res)=>{
  try{
+  const rate=await ethIdr();
   const rows=await Promise.all(ITEMS.map(async it=>{
    const d=await fetchBounty(it.chain,it.id);
    if(d.status!=='completed'||!d.winningClaim)return null;
@@ -53,7 +62,7 @@ module.exports=async(req,res)=>{
   const items=rows.filter(Boolean);
   const totalEth=items.reduce((a,x)=>a+Number(x.prizeEth),0).toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
   res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=3600');
-  res.status(200).json({generatedAt:new Date().toISOString(),items,totalEth,
+  res.status(200).json({generatedAt:new Date().toISOString(),items,totalEth,ethRate:rate,
    chains:new Set(items.map(x=>x.chain)).size});
  }catch(e){
   res.status(502).json({error:'chain check failed, try again in a moment'});

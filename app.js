@@ -1,5 +1,6 @@
 
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.__imgFallback=function(el){if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{el.remove()}};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CATCLASS={'Planet':'cat-Planet','Kindness':'cat-Kindness','Breakthroughs':'cat-Breakthroughs','Community':'cat-Community','Culture & Joy':'cat-Culture','Good Things':'cat-Good'};
 const FLAGS={'Indonesia':'🇮🇩','India':'🇮🇳','Bhutan':'🇧🇹','Singapore':'🇸🇬','Bangladesh':'🇧🇩','Syria':'🇸🇾','South Korea':'🇰🇷','Japan':'🇯🇵','Thailand':'🇹🇭','Palestine':'🇵🇸','Nepal':'🇳🇵','Sri Lanka':'🇱🇰','Vietnam':'🇻🇳','Philippines':'🇵🇭','Malaysia':'🇲🇾','China':'🇨🇳','Pakistan':'🇵🇰','Cambodia':'🇰🇭','Myanmar':'🇲🇲','Taiwan':'🇹🇼','Israel':'🇮🇱','Turkey':'🇹🇷','United Arab Emirates':'🇦🇪','Qatar':'🇶🇦','Saudi Arabia':'🇸🇦','Iran':'🇮🇷','Iraq':'🇮🇶','Afghanistan':'🇦🇫','Mongolia':'🇲🇳','United Kingdom':'🇬🇧','Ireland':'🇮🇪','France':'🇫🇷','Germany':'🇩🇪','Spain':'🇪🇸','Italy':'🇮🇹','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Austria':'🇦🇹','Sweden':'🇸🇪','Norway':'🇳🇴','Finland':'🇫🇮','Denmark':'🇩🇰','Iceland':'🇮🇸','Portugal':'🇵🇹','Greece':'🇬🇷','Poland':'🇵🇱','Czechia':'🇨🇿','Hungary':'🇭🇺','Romania':'🇷🇴','Bulgaria':'🇧🇬','Croatia':'🇭🇷','Ukraine':'🇺🇦','Estonia':'🇪🇪','Latvia':'🇱🇻','Lithuania':'🇱🇹','United States':'🇺🇸','Canada':'🇨🇦','Mexico':'🇲🇽','Guatemala':'🇬🇹','Costa Rica':'🇨🇷','Panama':'🇵🇦','Cuba':'🇨🇺','Jamaica':'🇯🇲','Brazil':'🇧🇷','Colombia':'🇨🇴','Peru':'🇵🇪','Chile':'🇨🇱','Argentina':'🇦🇷','Ecuador':'🇪🇨','Bolivia':'🇧🇴','Venezuela':'🇻🇪','Uruguay':'🇺🇾','DR Congo':'🇨🇩','Kenya':'🇰🇪','Nigeria':'🇳🇬','Ghana':'🇬🇭','Ethiopia':'🇪🇹','South Africa':'🇿🇦','Tanzania':'🇹🇿','Uganda':'🇺🇬','Rwanda':'🇷🇼','Zambia':'🇿🇲','Zimbabwe':'🇿🇼','Mozambique':'🇲🇿','Madagascar':'🇲🇬','Egypt':'🇪🇬','Morocco':'🇲🇦','Senegal':'🇸🇳','Cameroon':'🇨🇲','Botswana':'🇧🇼','Namibia':'🇳🇦','Australia':'🇦🇺','New Zealand':'🇳🇿','Fiji':'🇫🇯','Papua New Guinea':'🇵🇬'};
@@ -32,8 +33,8 @@ function updateFreshness(checkedIso){
 }
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
 function placeholder(s){return `<div class="noimg" aria-hidden="true"><span>${CATMARK[s.category]||'☀'} ${esc(s.category)}<br><small>via ${esc(s.source)}</small></span></div>`}
-function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="this.remove()"></div>`:placeholder(s)}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher base)':''} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra||''}</div>`}
+function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}"></div>`:placeholder(s)}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra||''}</div>`}
 function summaryBlock(s){
  const full=s.summary||s.excerpt||'';
  const lead=s.excerpt||full;
@@ -41,7 +42,7 @@ function summaryBlock(s){
  return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}" ${openSummaries.has(s.id)?'open':''}><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
 }
 function alsoLine(s){return (s.alsoReportedBy||[]).length?`<p class="also">Also reported by ${s.alsoReportedBy.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(', ')}</p>`:''}
-function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why it is here · receipt · 5/5 gates · score ${s.score}</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
+function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why it is here · 5 checks passed · score ${s.score}/100</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
 function passBox(s){return `<div class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}<br>
 <label><input type="checkbox" data-done="${s.id}" ${done.has(s.id)?'checked':''}> I did this</label></div>`}
 function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions">
@@ -50,21 +51,21 @@ function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions
 <button type="button" data-save="${s.id}" class="${isSaved?'on':''}" aria-pressed="${isSaved}">${isSaved?'Saved':'Save'}</button>
 <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(s.title+' — via First Light')}&url=${encodeURIComponent(location.origin+'/s/'+slugOf(s))}">X</a>
 <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(s.title+' '+location.origin+'/s/'+slugOf(s))}">WhatsApp</a>
-<button type="button" data-share="${s.id}">Copy</button></div>`}
+<button type="button" data-share="${s.id}">Copy link</button></div>`}
 function cardBody(s,extra){return `<div class="body">${kicker(s,extra)}
 <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
 ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
 <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div>`}
 function slugOf(s){return s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+s.id}
-function card(s,extra){return `<article class="card"><div class="ph">${photo(s)}</div>${cardBody(s,extra)}</article>`}
+function card(s,extra,rank){return `<article class="card"><div class="ph">${photo(s)}</div>${rank?`<div class="body" style="padding-bottom:0"><span class="rankTag">#${rank} in this list</span></div>`:''}${cardBody(s,extra)}</article>`}
 function ecard(s,i,lead){
  if(lead)return `<article class="ecard lead"><div class="ph">${photo(s,true)}
- <span class="step">1 / ${EDITION.length} · ${esc(s.place)}</span><span class="stamp">5/5 gates</span></div>${cardBody(s)}</article>`;
+ <span class="step">${i+1} / ${EDITION.length} · ${esc(s.place)}</span><span class="stamp">5 checks passed</span></div>${cardBody(s)}</article>`;
  return `<article class="ecard"><div class="body">
  <div class="thumbRow"><div>
  <div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${i+1} / ${EDITION.length} · ${esc(s.category)} · ${esc(s.place)} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span></div>
  <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
- </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
+ </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:''}</div>
  ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
  <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div></article>`;
 }
@@ -92,7 +93,7 @@ function streak(){
 function dayCopy(){
  const t={morning:['While you slept,<br>the world did<br>some good.',"Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>",'Today\'s sunrise edition','Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.'],
  afternoon:['Since this morning,<br>the world did<br>some good.','Five source-linked good things from the last day, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.'],
- evening:['Today,<br>the world did<br>some good.','Five source-linked good things to end the day with, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Tonight\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.']}[DAYPART];
+ evening:['Today,<br>the world did<br>some good.','Five source-linked good things to end the day with, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.']}[DAYPART];
  $('#heroTitle').innerHTML=t[0];$('#lede').innerHTML=t[1];$('#edH').textContent=t[2];$('#edSub').textContent=t[3];
 }
 function updateProg(){
@@ -124,18 +125,20 @@ function renderFeed(append,keepCount){
  if(!append){currentList=feedList();renderedCount=0;$('#grid').innerHTML=''}
  const want=append?18:Math.max(18,keepCount||0);
  const next=currentList.slice(renderedCount,renderedCount+want);
- if(next.length)$('#grid').insertAdjacentHTML('beforeend',next.map(card).join(''));
+ if(next.length)$('#grid').insertAdjacentHTML('beforeend',next.map((s,i)=>card(s,'',renderedCount+i+1)).join(''));
  renderedCount+=next.length;
  $('#empty').hidden=currentList.length>0;
+ const et=$('#emptyText');if(et)et.textContent=savedOnly&&!savedIds.size?'You have not saved any stories yet. Tap Save on a story first, then it will appear here and on the Saved page.':savedOnly?'None of your saved stories match these filters.':'Nothing matches that yet. Try a kinder word.';
+ const fe=$('#feedEnd');if(fe){const done=currentList.length>0&&renderedCount>=currentList.length;fe.hidden=!done;
+  if(done)fe.innerHTML='<p class="big">That is the end.</p><p>You have seen all '+plural(currentList.length,'matching story')+'. Nothing more loads underneath — no endless scrolling. Come back tomorrow for a fresh five.</p>'}
  $('#more').hidden=renderedCount>=currentList.length;
  $('#more').textContent='Show more good things ('+Math.max(0,currentList.length-renderedCount)+' left, then it ends)';
- $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'matching story')+' · '+
-  plural(DATA.count,'story')+' passed the gates in the last 30 days across '+plural(DATA.countryCount,'country')+', capped per publisher. Brightest = outcome signals + photo + freshness + summary.';
+ $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.countryCount,'country')+' are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
  document.querySelectorAll('#cats button').forEach(b=>{
   const on=b.dataset.cat===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   b.style.borderBottomColor=on?(CATCOLOR[b.dataset.cat]||'#1a1714'):'transparent'});
  const sb=$('#savedBtn');sb.classList.toggle('on',savedOnly);sb.setAttribute('aria-pressed',savedOnly);
- sb.textContent='Saved'+(savedIds.size?' ('+savedIds.size+')':'');
+ sb.textContent='Only my saved'+(savedIds.size?' ('+savedIds.size+')':'');syncNav();
 }
 function renderAtlas(){
  const byPlace={};
@@ -144,16 +147,16 @@ function renderAtlas(){
   byPlace[s.place].n++;if(s.placeKind==='reported')byPlace[s.place].reported++}
  const places=Object.values(byPlace).sort((a,b)=>b.n-a.n||a.place.localeCompare(b.place));
  $('#placeStats').innerHTML=
-  `<div class="stat"><div class="n">${DATA.count}</div><div class="l">gate-checked stories</div></div>
+  `<div class="stat"><div class="n">${DATA.count}</div><div class="l">checked stories kept</div></div>
    <div class="stat"><div class="n">${DATA.reportedCountryCount||DATA.countryCount}</div><div class="l">countries named in reporting</div></div>
-   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries incl. publisher base</div></div>
+   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries including publisher home</div></div>
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
  if(places.length){
   const want=new URLSearchParams(location.search).get('country');
   const keep=places.find(x=>x.place===globeState.selected);
-  const first=keep||places.find(x=>x.place===want)||places[0];
+  const first=keep||places.find(x=>x.place===want)||places.find(x=>x.place==='Indonesia')||places[0];
   // Re-render the panel on every live refresh so counts and previews stay
   // current, but never re-spin the globe under the reader.
   selectCountry(first.place,!keep&&!!want);
@@ -162,22 +165,55 @@ function renderAtlas(){
  if(cap)cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing · drag to spin · lit by the real sunrise line';
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
- const pp=$('#passport'); if(pp)pp.textContent=readPlaces.size?
-  'Your country passport: '+[...readPlaces].sort().join(' · ')+' ('+plural(readPlaces.size,'country')+' read so far, stored only in your browser).':
-  'Your country passport is empty. Open a story and its country gets stamped here, stored only in your browser.';
+ const pp=$('#passport');const passportText=readPlaces.size?
+  'Your country passport (a fun stamp collection, not a real passport): '+[...readPlaces].sort().join(' · ')+' — '+plural(readPlaces.size,'country')+' read so far. Opening a story stamps its country here. Stored only in your browser.':
+  'Your country passport is a fun stamp collection, not a real passport. It is empty for now: open any story and its country gets stamped here. Stored only in your browser, no account.';
+ if(pp)pp.textContent=passportText;const pp2=$('#passport2');if(pp2)pp2.textContent=passportText;
 }
+let rejShown=50;
 function renderFiltered(){
  const reasons=Object.entries(DATA.rejectedReasons||{}).sort((a,b)=>b[1]-a[1]);
+ const sum=reasons.reduce((a,x)=>a+x[1],0);
  $('#rejStats').innerHTML=
-  `<div class="stat"><div class="n">${DATA.rejectedCount}</div><div class="l">kept out at the gate</div></div>`+
-  reasons.slice(0,3).map(([r,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${esc(r)}</div></div>`).join('');
- renderRejected('');
+  `<div class="stat"><div class="n">${DATA.rejectedCount}</div><div class="l">headlines kept out in total</div></div>`+
+  reasons.map(([r,n])=>`<div class="stat"><div class="n">${n}</div><div class="l">${esc(r)}</div></div>`).join('')+
+  `<div class="stat"><div class="n">${sum}</div><div class="l">reasons added together = the total</div></div>`;
+ rejShown=50;renderRejected('');
 }
 function renderRejected(q){
  const list=(DATA.rejected||[]).filter(r=>!q||(r.title+' '+r.source+' '+r.reason).toLowerCase().includes(q));
- $('#rejected').innerHTML=list.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}</td></tr>`).join('')
+ const page=list.slice(0,rejShown);
+ $('#rejected').innerHTML=page.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}</td></tr>`).join('')
   ||'<tr><td colspan="3">Nothing turned away matches that search.</td></tr>';
- $('#rejNote').textContent='Showing '+list.length+' turned-away headlines from the last refresh (up to six per publisher, so one busy wire cannot fill the tray). Total kept out: '+DATA.rejectedCount+'.';
+ $('#rejNote').textContent='Showing '+page.length+' of '+plural(list.length,'kept-out example')+' we keep for display (up to six per publisher, so one busy wire cannot fill the page). The full total kept out is '+DATA.rejectedCount+', and the reason counts above add up to that total. Searching only filters these examples.';
+ const rm=$('#rejMore');if(rm){rm.hidden=page.length>=list.length;rm.textContent='Show more kept-out examples ('+(list.length-page.length)+' more examples, then it ends)'}
+}
+let currentView='today';
+function syncNav(){
+ document.querySelectorAll('#navlinks a').forEach(a=>{
+  const on=savedOnly?a.dataset.nav==='saved':a.dataset.nav===currentView;
+  a.classList.toggle('active',on);
+  if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function showUndo(id,story){
+ document.querySelectorAll('.toast').forEach(x=>x.remove());
+ const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+ t.innerHTML='<span>Removed from Saved.</span><button type="button">Undo</button>';
+ t.querySelector('button').onclick=()=>{
+  savedIds.add(id);if(story)savedMap[id]=story;
+  localStorage.setItem('fl-saved',JSON.stringify([...savedIds]));
+  localStorage.setItem('fl-saved-map',JSON.stringify(savedMap));
+  t.remove();updateProg();renderSaved();if(DATA)renderFeed(false,renderedCount)};
+ document.body.appendChild(t);setTimeout(()=>t.remove(),7000);
+}
+function renderSaved(){
+ const grid=$('#savedGrid');if(!grid)return;
+ const live=DATA?DATA.stories:[];
+ const byId={};live.forEach(x=>byId[x.id]=x);
+ const list=[...savedIds].map(id=>byId[id]||savedMap[id]).filter(Boolean);
+ grid.innerHTML=list.map((x,i)=>card(x,'',i+1)).join('');
+ $('#savedEmpty').hidden=list.length>0;
+ const st=$('#savedStatus');if(st)st.textContent=list.length?plural(list.length,'saved story')+' on this phone.':'';
 }
 function render(){
  if(!DATA)return;const all=DATA.stories;
@@ -201,9 +237,9 @@ function render(){
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
   $('#edBadge').textContent='No edition could be formed honestly at the last refresh.';
-  $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has gate-checked good things.</p></div>';
+  $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has checked good things.</p></div>';
  }
- const proof=$('#proofText');if(proof)proof.textContent=`${DATA.count} gate-checked stories · ${DATA.reportedCountryCount||DATA.countryCount} countries named in reporting · ${DATA.corroboratedCount||0} corroborated by another publisher · checked ${utcTime(DATA.generatedAt)} · next check in about a minute.`;
+ const proof=$('#proofText');if(proof)proof.textContent=`${DATA.count} checked stories kept · ${DATA.reportedCountryCount||DATA.countryCount} countries named in the stories themselves · ${DATA.corroboratedCount||0} also reported by another publisher · last checked ${utcTime(DATA.generatedAt)} · we check again every minute.`;
  const st=streak();
  $('#endBand').innerHTML=`<div class="endband"><p class="big">You are caught up.</p>
  <p>Five good things, five minutes. No infinite scroll, no outrage refill.
@@ -211,6 +247,7 @@ function render(){
  <div class="actions"><a class="btn" href="/edition">Morning card</a>
  <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(location.origin+'/edition')}">X</a>
  <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+location.origin+'/edition')}">WhatsApp</a>
+ <button type="button" id="copyMorning">Copy link</button>
  <button type="button" id="again">Check for fresher good news</button></div></div>`;
  updateProg();
  const edIds=new Set(EDITION.map(x=>x.id));
@@ -225,7 +262,7 @@ function render(){
  const placeSel=$('#placeSel');
  placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('');
  $('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.tier)}</td><td>${x.ok?'answering':'unavailable right now'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
- renderAtlas();renderFiltered();renderFeed(false,renderedCount);
+ renderAtlas();renderFiltered();renderFeed(false,renderedCount);renderSaved();
 }
 document.addEventListener('click',async e=>{
  const placeBtn=e.target.closest('[data-place]');
@@ -235,15 +272,22 @@ document.addEventListener('click',async e=>{
  const catBtn=e.target.closest('[data-cat]');
  if(catBtn){cat=catBtn.dataset.cat;renderFeed(false);return}
  if(e.target.closest('#again')){load(true,e.target.closest('#again'));return}
+ const cm=e.target.closest('#copyMorning');
+ if(cm){const url=location.origin+'/edition';const old=cm.textContent;
+  try{await navigator.clipboard.writeText(url);cm.textContent='Link copied ✓';
+   $('#edStatus').textContent='Morning card link copied: '+url}
+  catch{$('#edStatus').textContent='Copy this morning card link: '+url}
+  setTimeout(()=>cm.textContent=old,2000);return}
  const saveBtn=e.target.closest('[data-save]');
  if(saveBtn){const id=saveBtn.dataset.save;
-  if(savedIds.has(id)){savedIds.delete(id);delete savedMap[id]}
+  const wasSaved=savedIds.has(id);const removedStory=wasSaved?(allStories().find(x=>x.id===id)||savedMap[id]):null;
+  if(wasSaved){savedIds.delete(id);delete savedMap[id]}
   else{savedIds.add(id);const st=allStories().find(x=>x.id===id);if(st)savedMap[id]=st}
   localStorage.setItem('fl-saved',JSON.stringify([...savedIds]));
   localStorage.setItem('fl-saved-map',JSON.stringify(savedMap));
   document.querySelectorAll('[data-save="'+id+'"]').forEach(x=>{const on=savedIds.has(id);
    x.textContent=on?'Saved':'Save';x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  updateProg();if(savedOnly)renderFeed(false);return}
+  updateProg();renderSaved();if(savedOnly)renderFeed(false);if(wasSaved)showUndo(id,removedStory);return}
  const readLink=e.target.closest('[data-read]');
  if(readLink){const id=readLink.dataset.read;
   if(!read.has(id)){read.add(id);localStorage.setItem(todayKey,JSON.stringify([...read]));updateProg()}
@@ -255,7 +299,7 @@ document.addEventListener('click',async e=>{
   const url=location.origin+'/s/'+slugOf(st);
   const payload={title:st.title,text:'A good thing that happened while you slept: '+st.title,url};
   const copied=async()=>{await navigator.clipboard.writeText(url);
-   shareBtn.textContent='Link copied';setTimeout(()=>shareBtn.textContent='Copy link',1800)};
+   shareBtn.textContent='Link copied ✓';$('#status').textContent='Share link copied.';$('#edStatus').textContent='Share link copied.';setTimeout(()=>shareBtn.textContent='Copy link',2000)};
   try{if(navigator.share)await navigator.share(payload);else await copied()}
   catch(err){if(err&&err.name==='AbortError')return;
    try{await copied()}catch{$('#status').textContent='Copy this share link: '+url;
@@ -297,8 +341,10 @@ function scheduleLive(delay){
 async function load(manual,btn){
  if(checking)return;checking=true;
  const label=btn?btn.textContent:'';
- if(manual){$('#status').textContent='Checking publishers…';$('#edStatus').textContent='Checking publishers…';
-  if(btn){btn.disabled=true;btn.textContent='Checking…'}}
+ if(manual){$('#status').textContent='Checking publishers for new stories…';$('#edStatus').textContent='Checking publishers for new stories…';
+  if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');
+   if(btn.id==='refresh')btn.innerHTML='<span class="spin" aria-hidden="true">↻</span><span>Checking…</span>';
+   else btn.textContent='Checking…'}}
  setLive('Live · checking…',false);
  try{
   const r=await fetch('/api/feed',{cache:'no-cache'});
@@ -341,7 +387,9 @@ async function load(manual,btn){
   $('#status').textContent=msg;$('#edStatus').textContent=msg;
  }finally{
   checking=false;
-  if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent=label}
+  if(btn&&document.contains(btn)){btn.disabled=false;btn.removeAttribute('aria-busy');
+   if(btn.id==='refresh')btn.innerHTML='<span class="spin" aria-hidden="true">↻</span><span>Check new</span>';
+   else btn.textContent=label}
  }
 }
 document.addEventListener('visibilitychange',()=>{
@@ -351,13 +399,14 @@ window.addEventListener('online',()=>load(false));
 let qTimer=0;
 $('#q').oninput=()=>{$('#clearQ').hidden=!$('#q').value;clearTimeout(qTimer);qTimer=setTimeout(()=>renderFeed(false),160)};
 $('#clearQ').onclick=()=>{$('#q').value='';$('#clearQ').hidden=true;renderFeed(false);$('#q').focus()};
-$('#clearFilters').onclick=()=>{$('#q').value='';$('#clearQ').hidden=true;cat='All';placeFilter='All';$('#placeSel').value='All';savedOnly=false;renderFeed(false)};
+$('#clearFilters').onclick=()=>{$('#q').value='';$('#clearQ').hidden=true;cat='All';placeFilter='All';$('#placeSel').value='All';$('#sort').value='bright';savedOnly=false;renderFeed(false)};
 $('#sort').onchange=()=>renderFeed(false);
 $('#placeSel').onchange=e=>{placeFilter=e.target.value;renderFeed(false)};
 $('#savedBtn').onclick=()=>{savedOnly=!savedOnly;renderFeed(false)};
 $('#refresh').onclick=e=>load(true,e.currentTarget);
 $('#more').onclick=()=>renderFeed(true);
-$('#rejQ').oninput=e=>{if(DATA)renderRejected(e.target.value.trim().toLowerCase())};
+$('#rejQ').oninput=e=>{if(DATA){rejShown=50;renderRejected(e.target.value.trim().toLowerCase())}};
+const rejMoreBtn=$('#rejMore');if(rejMoreBtn)rejMoreBtn.onclick=()=>{rejShown+=50;renderRejected($('#rejQ').value.trim().toLowerCase())};
 // One-second heartbeat: UTC clock, sunrise dot and live countdown tick
 // every second even between the one-minute news checks.
 function tickClock(){
@@ -420,7 +469,7 @@ function drawGlobe(cv,rot,markers,opts){
   tg.addColorStop(0,'rgba(255,190,90,.28)');tg.addColorStop(.55,'rgba(255,170,80,.07)');tg.addColorStop(1,'rgba(20,20,60,.16)');
   ctx.fillStyle=tg;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.restore();
  }
- const hits=[];
+ const hits=[];const labelQueue=[];
  for(const m of markers){
   const p=project(m.lon,m.lat,rot,globeState.tilt,R,cx,cy);
   if(p.z<=0.05)continue;
@@ -432,11 +481,29 @@ function drawGlobe(cv,rot,markers,opts){
   ctx.fillStyle=globeState.selected===m.place?'#fff3d6':'#d97706';ctx.fill();
   ctx.lineWidth=2;ctx.strokeStyle=opts.stage||dark?'#f3ead9':'#7c3f0e';ctx.stroke();
   if(!opts.small&&(m.n>=5||globeState.selected===m.place)){
-   ctx.font='700 25px system-ui';ctx.textAlign='center';
-   ctx.fillStyle=opts.stage||dark?'#f3ead9':'#1a1714';
-   ctx.fillText(m.place+' '+m.n,p.x,p.y-r-12);
+   labelQueue.push({m,p,r,sel:globeState.selected===m.place});
   }
   hits.push({x:p.x,y:p.y,r:r+14,place:m.place});
+ }
+ // Labels: selected first, then biggest; skip any that would overlap a
+ // placed label, and clamp inside the canvas so none is cut off.
+ labelQueue.sort((a,b)=>(b.sel-a.sel)||b.m.n-a.m.n);
+ const placed=[];
+ ctx.font='700 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const {m,p,r,sel} of labelQueue){
+  const text=m.place+' · '+m.n;
+  const w=ctx.measureText(text).width+22,h=36;
+  let x=Math.min(Math.max(p.x,w/2+6),W-w/2-6);
+  let y=p.y-r-26;if(y<h/2+6)y=p.y+r+26;
+  y=Math.min(Math.max(y,h/2+6),H-h/2-6);
+  const rect={x:x-w/2,y:y-h/2,w,h};
+  if(!sel&&placed.some(q=>rect.x<q.x+q.w&&rect.x+rect.w>q.x&&rect.y<q.y+q.h&&rect.y+rect.h>q.y))continue;
+  placed.push(rect);
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(rect.x,rect.y,w,h,18);else ctx.rect(rect.x,rect.y,w,h);
+  ctx.fillStyle=sel?'#e8934a':'rgba(20,16,12,.82)';ctx.fill();
+  ctx.fillStyle=sel?'#171310':'#f3ead9';
+  ctx.fillText(text,x,y+1);
  }
  return hits;
 }
@@ -458,10 +525,10 @@ function selectCountry(place,spin){
  const cats=[...new Set(list.map(s=>s.category))];
  panel.innerHTML=`<div class="kicker cat-Good"><span class="dot"></span>${esc(list[0]?list[0].continent:'')}</div>
  <h3>${FLAGS[place]||'🌍'} ${esc(place)}</h3>
- <p>${plural(list.length,'gate-checked good thing')} from ${esc(place)} right now (${list.filter(s=>s.placeKind==='reported').length} named in the reporting, ${list.filter(s=>s.placeKind==='publisher-base').length} via a publisher based there)${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>s.ageHours))):''}.</p>
+ <p>${plural(list.length,'checked good thing')} from ${esc(place)} right now (${list.filter(s=>s.placeKind==='reported').length} name ${esc(place)} in the story itself, ${list.filter(s=>s.placeKind==='publisher-base').length} are from a publisher based there)${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>ageHoursLive(s)))):''}.</p>
  <div class="mini">${list.slice(0,4).map(s=>`<a href="/s/${slugOf(s)}">
-  ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span></span>'}
-  <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(s.ageHours)}</span></span></a>`).join('')}</div>
+  ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:'<span></span>'}
+  <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(ageHoursLive(s))}</span></span></a>`).join('')}</div>
  <p style="margin-top:14px"><a class="btn primary" href="/feed?place=${encodeURIComponent(place)}">Read all ${list.length} from ${esc(place)}</a></p>`;
  document.querySelectorAll('#countryChips button').forEach(b=>b.classList.toggle('on',b.dataset.place===place));
 }
@@ -473,7 +540,9 @@ function globeLoop(ts){
  if(globeState.target!==null){
   let diff=((globeState.target-globeState.rot+540)%360)-180;
   globeState.rot+=diff*.07;
-  if(Math.abs(diff)<.4){globeState.rot=globeState.target;globeState.target=null}
+  if(Math.abs(diff)<.4){globeState.rot=globeState.target;globeState.target=null;
+   const hint=$('#globeHint');const sel=globeState.markers.find(x=>x.place===globeState.selected);
+   if(hint&&sel)hint.textContent='Now showing '+sel.place+' · '+plural(sel.n,'good thing')+' there. Drag to spin, or tap another glowing country.'}
  }else if(globeState.auto&&!reducedMotion&&placesVisible){
   globeState.rot+=.14;
  }
@@ -510,7 +579,7 @@ if(spinBtn)spinBtn.onclick=()=>{
  if(!globeState.markers.length)return;
  const m=globeState.markers[Math.floor(Math.random()*globeState.markers.length)];
  selectCountry(m.place,true);
- $('#globeHint').textContent='Spinning to '+m.place+'… '+plural(m.n,'good thing')+' waiting there.';
+ $('#globeHint').textContent='Spinning to '+m.place+'…';
 };
 const sunBtn=$('#sunBtn');
 if(sunBtn)sunBtn.onclick=()=>{globeState.sun=!globeState.sun;
@@ -535,19 +604,18 @@ paintTheme();
 // View routing: real URLs, one honest page each.
 (function route(){
  const path=location.pathname.replace(/\/+$/,'')||'/';
- const view={'/':'today','/today':'today','/feed':'feed','/places':'places','/filtered':'filtered','/method':'method','/submit':'submit','/proven':'proven'}[path]||'today';
+ const view={'/':'today','/today':'today','/feed':'feed','/places':'places','/filtered':'filtered','/method':'method','/submit':'submit','/proven':'proven','/saved':'saved'}[path]||'today';
+ currentView=view;
  document.querySelectorAll('[data-view]').forEach(el=>el.hidden=el.dataset.view!==view);
  const params=new URLSearchParams(location.search);
  if(params.get('saved')==='1')savedOnly=true;
  if(params.get('place'))placeFilter=params.get('place');
  if(params.get('q')){$('#q').value=params.get('q');$('#clearQ').hidden=false}
- document.querySelectorAll('#navlinks a').forEach(a=>{
-  const on=a.dataset.nav===view||(savedOnly&&a.dataset.nav==='saved');
-  a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page')});
+syncNav();
  const titles={today:'First Light — good things that happened while you slept',
   feed:'The full feed · First Light',places:'Good news by country · First Light',
   filtered:'Filtered out, in public · First Light',method:'Method · First Light',
-  submit:'Submit a good thing · First Light',proven:'Proven on-chain · First Light'};
+  submit:'Send news · First Light',proven:'Proof · First Light',saved:'Your saved stories · First Light'};
  document.title=titles[view]||titles.today;
  if(view!=='today')document.querySelector('header').style.display='none';
 })();
@@ -559,25 +627,27 @@ async function loadProven(){
  try{
   const r=await fetch('/api/proven');if(!r.ok)throw new Error(r.status);
   const d=await r.json();
+  const rate=d.ethRate&&d.ethRate.idr?d.ethRate.idr:null;
+  const rp=eth=>rate?'≈ Rp'+Math.round(Number(eth)*rate).toLocaleString('id-ID'):'';
   $('#provenStats').innerHTML=
-   `<div class="stat"><div class="n">${d.items.length}</div><div class="l">completed bounties shown</div></div>
-    <div class="stat"><div class="n">${d.totalEth}</div><div class="l">ETH in accepted pots</div></div>
-    <div class="stat"><div class="n">${d.chains}</div><div class="l">chains verified</div></div>
-    <div class="stat"><div class="n">100%</div><div class="l">linked to source</div></div>`;
+   `<div class="stat"><div class="n">${d.items.length}</div><div class="l">finished prizes shown</div></div>
+    <div class="stat"><div class="n">${d.totalEth} ETH</div><div class="l">prize money accepted ${rp(d.totalEth)}</div></div>
+    <div class="stat"><div class="n">${rate?'Rp'+Math.round(rate/1000).toLocaleString('id-ID')+' rb':d.chains}</div><div class="l">${rate?'rough price of 1 ETH today':'public records checked'}</div></div>
+    <div class="stat"><div class="n">100%</div><div class="l">you can verify each one</div></div>`;
   $('#provenGrid').innerHTML=d.items.map(it=>`<article class="card">
-   ${it.image?`<div class="ph"><div class="phwrap"><img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" onerror="this.closest('.ph').remove()"></div></div>`:''}
+   ${it.image?`<div class="ph"><div class="phwrap"><img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" data-src="${esc(it.image)}" onerror="__imgFallback(this)"></div></div>`:''}
    <div class="body">
    <div><span class="chainTag">${esc(it.chain)} · completed</span></div>
    <h3>${esc(it.title)}</h3>
-   <div class="prize">${esc(it.prizeEth)} ETH</div>
-   <p class="ex">Winning claim #${it.claimId}: “${esc(it.claimTitle)}”${it.winnerName?' by <strong>'+esc(it.winnerName)+'</strong>':''}, accepted by the bounty creator.</p>
+   <div class="prize">${esc(it.prizeEth)} ETH <span style="font-size:16px;color:var(--muted)">${rp(it.prizeEth)}</span></div>
+   <p class="ex">Winning proof #${it.claimId}: “${esc(it.claimTitle)}”${it.winnerName?' by <strong>'+esc(it.winnerName)+'</strong>':''}. The prize giver accepted it as done.</p>
    <p class="src">${esc(it.note||'')}</p>
    <div class="actions">
-   <a class="btn primary" href="${esc(it.bountyUrl)}" target="_blank" rel="noopener">Verify on poidh</a>
-   ${it.txUrl?`<a class="btn" href="${esc(it.txUrl)}" target="_blank" rel="noopener">Resolution tx</a>`:''}
-   <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Winner on explorer</a>
+   <a class="btn primary" href="${esc(it.bountyUrl)}" target="_blank" rel="noopener">Check the prize page</a>
+   ${it.txUrl?`<a class="btn" href="${esc(it.txUrl)}" target="_blank" rel="noopener">Check the payment record</a>`:''}
+   <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Check the winner's wallet</a>
    </div></div></article>`).join('');
-  $('#provenNote').textContent='Read live from the poidh public API at '+new Date(d.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC'+'. Pots are shown exactly as recorded on-chain; the API does not prove a winner has withdrawn, so we do not claim that. This very bounty, #1627, joins this page when its winner is accepted.';
+  $('#provenNote').textContent='Checked live at '+new Date(d.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC. Prize amounts are exactly as recorded in public; rupiah figures are rough conversions'+(rate?' at about Rp'+Math.round(rate).toLocaleString('id-ID')+' per ETH':'')+' and move with the market. The public record shows the prize was accepted; it does not prove the winner has cashed it out, so we do not claim that.';
  }catch(e){
   $('#provenGrid').innerHTML='<div class="panel"><p>The chain check is slow right now. The bounties themselves are public at <a href="https://poidh.xyz/base/bounty/1069">poidh #1069</a> and <a href="https://poidh.xyz/base/bounty/1104">poidh #1104</a>.</p></div>';
  }
@@ -649,7 +719,8 @@ function paintSwipe(){
   readBtn.href='/edition';readBtn.textContent='Morning card';return;
  }
  const s=EDITION[swipeIndex];
- $('#swipeCard').innerHTML=`${s.image?`<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer">`:''}
+ const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=nextS.image}
+ $('#swipeCard').innerHTML=`<div class="noimg" style="background:#241b12;color:#e7dcc8"><span>${esc(s.category)} · ${esc(s.place)}<br><small>photo via ${esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
  <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
  <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;
