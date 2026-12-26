@@ -9,7 +9,7 @@ module.exports=async(req,res)=>{
  const pubs=new Set(ed.map(s=>s.source)).size,cats=new Set(ed.map(s=>s.category)).size,conts=new Set(ed.filter(s=>s.continent!=='Global').map(s=>s.continent)).size,countries=new Set(ed.filter(s=>s.placeKind!=='global').map(s=>s.place)).size;
  const desc='Five good things that happened while you slept: '+ed.map(s=>s.title).join(' · ');
  res.setHeader('Content-Type','text/html; charset=utf-8');
- res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=300');
+ res.setHeader('Cache-Control','s-maxage=30, stale-while-revalidate=300');
  res.status(200).send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>First Light morning card · ${esc(date)}</title><meta name="description" content="${esc(desc.slice(0,300))}">

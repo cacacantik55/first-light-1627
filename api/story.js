@@ -35,7 +35,7 @@ module.exports=async(req,res)=>{
  const img=s&&s.image?s.image:base+'/og.png';
  const related=s?d.stories.filter(x=>x.id!==s.id&&(x.category===s.category||x.place===s.place)).slice(0,3):[];
  res.setHeader('Content-Type','text/html; charset=utf-8');
- res.setHeader('Cache-Control',s?'s-maxage=60, stale-while-revalidate=300':'no-store');
+ res.setHeader('Cache-Control',s?'s-maxage=30, stale-while-revalidate=300':'no-store');
  res.status(s?200:404).send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · First Light</title><meta name="description" content="${esc(desc)}">

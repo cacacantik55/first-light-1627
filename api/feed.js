@@ -7,7 +7,7 @@ module.exports=async(req,res)=>{
   const d=await buildFeed();
   const etag='"fl-'+(d.version||d.generatedAt)+'"';
   res.setHeader('ETag',etag);
-  res.setHeader('Cache-Control','public, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control','public, s-maxage=30, stale-while-revalidate=300');
   if(req.headers['if-none-match']===etag)return res.status(304).send('');
   res.status(200).json(d);
  }catch(e){res.status(500).json({error:'feed failed, try again in a moment'})}
