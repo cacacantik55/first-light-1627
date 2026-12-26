@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var q=new URLSearchParams(location.search).get("theme");var t=q||localStorage.getItem("fl-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>First Light — good things that happened while you slept</title>
+<meta name="description" content="Five verified good things following the sunrise to your timezone, from 170+ stories across 30+ countries. Every story links to its original publisher and shows its receipts. Then the feed ends. Built for poidh bounty #1627.">
+<link rel="canonical" href="https://first-light-1627-black-2127.vercel.app/">
+<meta property="og:title" content="First Light — while you slept">
+<meta property="og:description" content="Five verified good things that happened while you slept, each with its original source and receipts. Then the feed ends. Built for poidh bounty #1627.">
+<meta property="og:image" content="https://first-light-1627-black-2127.vercel.app/og.png"><meta property="og:type" content="website">
+<meta property="og:url" content="https://first-light-1627-black-2127.vercel.app/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="First Light — while you slept">
+<meta name="twitter:description" content="Five good things. Five minutes. Then I closed the tab. Built for poidh bounty #1627.">
+<meta name="twitter:image" content="https://first-light-1627-black-2127.vercel.app/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='58' r='27' fill='%23c2410c'/><rect y='72' width='100' height='7' rx='3' fill='%231a1714'/></svg>">
+<style>
+:root{--paper:#faf7f0;--card:#fffdf8;--ink:#1a1714;--muted:#6b6257;--faint:#8a7f6f;--line:#e3dccf;--line2:#d8d0c2;--accent:#9c4512;--planet:#2e6b3e;--kind:#b23a48;--break:#3b4a8c;--comm:#9a5b00;--culture:#7a3e7a;--good:#9c4512}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:auto}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:auto;padding-inline:18px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px;z-index:60}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid #c9c0ae;background:transparent;color:var(--ink);border-radius:4px;padding:9px 15px;font-weight:600;min-height:42px}
+button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+a.btn{border:1px solid #c9c0ae;background:transparent;border-radius:4px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;min-height:42px}
+a.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* ---- sticky nav: solid, no blur, never flickers ---- */
+.topnav{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line2);transform:translateZ(0)}
+.topnav .wrap{display:flex;align-items:center;gap:14px;min-height:52px}
+.brand{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand .sun{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d97706;margin-right:7px;vertical-align:-1px}
+.navlinks{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:auto;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:650;padding:8px 10px;white-space:nowrap;border-bottom:2px solid transparent}
+.navlinks a.active{color:var(--ink);border-bottom-color:var(--accent)}
+.navlinks a:hover{color:var(--ink)}
+/* ---- hero masthead ---- */
+header{border-bottom:3px double var(--ink);padding:20px 0 0}
+.dateline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:9px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,9vw,66px);line-height:1.02;font-weight:500;letter-spacing:-.015em;margin:20px 0 12px;max-width:760px}
+.lede{font-size:clamp(15.5px,4vw,18.5px);line-height:1.65;color:#4a4238;max-width:680px;margin:0}
+.lede strong{color:var(--ink)}
+.cta{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 4px}
+.arc{position:relative;height:74px;margin-top:10px}
+.arc svg{position:absolute;inset:0;width:100%;height:100%}
+.arc .horizon{position:absolute;left:0;right:0;bottom:20px;border-top:1.5px solid var(--line2)}
+.arc .tick{position:absolute;bottom:2px;transform:translateX(-50%);font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+#sunDot{position:absolute;width:22px;height:22px;border-radius:50%;background:#d97706;transform:translate(-50%,50%)}
+.eddot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,50%)}
+.eddot span{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.counters{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line2);margin-top:8px;padding:11px 0 15px;font-size:12.5px;color:var(--muted)}
+.counters b{color:var(--ink)}
+main{padding-bottom:14px}section{margin:26px 0;scroll-margin-top:64px}
+h2{font-family:Georgia,serif;font-size:clamp(25px,6vw,37px);font-weight:500;letter-spacing:-.01em;margin:0 0 7px;line-height:1.12}
+.sub{color:var(--muted);margin:0 0 15px;max-width:740px;line-height:1.65}
+.badge{display:block;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:9px 2px;font-size:13px;font-weight:650;letter-spacing:.03em;color:#4a4238;margin:4px 0 16px}
+/* ---- edition front page (vertical, never clipped) ---- */
+.edgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.edgrid{grid-template-columns:1.55fr 1fr}.edside{display:grid;gap:14px;align-content:start}}
+.edside{display:grid;gap:14px}
+.card,.ecard{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative}.phwrap{position:relative;background:#efe8da;height:148px;overflow:hidden}
+.ecard.lead .phwrap{height:300px}.ecard:not(.lead) .phwrap{height:0;display:none}
+@media(max-width:819px){.ecard.lead .phwrap{height:220px}}
+.phwrap img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.noimg{position:absolute;inset:0;display:grid;place-items:center;background:#efe8da;color:var(--muted);font-family:Georgia,serif;font-size:20px;text-align:center;padding:18px}
+.step{z-index:2;position:absolute;top:11px;left:11px;background:rgba(26,23,20,.85);color:var(--paper);font-weight:750;font-size:12px;border-radius:3px;padding:5px 10px;letter-spacing:.04em}
+.stamp{z-index:2;position:absolute;top:11px;right:11px;background:var(--paper);color:var(--accent);border:1px solid var(--accent);font-weight:800;font-size:11.5px;border-radius:3px;padding:5px 8px}
+.body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.kicker{font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.kicker .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.cat-Planet{color:var(--planet)}.cat-Planet .dot{background:var(--planet)}
+.cat-Kindness{color:var(--kind)}.cat-Kindness .dot{background:var(--kind)}
+.cat-Breakthroughs{color:var(--break)}.cat-Breakthroughs .dot{background:var(--break)}
+.cat-Community{color:var(--comm)}.cat-Community .dot{background:var(--comm)}
+.cat-Culture{color:var(--culture)}.cat-Culture .dot{background:var(--culture)}
+.cat-Good{color:var(--good)}.cat-Good .dot{background:var(--good)}
+.ecard h3,.card h3{font-family:Georgia,serif;font-size:20px;font-weight:600;line-height:1.28;margin:0;overflow-wrap:anywhere}
+.ecard.lead h3{font-size:clamp(24px,5.4vw,32px)}
+.ecard h3 a,.card h3 a{color:inherit;text-decoration:none}
+.ecard h3 a:hover,.card h3 a:hover{text-decoration:underline}
+.ex{color:#4f463c;font-size:14.5px;line-height:1.65;margin:0;overflow-wrap:anywhere}
+.src{font-size:12.5px;color:var(--faint);margin-top:auto}
+details{font-size:13.5px;border-top:1px solid var(--line);padding:9px 2px}
+summary{cursor:pointer;font-weight:750;color:var(--muted);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+details ul{margin:8px 0 2px;padding-left:18px;line-height:1.6}
+details .full{color:#4f463c;line-height:1.7;margin:8px 0 2px}
+.pass{font-size:13.5px;border-top:1px solid var(--line);padding:9px 2px;color:#4a4238}
+.pass label{display:inline-flex;gap:7px;align-items:center;margin-top:5px;font-weight:650;cursor:pointer}
+.pass input{width:19px;height:19px;accent-color:var(--ink)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button,.actions a.btn{font-size:13px;padding:8px 10px;min-height:40px;flex:1 1 auto;text-align:center}
+.actions a.btn.primary{flex:1 1 100%}
+.endband{background:var(--ink);color:var(--paper);border-radius:6px;padding:26px 22px;text-align:center;margin-top:14px}
+.endband .big{font-family:Georgia,serif;font-size:30px;margin:0 0 8px}
+.endband p{color:#c9c0ae;margin:0 auto 14px;max-width:560px;line-height:1.65}
+.endband .actions{justify-content:center;max-width:520px;margin:auto}
+.endband button,.endband a.btn{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+.status{font-weight:700;color:var(--accent);font-size:13.5px}
+#status{display:block;min-height:21px;margin-top:9px}
+/* ---- feed controls ---- */
+.controls-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
+.chiprow{display:flex;gap:7px;align-items:center}
+.chips{flex:1 1 auto;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:1px 22px 3px 1px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:0;border-bottom:2.5px solid transparent;border-radius:0;padding:7px 11px;min-height:38px;font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.chips button .dot{width:8px;height:8px;border-radius:50%}
+.chips button.on{background:none;color:var(--ink)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+input[type=search],select{border:1px solid var(--line2);border-radius:4px;padding:9px 12px;background:var(--card);min-height:42px;font-size:16px;color:var(--ink)}
+.searchwrap{position:relative;flex:1 1 150px;min-width:0;display:flex}
+.searchwrap input{width:100%;min-width:0;padding-right:38px}
+#clearQ{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;padding:0;border:0;background:transparent;font-size:19px;color:var(--accent)}
+#refresh{flex:0 0 auto;width:42px;height:42px;min-height:42px;padding:0;font-size:19px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+@media(max-width:560px){.grid{grid-template-columns:1fr;gap:12px}.phwrap{height:138px}}
+.more{display:block;margin:20px auto 0;padding:12px 26px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:17px;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.cols h3,.panel h3{margin-top:0;font-family:Georgia,serif;font-weight:600}
+.panel p,.panel li{line-height:1.7;color:#4a4238}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid #efe8da;text-align:left;vertical-align:top}
+@media(max-width:560px){.tablewrap{overflow:visible}thead{display:none}tr{display:block;padding:9px 0;border-bottom:1px solid #efe8da}td{display:block;border:0;padding:2px 0}td:last-child{color:var(--accent);font-weight:650}}
+form{display:grid;gap:11px}form input,form textarea{border:1px solid var(--line2);border-radius:4px;padding:11px 13px;width:100%;font-size:16px;background:var(--card);color:var(--ink)}
+form textarea{height:96px;resize:vertical}
+footer{padding:26px 0 46px;color:var(--muted);font-size:14px;border-top:3px double var(--ink);margin-top:30px}
+footer a{color:var(--accent)}
+/* ---- atlas ---- */
+.atlas{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.atlas svg{width:100%;height:auto;display:block}
+.countrychips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.countrychips button{font-size:13px;padding:7px 12px;min-height:38px}
+.countrychips button b{color:var(--accent)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:15px}
+.stat .n{font-family:Georgia,serif;font-size:34px;line-height:1}
+.stat .l{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.teaser{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+@media(max-width:560px){.teaser{grid-template-columns:1fr}}
+.skel{border-radius:6px;background:#efe8da;min-height:420px}
+
+/* ---- V7 dark premium ---- */
+html[data-theme="dark"]{--paper:#14110d;--card:#1e1a15;--ink:#f3ead9;--muted:#b8ab94;--faint:#9a8c74;--line:#332c22;--line2:#453b2c;--accent:#e8934a;--planet:#6fbf82;--kind:#e57a8a;--break:#93a5e8;--comm:#e0a44a;--culture:#c98fd0;--good:#e8934a}
+html[data-theme="dark"] body{background:var(--paper)}
+html[data-theme="dark"] .lede,html[data-theme="dark"] .ex,html[data-theme="dark"] .panel p,html[data-theme="dark"] .panel li,html[data-theme="dark"] .pass,html[data-theme="dark"] details .full{color:#d8cbb2}
+html[data-theme="dark"] .badge{color:#d8cbb2}
+html[data-theme="dark"] button{border-color:#55483a}
+html[data-theme="dark"] button.on{background:var(--ink);color:#14110d;border-color:var(--ink)}
+html[data-theme="dark"] a.btn{border-color:#55483a}
+html[data-theme="dark"] a.btn.primary{background:var(--ink);color:#14110d;border-color:var(--ink)}
+html[data-theme="dark"] .endband{background:#f3ead9;color:#14110d}
+html[data-theme="dark"] .endband p{color:#5c5142}
+html[data-theme="dark"] .endband button,html[data-theme="dark"] .endband a.btn{background:#14110d;border-color:#14110d;color:#f3ead9}
+html[data-theme="dark"] .phwrap,html[data-theme="dark"] .noimg,html[data-theme="dark"] .skel{background:#2a241c}
+html[data-theme="dark"] td,html[data-theme="dark"] th{border-bottom-color:#2c261e}
+html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
+#themeBtn{flex:0 0 auto;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:16px;line-height:1}
+/* ---- globe ---- */
+.heroGrid{display:grid;grid-template-columns:1fr;gap:6px}
+@media(min-width:860px){.heroGrid{grid-template-columns:1.5fr .9fr;align-items:center}.heroGlobe{justify-self:end}}
+.heroGlobe{text-align:center}
+.heroGlobe canvas{width:min(300px,78vw);height:auto;display:block;margin:auto;cursor:grab;touch-action:pan-y}
+.heroGlobe canvas:active{cursor:grabbing}
+.globeCap{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+.globeWrap{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:860px){.globeWrap{grid-template-columns:1.05fr .95fr}}
+.globeStage{background:radial-gradient(circle at 50% 42%,#2b2118 0%,#171310 62%,#100d0a 100%);border:1px solid var(--line2);border-radius:10px;padding:18px 12px 12px;text-align:center;color:#f3ead9}
+.globeStage canvas{width:min(440px,86vw);height:auto;display:block;margin:auto;cursor:grab;touch-action:pan-y}
+.globeStage canvas:active{cursor:grabbing}
+.globeBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.globeBtns button{border-color:#6b5a44;color:#f3ead9;background:transparent}
+.globeBtns button.on{background:#e8934a;border-color:#e8934a;color:#171310}
+.globeHint{font-size:12.5px;color:#b8ab94;margin:8px 0 0}
+.countryPanel{min-height:220px}
+.countryPanel h3{font-family:Georgia,serif;font-size:28px;margin:0 0 4px;font-weight:600}
+.countryPanel .mini{display:grid;gap:10px;margin-top:12px}
+.countryPanel .mini a{color:inherit;text-decoration:none;display:flex;gap:11px;align-items:center}
+.countryPanel .mini img{flex:0 0 74px;width:74px;height:56px;object-fit:cover;border-radius:5px;display:block;background:#efe8da}
+.countryPanel .mini .t{font-family:Georgia,serif;font-size:16.5px;line-height:1.3}
+.countryPanel .mini .m{font-size:12px;color:var(--faint)}
+/* edition side thumbs */
+.ecard:not(.lead) .thumbRow{display:grid;grid-template-columns:1fr 92px;gap:13px;align-items:start}
+.ecard .thumb{width:92px;height:92px;object-fit:cover;border-radius:6px;display:block;background:#efe8da}
+@media(max-width:420px){.ecard:not(.lead) .thumbRow{grid-template-columns:1fr 76px}.ecard .thumb{width:76px;height:76px}}
+/* proven */
+.provenGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+@media(max-width:560px){.provenGrid{grid-template-columns:1fr}}
+.prize{font-family:Georgia,serif;font-size:30px;line-height:1.1}
+.chainTag{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+/* submit ticket */
+.ticket{border:2px dashed var(--accent);border-radius:8px;padding:16px;margin-top:14px;background:var(--card)}
+.ticket .code{font-family:Georgia,serif;font-size:26px;letter-spacing:.06em}
+.gateList{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px;font-size:14px}
+.gateList li::before{content:"✓ ";color:var(--planet);font-weight:800}
+.gateList li.fail::before{content:"✕ ";color:var(--kind)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<a class="skip" href="#edition">Skip to today's edition</a>
+<nav class="topnav" aria-label="First Light sections"><div class="wrap">
+<a class="brand" href="/"><span class="sun" aria-hidden="true"></span>First Light</a>
+<div class="navlinks" id="navlinks">
+<a href="/" data-nav="today">Today</a>
+<a href="/feed" data-nav="feed">Feed</a>
+<a href="/places" data-nav="places">Places</a>
+<a href="/proven" data-nav="proven">Proven</a>
+<a href="/filtered" data-nav="filtered">Filtered out</a>
+<a href="/method" data-nav="method">Method</a>
+<a href="/submit" data-nav="submit">Submit</a>
+<a href="/feed?saved=1" data-nav="saved" id="navSaved">Saved</a>
+</div><button id="themeBtn" type="button" aria-label="Toggle dark premium theme" title="Dark / light">☾</button></div></nav>
+
+<header><div class="wrap">
+<div class="dateline"><span id="issueNo">Vol. sunrise · No doom · No infinite scroll</span><span id="localClock">your morning</span></div>
+<div class="heroGrid"><div>
+<h1 id="heroTitle">While you slept,<br>the world did<br>some good.</h1>
+<p class="lede" id="lede">Five verified good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
+<div class="cta"><a class="btn primary" href="#edition">Start today's five</a><a class="btn" href="/places">Spin the globe</a><a class="btn" href="/proven">Proven on-chain</a></div>
+</div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
+<div class="globeCap">Drag to spin · lit by the real sunrise line</div></div></div>
+<div class="arc" aria-hidden="true" id="arc">
+<svg viewBox="0 0 1000 74" preserveAspectRatio="none"><path d="M0,54 Q500,-46 1000,54" fill="none" stroke="#d8d0c2" stroke-width="1.5" stroke-dasharray="3 6"/></svg>
+<div class="horizon"></div><div id="sunDot"></div><div id="edDots"></div>
+<span class="tick" style="left:4%">west</span><span class="tick" style="left:50%">sunrise line · east to west</span><span class="tick" style="left:96%">east</span>
+</div>
+<div class="counters">
+<span><b id="count">…</b> verified stories</span>
+<span><b id="countryCount">…</b> countries</span>
+<span><b id="srcCount">…</b> publishers answering</span>
+<span><b id="rejCount">…</b> kept out at the gate</span>
+<span>Updated <b id="updated">…</b></span>
+<span>No account · no tracking</span>
+<span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
+</div></div></header>
+
+<main class="wrap">
+<!-- TODAY -->
+<div data-view="today">
+<section id="edition" aria-labelledby="edH">
+<h2 id="edH">Today's sunrise edition</h2>
+<p class="sub" id="edSub">Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.</p>
+<div><span class="badge" id="edBadge">Checking this morning's light…</span></div>
+<div id="edGrid"><div class="skel" aria-hidden="true"></div></div>
+<p class="sub" id="progText" style="text-align:center;margin-top:14px"></p>
+<p class="status" id="edStatus" role="status" style="text-align:center"></p>
+<div id="endBand"></div>
+</section>
+<section aria-labelledby="moreH"><h2 id="moreH">More good things, if you want them</h2>
+<p class="sub">The full feed keeps everything that passed the gates in the last 30 days, capped per publisher so one busy newsroom cannot flood your morning. It ends too.</p>
+<div class="teaser" id="teaser"></div>
+<p style="margin-top:16px"><a class="btn primary" href="/feed">Open the full feed</a> <a class="btn" href="/places">Browse by country</a></p>
+</section>
+</div>
+
+<!-- FEED -->
+<div data-view="feed" hidden>
+<section id="feed" aria-labelledby="feedH">
+<h2 id="feedH">The full feed</h2>
+<p class="sub" id="feedSub">Everything that passed the gates in the last 30 days.</p>
+<div class="controls-panel">
+<div class="chiprow"><div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+<button id="refresh" type="button" aria-label="Refresh feed" title="Refresh feed">↻</button></div>
+<div class="controls">
+<span class="searchwrap"><input type="search" id="q" placeholder="Search stories, places, publishers" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
+<select id="placeSel" aria-label="Filter by country"></select>
+<select id="sort" aria-label="Sort stories"><option value="bright">Brightest</option><option value="new">Newest</option><option value="east">East → West</option></select>
+<button id="savedBtn" type="button" aria-pressed="false">Saved</button>
+</div></div>
+<span class="status" id="status" role="status"></span>
+<div class="grid" id="grid" style="margin-top:6px"></div>
+<p class="sub" id="empty" hidden>Nothing matches that yet. Try a kinder word. <button type="button" id="clearFilters">Clear search and filters</button></p>
+<button class="more" id="more" type="button" hidden>Show more good things</button>
+</section>
+</div>
+
+<!-- PLACES -->
+<div data-view="places" hidden>
+<section aria-labelledby="placesH"><h2 id="placesH">Good news, by country</h2>
+<p class="sub">Every marker is a country named in the reporting itself, or honestly labelled as the publisher's base when the story names no place. Tap a country to read only its good news.</p>
+<div class="statgrid" id="placeStats"></div>
+<div class="globeWrap">
+<div class="globeStage">
+<canvas id="globe" width="880" height="880" role="img" aria-label="Interactive rotating globe. Drag to spin, tap a glowing country marker."></canvas>
+<div class="globeBtns">
+<button type="button" id="spinBtn">Spin to a random country</button>
+<button type="button" id="sunBtn" class="on" aria-pressed="true">Sunrise line: on</button>
+<button type="button" id="pauseBtn" aria-pressed="false">Pause rotation</button>
+</div>
+<p class="globeHint" id="globeHint">Drag to spin the earth. Glowing markers are countries with good news right now; the warm half is in daylight, the dim half is still asleep.</p>
+</div>
+<div class="panel countryPanel" id="countryPanel"><h3>Pick a country</h3>
+<p>Tap a glowing marker or a country below. The globe spins there and its good news opens here, with photos.</p>
+<p class="sub" id="passport2"></p></div>
+</div>
+<div class="countrychips" id="countryChips"></div>
+<p class="sub" id="passport" style="margin-top:16px"></p>
+</section>
+</div>
+
+<!-- FILTERED -->
+<div data-view="filtered" hidden>
+<section aria-labelledby="receiptsH"><h2 id="receiptsH">Filtered out, in public</h2>
+<p class="sub">Manufactured positivity is easy to fake, so the gate is public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
+<div class="statgrid" id="rejStats"></div>
+<p><input type="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
+<div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
+<p class="sub" id="rejNote" style="margin-top:12px"></p>
+</section>
+</div>
+
+
+<!-- PROVEN -->
+<div data-view="proven" hidden>
+<section aria-labelledby="provenH"><h2 id="provenH">Good things, proven on-chain</h2>
+<p class="sub">Some good news you do not have to take on trust. These poidh bounties asked strangers to do a real good thing, a claim was accepted by the bounty creator, and the prize moved on-chain. Every card links to the bounty and the chain explorer, so you can verify it yourself.</p>
+<div class="statgrid" id="provenStats"></div>
+<div class="provenGrid" id="provenGrid"><div class="panel"><p>Checking the chain…</p></div></div>
+<p class="sub" style="margin-top:14px" id="provenNote"></p>
+</section>
+</div>
+
+<!-- METHOD -->
+<div data-view="method" hidden>
+<section aria-labelledby="howH"><h2 id="howH">Method, and who is behind this</h2>
+<p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
+<div class="cols">
+<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The CDN caches for 30 minutes and the page re-checks every 10 minutes, so fresh stories keep appearing after the bounty ends with nobody pressing anything.</p></div>
+<div class="panel"><h3>Five gates, shown</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
+<div class="panel"><h3>How ranking works</h3><p>Brightest is arithmetic, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, fresh first, varied by category and country, ordered east to west.</p></div>
+<div class="panel"><h3>What we do not do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
+<div class="panel"><h3>Pass it on</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
+<div class="panel"><h3>Corrections</h3><p>Wrong place, wrong category, a story that should not have passed? Open an issue on the <a href="https://github.com/cacacantik55/first-light-1627/issues">public GitHub repo</a> and it gets fixed in the open. The code is MIT licensed; headlines and images remain the publishers' property.</p></div>
+</div>
+<div class="panel" style="margin-top:16px"><h3>Publishers answering at last refresh</h3>
+<div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Kind</th><th>Status</th><th>In feed</th></tr></thead><tbody id="sources"></tbody></table></div></div>
+</section>
+</div>
+
+<!-- SUBMIT -->
+<div data-view="submit" hidden>
+<section aria-labelledby="addH"><h2 id="addH">Found a good thing?</h2>
+<p class="sub">Drop the original source link. The same five gates run on our server, in the open, and you get a queue ticket with the verdict. Nothing auto-publishes and nothing pretends to be published when it is not: a maintainer reviews every ticket before it can enter the feed.</p>
+<div class="panel"><form id="addForm">
+<label>Original story URL<input id="addUrl" type="url" required placeholder="https://…"></label>
+<label>Why is it good? <span class="sub">(one honest sentence)</span><textarea id="addWhy" rows="3" required placeholder="A stranger did X, and Y changed because of it."></textarea></label>
+<label>Category (optional)<select id="addCat" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card);color:var(--ink)"><option value="">Let the gate decide</option><option>Kindness</option><option>Planet</option><option>Breakthroughs</option><option>Community</option><option>Culture &amp; Joy</option></select></label>
+<button type="submit" class="on" id="addBtn">Send it to the gate</button>
+<div id="ticketBox"></div>
+<p class="status" id="addStatus" role="status"></p>
+<textarea id="addOut" rows="5" hidden readonly aria-label="Ready to submit text"></textarea>
+<div class="actions"><a class="btn primary" id="addIssue" hidden target="_blank" rel="noopener">Submit via GitHub issue</a>
+<button type="button" id="addShare" hidden>Copy submission text</button></div>
+</form></div>
+<p class="sub" style="margin-top:14px">No GitHub account? Copy the submission text and share it anywhere with a link to this page. The queue is public either way.</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap">First Light · open source (MIT) · headlines, summaries and photos belong to their publishers and link back to them ·
+<a href="https://github.com/cacacantik55/first-light-1627">GitHub repo</a> ·
+<a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> ·
+<a href="/method">Method</a> · <a href="/proven">Proven on-chain</a> · <a href="/filtered">Filtered out</a></div></footer>
+<script src="/app.js"></script></body></html>
