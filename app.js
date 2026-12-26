@@ -158,10 +158,14 @@ function renderFeed(append,keepCount){
  $('#more').hidden=renderedCount>=currentList.length;
  $('#more').textContent='Show more good things ('+Math.max(0,currentList.length-renderedCount)+' left, then it ends)';
  const note=$('#feedCountNote');if(note){const edN=EDITION.length;
+  // One denominator per state, stated in one place. The default list
+  // excludes today's five to avoid repeats, so 267 listed + 5 today =
+  // 272 kept. Search includes today's five, so its match count is the
+  // only denominator for that search.
   note.textContent=(!q0()&&cat==='All'&&placeFilter==='All'&&!savedOnly)
-   ?'All = '+DATA.count+' checked stories in total. This list shows '+currentList.length+' because today\'s '+edN+' are on the Today page and are not repeated here ('+currentList.length+' + '+edN+' = '+DATA.count+'). Category counts use this same list, so they match what you see when you tap a category.'
-   :'Showing '+currentList.length+' of '+DATA.count+' checked stories after your filters.'}
- $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.reportedCountryCount||DATA.countryCount,'country')+' named in the stories are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
+   ?currentList.length+' stories are listed here. Total kept is '+DATA.count+': '+currentList.length+' here + today\'s '+edN+' on Today, not repeated ('+currentList.length+' + '+edN+' = '+DATA.count+'). Showing the first '+renderedCount+' of the '+currentList.length+' listed. Category counts use this same listed set.'
+   :'Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match. '+currentList.length+' is the only denominator for this search/filter result; total kept overall is '+DATA.count+(q0()?' (search includes today\'s five too).':'.')}
+ $('#feedSub').textContent='Everything that passed the five checks in the last 30 days, from '+plural(DATA.reportedCountryCount||DATA.countryCount,'country')+' named in the stories. Each publisher is capped so one cannot flood the list. “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
  document.querySelectorAll('#cats button').forEach(b=>{
   const on=b.dataset.cat===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   b.style.borderBottomColor=on?(CATCOLOR[b.dataset.cat]||'#1a1714'):'transparent'});
@@ -212,7 +216,7 @@ function renderRejected(q){
  const page=list.slice(0,rejShown);
  $('#rejected').innerHTML=page.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}</td></tr>`).join('')
   ||'<tr><td colspan="3">Nothing turned away matches that search.</td></tr>';
- $('#rejNote').textContent='Showing '+page.length+' of '+plural(list.length,'kept-out example')+' we keep for display (up to six per publisher, so one busy wire cannot fill the page). The full total kept out is '+DATA.rejectedCount+'; each headline is counted once, under its first failed check, so the reason counts add up to that total. Searching only filters these examples.';
+ $('#rejNote').textContent='Showing '+page.length+' of '+plural(list.length,'kept-out example')+' we keep for display (up to six per publisher, so one busy news service cannot fill the page). The full total kept out is '+DATA.rejectedCount+'; each headline is counted once, under its first failed check, so the reason counts add up to that total. That first reason can be imperfect and is not the only possible reason. Searching only filters these examples.';
  const rm=$('#rejMore');if(rm){rm.hidden=page.length>=list.length;rm.textContent='Show more kept-out examples ('+(list.length-page.length)+' more examples, then it ends)'}
 }
 let currentView='today';
@@ -265,7 +269,7 @@ function render(){
   $('#edBadge').textContent=`Edition No. ${DATA.editionNumber||''} · ${DATA.editionDate||''} UTC · ${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · frozen for today · newest ${age(newest)} · oldest ${age(oldest)}`;
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
-   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=12+t*72,bottom=30+Math.sin(t*Math.PI)*26;
+   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=10+t*80,bottom=30+Math.sin(t*Math.PI)*26;
    return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${i+1}. ${esc(s.place)}">${i+1}</span>`}).join('');
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
@@ -290,12 +294,12 @@ function render(){
  if(!cats.includes(cat))cat='All';
  const chipsEl=$('#cats'),keepScroll=chipsEl.scrollLeft;
  const chipBase=feedListBase();
- chipsEl.innerHTML=cats.map(c=>{const n=c==='All'?chipBase.length:chipBase.filter(x=>x.category===c).length;
-  return `<button type="button" data-cat="${esc(c)}" class="${c===cat?'on':''}" aria-pressed="${c===cat}"><span class="dot" style="background:${CATCOLOR[c]||'#9c4512'}"></span>${esc(c)} ${n}</button>`}).join('');
+ chipsEl.innerHTML=cats.map(c=>{const n=c==='All'?chipBase.length:chipBase.filter(x=>x.category===c).length;const label=c==='All'?'All listed':c;
+  return `<button type="button" data-cat="${esc(c)}" class="${c===cat?'on':''}" aria-pressed="${c===cat}"><span class="dot" style="background:${CATCOLOR[c]||'#9c4512'}"></span>${esc(label)} ${n}</button>`}).join('');
  chipsEl.scrollLeft=keepScroll;
  const placeSel=$('#placeSel');
  placeSel.innerHTML='<option value="All">All countries</option>'+DATA.countries.map(c=>`<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)}</option>`).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
- $('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.tier)}</td><td>${x.ok?'answering':'unavailable right now'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
+ const tierName=t=>({'good-news':'Good-news publisher','wire':'General news wire (stricter check)','planet':'Planet publisher','community':'Community publisher','kindness':'Kindness publisher'}[t]||t);$('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(tierName(x.tier))}</td><td>${x.ok?'Responded':'Did not respond'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
  renderAtlas();renderFiltered();renderFeed(false,renderedCount);renderSaved();
 }
 document.addEventListener('click',async e=>{
@@ -448,7 +452,7 @@ function tickClock(){
  const now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  const t=Math.min(1,Math.max(0,(mins-300)/(1140-300)));
  const dot=$('#sunDot');
- if(dot){dot.style.left=(3+t*94)+'%';dot.style.bottom=(52+Math.sin(t*Math.PI)*24)+'px'}
+ if(dot){const left=3+t*94,bottom=52+Math.sin(t*Math.PI)*24;dot.style.left=left+'%';dot.style.bottom=bottom+'px';const lab=$('#sunLabel');if(lab){lab.style.left=Math.min(91,Math.max(9,left))+'%';lab.style.bottom=(bottom+27)+'px'}}
  const clock=$('#localClock');
  if(clock)clock.textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC';
  if(DATA&&now.getSeconds()===0)updateFreshness(null);
@@ -528,8 +532,10 @@ function drawGlobe(cv,rot,markers,opts){
   ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
   ctx.fillStyle=globeState.selected===m.place?'#fff3d6':'#d97706';ctx.fill();
   ctx.lineWidth=2;ctx.strokeStyle=opts.stage||dark?'#f3ead9':'#7c3f0e';ctx.stroke();
-  if(!opts.small&&(m.n>=5||globeState.selected===m.place)){
-   labelQueue.push({m,p,r,sel:globeState.selected===m.place});
+  // On Countries, once a country is selected only its label is drawn.
+  // Other country labels beside it made the selected place look wrong.
+  if(!opts.small&&globeState.selected===m.place){
+   labelQueue.push({m,p,r,sel:true});
   }
   hits.push({x:p.x,y:p.y,r:r+14,place:m.place});
  }
@@ -595,6 +601,7 @@ function selectCountry(place,spin){
   <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(ageHoursLive(s))}</span></span></a>`).join('')}</div>
  <p style="margin-top:14px"><a class="btn primary" href="/feed?place=${encodeURIComponent(place)}">Read all ${list.length} from ${esc(place)}</a></p>`;
  document.querySelectorAll('#countryChips button').forEach(b=>b.classList.toggle('on',b.dataset.place===place));
+ const hint=$('#globeHint');if(hint)hint.textContent=spin?'Spinning to '+place+'…':'Now showing '+place+' · '+plural(list.length,'good thing')+' there. Only the selected country is labelled on the globe. Drag to spin, or tap another glowing country.';
 }
 let lastGlobeFrame=0;
 function globeLoop(ts){
@@ -701,15 +708,15 @@ async function loadProven(){
   $('#provenGrid').innerHTML=d.items.map(it=>`<article class="card">
    <div class="ph"><div class="phwrap"><div class="noimg ${it.image?'loading':''}" aria-hidden="true"><span>🏆<br><small>${it.image?'Photo loading…':'No photo on the prize record'}</small></span></div>${it.image?`<img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" data-src="${esc(it.image)}" data-source="the prize record" onload="__imgLoaded(this)" onerror="__imgFallback(this)">`:''}</div></div>
    <div class="body">
-   <div><span class="chainTag">${esc(it.chain)} · completed</span></div>
+   <div><span class="chainTag">${esc(it.chain)} public record · finished</span></div>
    <h3>${esc(it.title)}</h3>
    <div class="prize">${esc(it.prizeEth)} ETH <span style="font-size:16px;color:var(--muted)">${rp(it.prizeEth)}</span></div>
-   <p class="ex">Winning proof #${it.claimId}: “${esc(it.claimTitle)}”${it.winnerName?' by <strong>'+esc(it.winnerName)+'</strong>':''}. The prize giver accepted it as done.</p>
+   <p class="ex">Winning proof entry #${it.claimId}: “${esc(it.claimTitle)}”${it.winnerName?' by <strong>'+esc(it.winnerName)+'</strong>':''}. The prize giver accepted it as done.</p>
    <p class="src">${esc(it.note||'')}</p>
    <div class="actions">
    <a class="btn primary" href="${esc(it.bountyUrl)}" target="_blank" rel="noopener">Check the prize page</a>
    <a class="btn" href="${esc(it.txUrl||it.bountyUrl)}" target="_blank" rel="noopener">${it.txUrl?'Check the payment record':'Payment record on the prize page'}</a>
-   <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Check the winner's wallet</a>
+   <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Check the winner's public account</a>
    </div></div></article>`).join('');
   $('#provenNote').textContent='Checked live at '+new Date(d.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC. Prize amounts are exactly as recorded in public; rupiah figures are rough conversions'+(rate?' at about Rp'+Math.round(rate).toLocaleString('id-ID')+' per ETH':'')+' and move with the market. The public record shows the prize was accepted; it does not prove the winner has cashed it out, so we do not claim that.';
  }catch(e){
@@ -775,8 +782,14 @@ function paintSwipe(){
  const ov=$('#swipeOverlay');if(!ov||!EDITION.length)return;
  const doneSwipe=swipeIndex>=EDITION.length;
  $('#swipeCount').textContent=doneSwipe?'Caught up':(swipeIndex+1)+' / '+EDITION.length;
- $('#swipePrev').disabled=swipeIndex===0;
- $('#swipeNext').textContent=doneSwipe?'Close':'Next good thing';$('#swipeClose').hidden=doneSwipe;$('#swipePrev').textContent=doneSwipe?'Back to story 5':'Back';
+ const prevBtn=$('#swipePrev'),nextBtn=$('#swipeNext');
+ prevBtn.disabled=swipeIndex===0;
+ prevBtn.setAttribute('aria-disabled',swipeIndex===0);
+ prevBtn.title=swipeIndex===0?'Back is unavailable on the first story':'Back to the previous story';
+ prevBtn.textContent=doneSwipe?'Back to story 5':(swipeIndex===0?'Back (first story)':'Back');
+ nextBtn.textContent=doneSwipe?'Close':(swipeIndex===EDITION.length-1?'Finish':'Next good thing');
+ nextBtn.title=doneSwipe?'Close Sunrise swipe':(swipeIndex===EDITION.length-1?'Finish today’s five':'Next good thing');
+ $('#swipeClose').hidden=doneSwipe;
  const readBtn=$('#swipeRead');
  if(doneSwipe){
   $('#swipeCard').innerHTML=`<div class="swipeText" style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;background:none;padding-top:20px"><p>FIRST LIGHT · EDITION NO. ${DATA?DATA.editionNumber||'':''}</p><h3>You are caught up.</h3><p>Five good things, east to west. No infinite scroll, no outrage refill. Come back tomorrow.</p><ol style="line-height:1.7;color:#e7dcc8">${EDITION.map((x,i)=>`<li>${esc(x.place)} — ${esc(x.title)}</li>`).join('')}</ol><p><a class="btn" href="/feed" style="background:#f3ead9;color:#14110d">Browse all news</a></p></div>`;

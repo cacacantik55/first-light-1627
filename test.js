@@ -58,3 +58,18 @@ assert.strictEqual(classify('Jakarta readies health personnel for emergency resp
 assert.ok(cleanSummary('munity Correspondent People are invited. More here.','T','S').startsWith('People are invited'));
 assert.ok(cleanSummary('went to three initiatives in Brazil. Awards were presented in August to three large projects.','T','S').startsWith('Awards were presented'));
 console.log('V18 tests passed: threat/killed summary gate, stale award, Denmark WA, Ukrainians/Jakarta category, summary fragments');
+
+
+// V19: heavy background and category audit leftovers.
+const {isHeavyStory}=require('./api/_lib');
+assert.ok(isHeavyStory('Village celebrates new clinic','The clinic opened after three deaths in the district.'));
+assert.ok(isHeavyStory('Children return to school','They had lived in a refugee camp after being forced to flee.'));
+assert.ok(isHeavyStory('New support line opens','It responds to a mental health crisis among teenagers.'));
+assert.ok(isHeavyStory('Glaciers are making new ones','Elsewhere, glaciers are melting and retreating.'));
+assert.ok(!isHeavyStory('Glaciers are making new ones','New glaciers are growing in the cold valley.'));
+assert.ok(!isHeavyStory('Family hears late father voice','Her late father died before it aired.'));
+assert.strictEqual(classify('School mental health support helps students',''),'Community');
+assert.strictEqual(classify('New mental health treatment helps patients','researchers tested the therapy'),'Breakthroughs');
+assert.strictEqual(classify('Glaciers are making new ones',''),'Planet');
+assert.strictEqual(classify('Refugees granted protection and school places',''),'Community');
+console.log('V19 tests passed: heavy death/refugee/mental-health/glacier gate and categories');

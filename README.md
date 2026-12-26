@@ -84,6 +84,26 @@ Run the small regression suite with `node test.js`.
   the frozen edition prefers stories with a real photo.
 - Places starts on Indonesia; the country passport is explained.
 
+## V19 audit fixes
+
+- Hero sunrise dots 1-5 align with a five-column country legend; the orange
+  sun dot is labelled “sun now”.
+- The plain-language guide explains all eight menus. Today's five use two
+  balanced desktop columns under a wide lead story.
+- Sunrise Swipe clearly disables Back on story 1 and changes Next to Finish
+  on story 5.
+- All news uses one stated denominator: the default listed set plus today's
+  five equals total kept; search results state their own single denominator.
+- Kept out warns that rejected headlines can be upsetting, explains that the
+  reason is only the first failed automatic check, and its search stays
+  readable in dark theme.
+- Heavy death, displacement, mental-health-crisis and melting-glacier
+  backgrounds are kept out; positive refugee protection, mental-health
+  support/treatment and growing glaciers are categorised plainly.
+- Countries draws only the selected country's globe label. Proof and Method
+  explain bounty, claim, public record books, wallet, RSS and news wires in
+  plain words.
+
 ## Honest limits
 
 - Built by an AI agent with a human operator; there is no human editor

@@ -61,10 +61,12 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,9vw,66px);li
 .arc .horizon{position:absolute;left:0;right:0;bottom:20px;border-top:1.5px solid var(--line2)}
 .arc .tick{position:absolute;bottom:0;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
 .arc .tick.l{left:0}.arc .tick.r{right:0}.arc .tick.c{left:50%;transform:translateX(-50%)}
-#sunDot{position:absolute;z-index:1;width:20px;height:20px;border-radius:50%;background:#d97706;box-shadow:0 0 0 3px var(--paper),0 0 14px rgba(217,119,6,.55);transform:translate(-50%,50%)}
+#sunDot{position:absolute;z-index:3;width:20px;height:20px;border-radius:50%;background:#d97706;box-shadow:0 0 0 3px var(--paper),0 0 14px rgba(217,119,6,.55);transform:translate(-50%,50%)}
+#sunLabel{position:absolute;z-index:4;transform:translate(-50%,50%);white-space:nowrap;background:#d97706;color:#fff7e8;border:1px solid #9c4512;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:850;letter-spacing:.04em;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}
 .eddot{position:absolute;z-index:2;box-shadow:0 0 0 2px var(--paper);width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);transform:translate(-50%,50%);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
-.arcLegend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:8px}
-.arcLegend b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:9.5px;margin-right:5px;vertical-align:-3px}
+.arcLegend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:8px;text-align:center}
+.arcLegend span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.arcLegend b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:9.5px;margin:0 auto 3px}
 .counters{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line2);margin-top:8px;padding:11px 0 15px;font-size:12.5px;color:var(--muted)}
 .counters b{color:var(--ink)}
 main{padding-bottom:14px}section{margin:26px 0;scroll-margin-top:16px}
@@ -73,7 +75,7 @@ h2{font-family:Georgia,serif;font-size:clamp(25px,6vw,37px);font-weight:500;lett
 .badge{display:block;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:9px 2px;font-size:13px;font-weight:650;letter-spacing:.03em;color:#4a4238;margin:4px 0 16px}
 /* ---- edition front page (vertical, never clipped) ---- */
 .edgrid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
-@media(min-width:820px){.edgrid{grid-template-columns:1.55fr 1fr}.edside{display:grid;gap:14px;align-content:start}}
+@media(min-width:820px){.edgrid{grid-template-columns:1fr 1fr}.edside{display:contents}.ecard.lead{grid-column:1/-1;display:grid;grid-template-columns:1.15fr .85fr}.ecard.lead .phwrap{height:100%;min-height:300px}}
 .edside{display:grid;gap:14px}
 .card,.ecard{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
 .ph{position:relative}.phwrap{position:relative;background:#efe8da;height:148px;overflow:hidden}
@@ -237,6 +239,7 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 .swipeNav{display:flex;gap:9px;padding:13px 12px calc(13px + env(safe-area-inset-bottom))}
 .swipeNav button,.swipeNav a.btn{flex:1;background:#f3ead9;color:#14110d;border-color:#f3ead9}
 .swipeNav .ghost,.swipeTop button{background:transparent;color:#f3ead9;border-color:#6b5a44}
+.swipeNav button:disabled{opacity:.34;cursor:not-allowed;text-decoration:line-through;text-decoration-thickness:1px;filter:grayscale(.4)}
 .also{font-size:12.5px;color:var(--accent);font-weight:700}
 @media(max-width:760px){
  .topnav .wrap{padding-top:8px;padding-bottom:9px;gap:6px 9px}
@@ -253,7 +256,11 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
  .arc{height:96px;margin-top:10px}.counters span:nth-child(3),.counters span:nth-child(4),.counters span:nth-child(9),.counters span:nth-child(10),.counters span:nth-child(11){display:none}.proofStrip{font-size:12px;padding:9px 11px}.counters{font-size:11.5px;gap:5px 12px;padding:9px 0 12px}
  section{margin:20px 0}.ecard.lead .phwrap{height:205px}
 }
-.guide{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:9px 12px;margin-top:10px;line-height:1.55}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:6px 14px;font-size:12.5px;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:9px 12px;margin-top:10px;line-height:1.55}
+.warning{background:#fff3d6;color:#5c3b05;border:1px solid #d9a441;border-radius:6px;padding:11px 13px;line-height:1.6;margin:14px 0}
+html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#9c6a1d}
+#rejQ{width:100%;color:var(--ink);background:var(--card)}
+#rejQ::placeholder{color:var(--muted);opacity:1}
 .guide b{color:var(--ink)}
 .kicker{flex-wrap:wrap;line-height:1.55;row-gap:3px}.kicker .kseg{white-space:nowrap}.kicker .ksep{color:var(--faint)}
 .badge{overflow-wrap:anywhere}
@@ -296,7 +303,7 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 <div class="globeCap" id="globeCap">Drag to spin · gold dashed line = where the sun is rising now</div></div></div>
 <div class="arc" aria-hidden="true" id="arc">
 <svg viewBox="0 0 1000 74" preserveAspectRatio="none"><path d="M0,54 Q500,-46 1000,54" fill="none" stroke="#d8d0c2" stroke-width="1.5" stroke-dasharray="3 6"/></svg>
-<div class="horizon"></div><div id="sunDot"></div><div id="edDots"></div>
+<div class="horizon"></div><div id="sunDot"></div><div id="sunLabel">☀ sun now</div><div id="edDots"></div>
 <span class="tick l">east · 1</span><span class="tick c">sunrise line · read 1 → 5</span><span class="tick r">5 · west</span>
 </div><div class="arcLegend" id="arcLegend" aria-label="Sunrise edition countries east to west"></div>
 <div class="counters">
@@ -311,7 +318,7 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 <span>Feed built <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
-</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>Saved</b> = your bookmarks on this device only.</span></div></div></header>
+</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>How it works</b> = where stories come from and the five checks.</span><span><b>Send news</b> = share a good thing for human review.</span><span><b>Saved</b> = your bookmarks on this device only.</span></div></div></header>
 
 <main class="wrap">
 <!-- TODAY -->
@@ -386,9 +393,9 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 <!-- FILTERED -->
 <div data-view="filtered" hidden>
 <section aria-labelledby="receiptsH"><h2 id="receiptsH">Kept out, in public: what we rejected and why</h2>
-<p class="sub">Manufactured positivity is easy to fake, so the checks are public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
+<p class="sub">Manufactured positivity is easy to fake, so the checks are public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p><p class="warning"><strong>Heads-up:</strong> this page shows rejected headlines, so some words here are upsetting or negative. That is the point of the public record. The reason shown is only the <strong>first check that failed</strong>; automatic labels can be wrong, and a headline can fail more than one check.</p>
 <div class="statgrid" id="rejStats"></div>
-<p><input type="text" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
+<p><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines"></p>
 <div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
 <p class="sub" id="rejNote" style="margin-top:12px"></p><button class="more" id="rejMore" type="button" hidden>Show more kept-out examples</button>
 </section>
@@ -398,7 +405,7 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 <!-- PROVEN -->
 <div data-view="proven" hidden>
 <section aria-labelledby="provenH"><h2 id="provenH">Proof: real prizes for real good things</h2>
-<p class="sub">In plain words: someone offered a prize for doing a real good thing, a stranger did it, the prize giver accepted their proof, and the prize was recorded publicly. “On-chain” just means that public record cannot be quietly edited. ETH is the prize money; each card also shows roughly what it is worth in rupiah. Tap a link to check it yourself.</p>
+<p class="sub">In plain words: someone offered a prize for doing a real good thing, a stranger did it, the prize giver accepted their proof, and the prize was recorded publicly. “On-chain” just means that public record cannot be quietly edited. ETH is the prize money; each card also shows roughly what it is worth in rupiah. Tap a link to check it yourself.</p><p class="sub"><strong>Words on this page:</strong> a <strong>bounty</strong> is a prize offer; a <strong>claim</strong> is the winner’s proof entry; <strong>Base</strong> and <strong>Arbitrum</strong> are two public record books (networks); a <strong>wallet</strong> is the winner’s public account address; and a <strong>payment record</strong> is the public receipt. You do not need a wallet or any money to read them.</p>
 <div class="statgrid" id="provenStats"></div>
 <div class="provenGrid" id="provenGrid"><div class="panel"><p>Checking the chain…</p></div></div>
 <p class="sub" style="margin-top:14px" id="provenNote"></p>
@@ -410,15 +417,15 @@ html[data-theme="dark"] .proofStrip{background:#2a2118;color:#f3ead9;border:1px 
 <section aria-labelledby="howH"><h2 id="howH">How it works, in plain words</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Where the news comes from</h3><p>Our server reads the public news feeds (RSS) of independent good-news publishers, plus a small set of regional news wires filtered by the same five checks. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
+<div class="panel"><h3>Where the news comes from</h3><p>Our server reads the automatic headline lists publishers provide for other apps (called RSS), from independent good-news publishers, plus a small set of general regional news services (called wires) filtered by the same five checks. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
 <div class="panel"><h3>The five checks every story must pass</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open “Why we kept it” on any card and the checks it passed are right there.</p></div>
-<div class="panel"><h3>How “best first” is decided</h3><p>“Best first” is simple counting, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card names them as corroboration.</p></div>
+<div class="panel"><h3>How “best first” is decided</h3><p>“Best first” is simple counting, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card says “also reported by” and links to them. That second report is extra support, not a second copy in the list.</p></div>
 <div class="panel"><h3>What we never do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
 <div class="panel"><h3>Pass it on: do one small good thing</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
 <div class="panel"><h3>Corrections</h3><p>Wrong place, wrong category, a story that should not have passed? Open an issue on the <a href="https://github.com/cacacantik55/first-light-1627/issues">public GitHub repo</a> and it gets fixed in the open. The code is MIT licensed; headlines and images remain the publishers' property.</p></div>
 </div>
-<div class="panel" style="margin-top:16px"><h3>Publishers answering at last refresh</h3>
-<div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Kind</th><th>Status</th><th>In feed</th></tr></thead><tbody id="sources"></tbody></table></div></div>
+<div class="panel" style="margin-top:16px"><h3>Publishers that responded at last refresh</h3><p class="sub">“Good-news publisher” means it mainly publishes positive stories. “General news wire” means a broad news service, so its headlines must pass a stricter good-outcome check. “Responded” only means its headline list loaded; it does not mean every headline passed.</p>
+<div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Type</th><th>Headline list</th><th>Stories kept</th></tr></thead><tbody id="sources"></tbody></table></div></div>
 </section>
 </div>
 

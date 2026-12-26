@@ -71,6 +71,20 @@ const DEATH_EXCERPT=/(\bbody (?:was |has been )?(?:recovered|found|retrieved)\b|
 function isDeathStory(title,excerpt){return DEATH.test(title||'')||DEATH_EXCERPT.test(String(excerpt||'').slice(0,260))}
 const SUMDEATH=/(\bdeath threats?\b|\bthreatened to kill\b|\b(?:crash|accident|fire|attack|explosion|collapse|disaster|derailed)\b[^.]{0,90}\bkilled\b|\bkilled\s+\d+\b|\b\d+\s+(?:people\s+)?(?:were\s+)?killed\b|\bdeath toll\b|\bshot and killed\b|\bmurdered\b)/i;
 function isNegativeSummary(title,excerpt){return /\bhidden threat\b|\bdiscover\w*\b[^.]{0,40}\bthreat\b/i.test(title||'')||SUMDEATH.test(String(excerpt||'').slice(0,700))}
+// Heavy background is not a light good-news story even when the headline
+// outcome is positive: recent death, forced displacement, a mental-health
+// crisis, or melting ice dominating the summary. Positive protection,
+// mental-health support/treatment, and glaciers making new ice can pass
+// and are categorised below.
+function isHeavyStory(title,excerpt){
+ const text=((title||'')+' '+String(excerpt||'').slice(0,700));
+ const historicalDeath=/\blate (?:father|mother|husband|wife|grandfather|grandmother)\b[^.]{0,80}\b(?:died|death)\b|\b(?:father|mother|husband|wife) died (?:before|years ago)\b/i.test(text);
+ if(!historicalDeath&&/\b(?:death|deaths|died|dying|killed|murdered|suicide|self-harm|fatal|body recovered|found dead)\b/i.test(text))return true;
+ if(/\b(?:refugee camp|displaced (?:people|families|children)|forced to flee|fled (?:war|persecution|violence)|fleeing (?:war|persecution|violence))\b/i.test(text))return true;
+ if(/\b(?:suicidal|mental[- ]health crisis|severe depression|self-harm)\b/i.test(text))return true;
+ if(/\bglaciers?\b[^.]{0,60}\b(?:melting|retreating|shrinking|disappearing|collapsing)\b|\bmelting glaciers?\b|\bice loss\b/i.test(text))return true;
+ return false;
+}
 const MONTHS={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
 function staleEvent(excerpt,now=Date.now()){
  const t=String(excerpt||'');
@@ -86,13 +100,14 @@ const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|disc
 const CATS=[
  ['Breakthroughs',/\b(nuclear|geothermal|reactors?|scientists?|researchers?|research|study|breakthrough|discover\w*|vaccine|treatment|cure|spaceflight|space|nasa|telescope|technology|robot\w*|medicine|medical|health|startup|bone|jawbone|viking|subtitles?|hearing loss|soil test|malaria|eradicate\w*|cells?|device|invention|engineer\w*|mars|moon|astronaut\w*|ai model|battery|solar cell)\b/gi],
  ['Kindness',/\b(kindness|stranger|volunteer\w*|donat\w*|donor|gift\w*|helped|helping|rescu\w*|adopt\w*|reunit\w*|charity|free meals?|free cuts?|shelter|signed back|deaf|toy drive|toys?|retire\w*|neighbours?|neighbors?|mother|grandmother|grandfather|mums?|seniors?|support system|serving [\d,]+ free|barber|hospitali[sz]ed children|raise\w*|raised|raising|work for free|lost boy|found safe|chosen family|voicemails?|hero\w*|generos\w*|compassion)\b/gi],
- ['Planet',/\b(climate|forest|ocean|river|wildlife|species|conservation|solar|renewable|recycl\w*|trees?|coral|whale|birds?|animals?|cobra|snake|jaguar|bees?|habitat|environment|emissions?|garden|beach|park|wind farm|seaweed|packaging|soil|farm\w*|yield|mustard|hills?|sacred|protect\w*|animal welfare|electric vehicles?|ev boom|otters?|salmon|shark|tigers?|nature|peat reefs?|soap|cooking oil|safe water|sanitation|rooftop solar|seed banks?|poultry|agriculture|logging|raptors?|mangrove\w*|wetland\w*|reef|glacier|pollinat\w*|clean energy|microgrid)\b/gi],
+ ['Planet',/\b(climate|forest|ocean|river|wildlife|species|conservation|solar|renewable|recycl\w*|trees?|coral|whale|birds?|animals?|cobra|snake|jaguar|bees?|habitat|environment|emissions?|garden|beach|park|wind farm|seaweed|packaging|soil|farm\w*|yield|mustard|hills?|sacred|protect\w*|animal welfare|electric vehicles?|ev boom|otters?|salmon|shark|tigers?|nature|peat reefs?|soap|cooking oil|safe water|sanitation|rooftop solar|seed banks?|poultry|agriculture|logging|raptors?|mangrove\w*|wetland\w*|reef|glaciers?|pollinat\w*|clean energy|microgrid)\b/gi],
  ['Community',/\b(community|communities|village|town|city|school|library|students|teachers|classrooms?|local|festival|museum|officers?|gram sabha|kindergarten\w*|streets?|primary students?|free lunch|literacy|election|campus|surveillance pricing|homes?|kitchen|housing|cooperative|toolkit|neighbours?|neighbors?)\b/gi],
  ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|documentary|traditions|festival|choir|orchestra|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
 ];
 function classify(title,excerpt){
+ if(/\bmental[- ]health\b/i.test(title))return /\b(treatment|therapy|research|study|scientists?|breakthrough|medicine|device)\b/i.test(title+' '+excerpt)?'Breakthroughs':'Community';
  if(/\b(temporary protection|under \w+ protection|refugees?|asylum|health personnel|emergency response|public health|preparedness)\b/i.test(title))return 'Community';
- if(/\b(sub-zero|kashmir|glacier|water security)\b/i.test(title))return 'Planet';
+ if(/\b(sub-zero|kashmir|glaciers?|water security)\b/i.test(title))return 'Planet';
  if(/\b(robot|startup|spaceflight|vaccine|telescope)\b/i.test(title))return 'Breakthroughs';
  if(/\b(sistine|murals?|new york jets|documentary|film festival|christmas traditions|walking soccer|soccer|football club|choir|orchestra|theatre|theater|museum exhibition|art exhibition)\b/i.test(title))return 'Culture & Joy';
  if(/\b(consulate|diplomat\w*|guest of honor|guest of honour|city council|town hall|public library|free lunch|school meals?)\b/i.test(title))return 'Community';
@@ -421,6 +436,7 @@ async function buildFeedFresh(){
    else if(/horoscope|good news in history|annual report|quote of the day|christmas greetings|podcast transcript/i.test(title))reason='not a reported story (horoscope, history note or housekeeping)';
    else if((/what gift|gift guide|watch list|movies to watch|gifts to bring|shop now|discount|coupon|deal of|sponsored|giveaway|lottery|lotto|jackpot|casino|betting/i.test(title)&&!/world champion|championship/i.test(title))||COMMERCIAL.test(title))reason='shopping, sales or prize bait';
    else if(isDeathStory(title,it.excerpt)||isNegativeSummary(title,it.excerpt))reason='death or missing-person story, not good news';
+   else if(isHeavyStory(title,it.excerpt))reason='heavy background (death, displacement, crisis or melting ice), not a light good-news story';
    else if(staleEvent(it.excerpt,now))reason='outside '+FRESH_DAYS+'-day freshness window';
    else if((BAD.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))&&!/stages a comeback|comeback after|recover\w+ after|restor\w+ after/i.test(title))reason='doom, outrage or negative framing';
    else if(LISTICLE.test(title)||BAIT2.test(title))reason='listicle, not a reported outcome';
@@ -514,4 +530,4 @@ function morningEdition(stories,dateStr=editionDateFor()){
  }
  return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
 }
-module.exports={buildFeed,isDeathStory,isNegativeSummary,staleEvent,morningEdition,editionDateFor,editionNumberFor,SOURCES,FRESH_DAYS,classify,placeOf,decode,cleanSummary,summaryOf,leadOf};
+module.exports={buildFeed,isDeathStory,isNegativeSummary,isHeavyStory,staleEvent,morningEdition,editionDateFor,editionNumberFor,SOURCES,FRESH_DAYS,classify,placeOf,decode,cleanSummary,summaryOf,leadOf};
