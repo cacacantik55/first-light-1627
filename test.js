@@ -1,5 +1,5 @@
 const assert=require('assert');
-const {morningEdition,editionNumberFor,classify,placeOf,decode,cleanSummary,leadOf}=require('./api/_lib');
+const {morningEdition,editionNumberFor,classify,placeOf,decode,cleanSummary,leadOf,isDeathStory}=require('./api/_lib');
 const day='2026-12-26';
 const mk=(i,date,source,category,place,lon)=>({id:String(i),title:'Good thing '+i,date,source,category,place,placeKind:'reported',continent:'Asia',lon,lat:0,image:'https://example.com/x.jpg',summary:'x'.repeat(80),excerpt:'x'.repeat(80),score:90-i,alsoReportedBy:[]});
 const stories=[
@@ -35,3 +35,11 @@ assert.strictEqual(cleanSummary('Delacour Langur Conservation Gets a Boost as On
 const oldPool=[...stories.slice(0,5),mk(9,'2026-11-27T00:00:00Z','Afghanistan','Planet','Afghanistan',68)];
 assert.ok(!morningEdition(oldPool,day).some(s=>s.id==='9'),'30-day-old story must not enter while-you-slept edition');
 console.log('V16 tests passed: summary title echo stripped, old story excluded from edition');
+
+// V17: death/missing-person stories never pass as good news, alive rescues do.
+assert.ok(isDeathStory('Body recovered off Cape Town beach after Saudi student goes missing','Police divers have recovered a body believed to be that of a student.'));
+assert.ok(isDeathStory('Missing swimmer found dead',''));
+assert.ok(!isDeathStory('Missing Grandfather With Alzheimer’s Found More Than 100 Miles Away Playing Piano','He was found safe.'));
+assert.ok(!isDeathStory('Key Missing Link Now Connects Jaguar Habitat',''));
+assert.ok(!isDeathStory('Species recovered after conservation work','The population recovered.'));
+console.log('V17 tests passed: death gate blocks body-recovered, alive-found still passes');

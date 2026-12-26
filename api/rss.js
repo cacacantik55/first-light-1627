@@ -1,5 +1,7 @@
 const {buildFeed}=require('./_lib');
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',avif:'image/avif',gif:'image/gif'};
+const enclosure=u=>{const ext=String(u||'').split(/[?#]/)[0].split('.').pop().toLowerCase();return MIME[ext]?`<enclosure url="${esc(u)}" type="${MIME[ext]}"/>`:''};
 module.exports=async(req,res)=>{
  try{
   const d=await buildFeed();
@@ -12,7 +14,7 @@ module.exports=async(req,res)=>{
    <pubDate>${new Date(s.date).toUTCString()}</pubDate>
    <category>${esc(s.category)}</category>
    <description>${esc(s.excerpt)} Via ${esc(s.source)}: ${esc(s.link)}</description>
-   ${s.image?`<enclosure url="${esc(s.image)}" type="image/jpeg"/>`:''}
+   ${enclosure(s.image)}
   </item>`).join('');
   res.setHeader('Content-Type','application/rss+xml; charset=utf-8');
   res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=300');

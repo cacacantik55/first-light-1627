@@ -1,6 +1,7 @@
 
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.__imgFallback=function(el){if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{el.remove()}};
+window.__imgFallback=function(el){if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{const w=el.closest('.phwrap,.swipeCard');const p=w&&w.querySelector('.noimg');if(p){p.classList.remove('loading');const sm=p.querySelector('small');if(sm)sm.textContent='No photo could be loaded from '+(el.dataset.source||'the publisher')}el.remove()}};
+window.__imgLoaded=function(el){el.classList.add('loaded');const w=el.closest('.phwrap,.swipeCard');const p=w&&w.querySelector('.noimg.loading');if(p)p.hidden=true};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CATCLASS={'Planet':'cat-Planet','Kindness':'cat-Kindness','Breakthroughs':'cat-Breakthroughs','Community':'cat-Community','Culture & Joy':'cat-Culture','Good Things':'cat-Good'};
 const FLAGS={'Indonesia':'🇮🇩','India':'🇮🇳','Bhutan':'🇧🇹','Singapore':'🇸🇬','Bangladesh':'🇧🇩','Syria':'🇸🇾','South Korea':'🇰🇷','Japan':'🇯🇵','Thailand':'🇹🇭','Palestine':'🇵🇸','Nepal':'🇳🇵','Sri Lanka':'🇱🇰','Vietnam':'🇻🇳','Philippines':'🇵🇭','Malaysia':'🇲🇾','China':'🇨🇳','Pakistan':'🇵🇰','Cambodia':'🇰🇭','Myanmar':'🇲🇲','Taiwan':'🇹🇼','Israel':'🇮🇱','Turkey':'🇹🇷','United Arab Emirates':'🇦🇪','Qatar':'🇶🇦','Saudi Arabia':'🇸🇦','Iran':'🇮🇷','Iraq':'🇮🇶','Afghanistan':'🇦🇫','Mongolia':'🇲🇳','United Kingdom':'🇬🇧','Ireland':'🇮🇪','France':'🇫🇷','Germany':'🇩🇪','Spain':'🇪🇸','Italy':'🇮🇹','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Austria':'🇦🇹','Sweden':'🇸🇪','Norway':'🇳🇴','Finland':'🇫🇮','Denmark':'🇩🇰','Iceland':'🇮🇸','Portugal':'🇵🇹','Greece':'🇬🇷','Poland':'🇵🇱','Czechia':'🇨🇿','Hungary':'🇭🇺','Romania':'🇷🇴','Bulgaria':'🇧🇬','Croatia':'🇭🇷','Ukraine':'🇺🇦','Estonia':'🇪🇪','Latvia':'🇱🇻','Lithuania':'🇱🇹','United States':'🇺🇸','Canada':'🇨🇦','Mexico':'🇲🇽','Guatemala':'🇬🇹','Costa Rica':'🇨🇷','Panama':'🇵🇦','Cuba':'🇨🇺','Jamaica':'🇯🇲','Brazil':'🇧🇷','Colombia':'🇨🇴','Peru':'🇵🇪','Chile':'🇨🇱','Argentina':'🇦🇷','Ecuador':'🇪🇨','Bolivia':'🇧🇴','Venezuela':'🇻🇪','Uruguay':'🇺🇾','DR Congo':'🇨🇩','Kenya':'🇰🇪','Nigeria':'🇳🇬','Ghana':'🇬🇭','Ethiopia':'🇪🇹','South Africa':'🇿🇦','Tanzania':'🇹🇿','Uganda':'🇺🇬','Rwanda':'🇷🇼','Zambia':'🇿🇲','Zimbabwe':'🇿🇼','Mozambique':'🇲🇿','Madagascar':'🇲🇬','Egypt':'🇪🇬','Morocco':'🇲🇦','Senegal':'🇸🇳','Cameroon':'🇨🇲','Botswana':'🇧🇼','Namibia':'🇳🇦','Australia':'🇦🇺','New Zealand':'🇳🇿','Fiji':'🇫🇯','Papua New Guinea':'🇵🇬','Trinidad and Tobago':'🇹🇹','Ivory Coast':'🇨🇮','Lebanon':'🇱🇧','Sierra Leone':'🇸🇱','Mali':'🇲🇱','Burkina Faso':'🇧🇫'};
@@ -32,8 +33,8 @@ function updateFreshness(checkedIso){
  document.querySelectorAll('[data-age]').forEach(el=>{const s=byId[el.dataset.age];if(s)el.textContent=age(ageHoursLive(s))});
 }
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
-function placeholder(s){return `<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
-function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}"></div>`:placeholder(s)}
+function placeholder(s,loading){return loading?`<div class="noimg loading" aria-hidden="true"><span>${CATMARK[s.category]||'☀'}<br><small>Photo loading…<br>from ${esc(s.source)}</small></span></div>`:`<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
+function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s,true)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}" data-source="${esc(s.source)}"></div>`:`<div class="phwrap">${placeholder(s)}</div>`}
 function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
 function stripTitleEcho(s,text){const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);const tw=norm(s.title).filter(w=>w.length>1),xw=String(text||'').split(/\s+/);let n=0,xi=0;while(n<tw.length&&xi<xw.length){const w=norm(xw[xi]).filter(v=>v.length>1)[0];if(!w){xi++;continue}if(w!==tw[n])break;n++;xi++}return n>=Math.min(6,tw.length)&&n>=Math.min(6,tw.length)?xw.slice(xi).join(' ').replace(/^[\s:—-]+/,''):text}
 function summaryBlock(s){
@@ -66,7 +67,7 @@ function ecard(s,i,lead){
  <div class="thumbRow"><div>
  <div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${i+1} / ${EDITION.length} · ${esc(s.category)} · ${esc(s.place)} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span></div>
  <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
- </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:''}</div>
+ </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:''}</div>
  ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
  <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div></article>`;
 }
@@ -167,7 +168,7 @@ function renderAtlas(){
  $('#placeStats').innerHTML=
   `<div class="stat"><div class="n">${DATA.count}</div><div class="l">checked stories kept</div></div>
    <div class="stat"><div class="n">${DATA.reportedCountryCount||DATA.countryCount}</div><div class="l">countries named in reporting</div></div>
-   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries in total, adding publisher-home-only labels</div></div>
+   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries glowing on the globe in total (named in stories + publisher-home-only)</div></div>
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
@@ -180,7 +181,7 @@ function renderAtlas(){
   selectCountry(first.place,!keep&&!!want);
  }
  const cap=$('#globeCap');
- if(cap)cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing · drag to spin · the gold sunrise line is where the sun is rising right now: warm side is daylight, dim side is night';
+ if(cap){const named=DATA.reportedCountryCount||places.length,extra=Math.max(0,places.length-named);cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing: '+named+' named in the stories themselves'+(extra?' + '+extra+' more only because the publisher is based there (the story names no country)':'')+' · drag to spin · gold dashed line = where the sun is rising now'}
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport');const passportText=readPlaces.size?
@@ -255,7 +256,7 @@ function render(){
   $('#edBadge').textContent=`Edition No. ${DATA.editionNumber||''} · ${DATA.editionDate||''} UTC · ${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · frozen for today · newest ${age(newest)} · oldest ${age(oldest)}`;
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
-   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=10+t*80,bottom=34+Math.sin(t*Math.PI)*30;
+   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=12+t*72,bottom=30+Math.sin(t*Math.PI)*26;
    return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${i+1}. ${esc(s.place)}">${i+1}</span>`}).join('');
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
@@ -438,7 +439,7 @@ function tickClock(){
  const now=new Date(),mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  const t=Math.min(1,Math.max(0,(mins-300)/(1140-300)));
  const dot=$('#sunDot');
- if(dot){dot.style.left=(4+t*92)+'%';dot.style.bottom=(20+Math.sin(t*Math.PI)*40)+'px'}
+ if(dot){dot.style.left=(3+t*94)+'%';dot.style.bottom=(52+Math.sin(t*Math.PI)*24)+'px'}
  const clock=$('#localClock');
  if(clock)clock.textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC';
  if(DATA&&now.getSeconds()===0)updateFreshness(null);
@@ -507,12 +508,13 @@ function drawGlobe(cv,rot,markers,opts){
   ctx.setLineDash([10,7]);ctx.stroke();ctx.setLineDash([]);ctx.restore();
  }
  const hits=[];const labelQueue=[];
- for(const m of markers){
+ const drawOrder=[...markers].sort((a,b)=>((globeState.selected===a.place)-(globeState.selected===b.place))||a.n-b.n);
+ for(const m of drawOrder){
   const p=project(m.lon,m.lat,rot,globeState.tilt,R,cx,cy);
   if(p.z<=0.05)continue;
-  const r=(opts.small?5:8)+Math.min(11,m.n*(opts.small?.8:1.3));
-  const pulse=opts.reduced?0:Math.sin(Date.now()/420+m.lon)*1.4;
-  ctx.beginPath();ctx.arc(p.x,p.y,r+5+pulse,0,7);
+  const r=(opts.small?3.5:5)+Math.min(7,m.n*(opts.small?.55:.85));
+  const pulse=opts.reduced?0:Math.sin(Date.now()/420+m.lon)*.8;
+  ctx.beginPath();ctx.arc(p.x,p.y,r+3+pulse,0,7);
   ctx.fillStyle='rgba(217,119,6,.22)';ctx.fill();
   ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);
   ctx.fillStyle=globeState.selected===m.place?'#fff3d6':'#d97706';ctx.fill();
@@ -530,7 +532,7 @@ function drawGlobe(cv,rot,markers,opts){
  const placed=[];let drawn=0;
  ctx.font='700 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  for(const {m,p,r,sel} of labelQueue){
-  if(drawn>=6&&!sel)continue;
+  if(drawn>=5&&!sel)continue;
   const text=m.place+' · '+m.n;
   const w=ctx.measureText(text).width+22,h=36;
   const spots=[
@@ -577,7 +579,7 @@ function selectCountry(place,spin){
  <h3>${FLAGS[place]||'🌍'} ${esc(place)}</h3>
  <p>${plural(list.length,'checked good thing')} linked to ${esc(place)} right now: ${list.filter(s=>s.placeKind==='reported').length} ${list.filter(s=>s.placeKind==='reported').length===1?'names':'name'} ${esc(place)} in the story itself, and ${list.filter(s=>s.placeKind==='publisher-base').length} ${list.filter(s=>s.placeKind==='publisher-base').length===1?'comes':'come'} from a publisher based there${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>ageHoursLive(s)))):''}.</p>
  <div class="mini">${list.slice(0,4).map(s=>`<a href="/s/${slugOf(s)}">
-  ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:'<span></span>'}
+  ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:'<span></span>'}
   <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(ageHoursLive(s))}</span></span></a>`).join('')}</div>
  <p style="margin-top:14px"><a class="btn primary" href="/feed?place=${encodeURIComponent(place)}">Read all ${list.length} from ${esc(place)}</a></p>`;
  document.querySelectorAll('#countryChips button').forEach(b=>b.classList.toggle('on',b.dataset.place===place));
@@ -770,7 +772,7 @@ function paintSwipe(){
  }
  const s=EDITION[swipeIndex];
  const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=nextS.image}
- $('#swipeCard').innerHTML=`<div class="noimg" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀<br><small>No photo from ${esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
+ $('#swipeCard').innerHTML=`<div class="noimg ${s.image?'loading':''}" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀<br><small>${s.image?'Photo loading… from '+esc(s.source):'No photo from '+esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" data-source="${esc(s.source)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)">`:''}
  <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
  <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;
