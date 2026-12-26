@@ -2,7 +2,7 @@ const fs=require('fs'),path=require('path');
 const {buildFeed}=require('./_lib');
 const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+s.id;
-const age=s=>{const h=Math.max(0,Math.floor((Date.now()-Date.parse(s.date))/36e5));if(h<1)return'just now';if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')};
+const age=s=>{const h=Math.max(0,(Date.now()-Date.parse(s.date))/36e5);if(h<1/12)return'just now';if(h<1){const m=Math.max(1,Math.round(h*60));return m+(m===1?' minute ago':' minutes ago')}if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')};
 const CATCLASS={'Planet':'cat-Planet','Kindness':'cat-Kindness','Breakthroughs':'cat-Breakthroughs','Community':'cat-Community','Culture & Joy':'cat-Culture','Good Things':'cat-Good'};
 function ssrCard(s,i,lead){
  const also=(s.alsoReportedBy||[]).length?` · also reported by ${s.alsoReportedBy.map(x=>esc(x.source)).join(', ')}`:'';
@@ -34,7 +34,7 @@ module.exports=async(req,res)=>{
   const pubs=new Set(edition.map(x=>x.source)).size,cats=new Set(edition.map(x=>x.category)).size;
   const countries=new Set(edition.filter(x=>x.placeKind!=='global').map(x=>x.place)).size;
   const conts=new Set(edition.filter(x=>x.continent!=='Global').map(x=>x.continent)).size;
-  const badge=`Edition No. ${data.editionNumber} · ${data.editionDate} UTC · ${pubs} publishers · ${cats} categories · ${countries} countries · ${conts} continents · frozen for today`;
+  const badge=`Edition No. ${data.editionNumber} · ${data.editionDate} UTC · ${pubs} publishers · ${cats} categories · ${countries} countries · ${conts} continents · frozen for this UTC date`;
   let out=html
    .replace(/<title>.*?<\/title>/,`<title>${esc(title)}</title>`)
    .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(desc)}">`)

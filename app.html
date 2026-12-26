@@ -37,6 +37,7 @@ a.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:650;padding:8px 9px;white-space:nowrap;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:5px}
 .navlinks a .ic{font-size:15px;line-height:1}
 .navlinks a.active{color:var(--ink);border-bottom-color:var(--accent)}
+.navCount{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:800;line-height:1}
 .navlinks a:hover{color:var(--ink)}
 @media(max-width:760px){
  .topnav .wrap{flex-wrap:wrap;gap:8px 10px;padding-top:10px;padding-bottom:12px;min-height:0}
@@ -58,7 +59,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,9vw,66px);li
 .arc{position:relative;height:74px;margin-top:10px}
 .arc svg{position:absolute;inset:0;width:100%;height:100%}
 .arc .horizon{position:absolute;left:0;right:0;bottom:20px;border-top:1.5px solid var(--line2)}
-.arc .tick{position:absolute;bottom:2px;transform:translateX(-50%);font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+.arc .tick{position:absolute;bottom:2px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--faint);text-transform:uppercase;white-space:nowrap}
+.arc .tick.l{left:0}.arc .tick.r{right:0}.arc .tick.c{left:50%;transform:translateX(-50%)}
 #sunDot{position:absolute;width:22px;height:22px;border-radius:50%;background:#d97706;transform:translate(-50%,50%)}
 .eddot{position:absolute;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--paper);transform:translate(-50%,50%);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
 .arcLegend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
@@ -120,8 +122,10 @@ details .full{color:#4f463c;line-height:1.7;margin:8px 0 2px}
 .chips button{flex:0 0 auto;border:0;border-bottom:2.5px solid transparent;border-radius:0;padding:7px 11px;min-height:38px;font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
 .chips button .dot{width:8px;height:8px;border-radius:50%}
 .chips button.on{background:none;color:var(--ink)}
+.feedCountNote{margin:8px 2px 0;font-size:13px;font-weight:650;color:var(--muted);line-height:1.5}
 .controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
-input[type=search],select{border:1px solid var(--line2);border-radius:4px;padding:9px 12px;background:var(--card);min-height:42px;font-size:16px;color:var(--ink)}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{display:none;-webkit-appearance:none}
+input[type=search],input[type=text].searchbox,select{border:1px solid var(--line2);border-radius:4px;padding:9px 12px;background:var(--card);min-height:42px;font-size:16px;color:var(--ink)}
 .searchwrap{position:relative;flex:1 1 150px;min-width:0;display:flex}
 .searchwrap input{width:100%;min-width:0;padding-right:38px}
 #clearQ{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:36px;padding:0;border:0;background:transparent;font-size:19px;color:var(--accent)}
@@ -225,7 +229,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 .swipeOverlay{position:fixed;inset:0;z-index:80;background:#14110d;color:#f3ead9;display:flex;flex-direction:column}
 .swipeTop{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .swipeCard{flex:1;min-height:0;position:relative;margin:0 12px;border-radius:12px;overflow:hidden;background:#1e1a15}
-.swipeCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}
+.swipeCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1}
 .swipeText{position:absolute;left:0;right:0;bottom:0;padding:72px 20px 20px;background:linear-gradient(transparent,rgba(10,8,6,.94) 42%)}
 .swipeText h3{font-family:Georgia,serif;font-size:clamp(27px,7vw,44px);line-height:1.12;margin:6px 0}
 .swipeText p{color:#e7dcc8;line-height:1.6;margin:7px 0}
@@ -247,7 +251,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 }
 .guide{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:9px 12px;margin-top:10px;line-height:1.55}
 .guide b{color:var(--ink)}
-.kicker{flex-wrap:wrap}
+.kicker{flex-wrap:wrap}.kicker .kseg{white-space:nowrap}.kicker .ksep{color:var(--faint)}
 .badge{overflow-wrap:anywhere}
 .counters span{overflow-wrap:anywhere}
 #refresh{width:auto;height:42px;border-radius:99px;padding:0 14px;font-size:13.5px;display:inline-flex;gap:7px;align-items:center}
@@ -274,7 +278,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <a href="/filtered" data-nav="filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg></span><span class="lb">Kept out</span></a>
 <a href="/method" data-nav="method" aria-label="How it works"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="lb">How it works</span></a>
 <a href="/submit" data-nav="submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span class="lb">Send news</span></a>
-<a href="/saved" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="lb">Saved</span></a>
+<a href="/saved" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="lb">Saved</span><span class="navCount" id="navSavedCount" hidden>0</span></a>
 </div><button id="themeBtn" type="button" aria-label="Toggle dark premium theme" title="Dark / light">☾</button></div></nav>
 
 <header><div class="wrap">
@@ -284,11 +288,11 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <p class="lede" id="lede">Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
 <div class="cta"><a class="btn primary" href="#edition">Start today's five</a><button type="button" id="swipeStart">Sunrise swipe</button><a class="btn" href="/places">Spin the globe</a><button type="button" id="installBtn" hidden>Install app</button></div>
 </div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
-<div class="globeCap" id="globeCap">Drag to spin · lit by the real sunrise line</div></div></div>
+<div class="globeCap" id="globeCap">Drag to spin · gold dashed line = where the sun is rising now</div></div></div>
 <div class="arc" aria-hidden="true" id="arc">
 <svg viewBox="0 0 1000 74" preserveAspectRatio="none"><path d="M0,54 Q500,-46 1000,54" fill="none" stroke="#d8d0c2" stroke-width="1.5" stroke-dasharray="3 6"/></svg>
 <div class="horizon"></div><div id="sunDot"></div><div id="edDots"></div>
-<span class="tick" style="left:4%">west</span><span class="tick" style="left:50%">sunrise line · east to west</span><span class="tick" style="left:96%">east</span>
+<span class="tick l">east · 1</span><span class="tick c">sunrise line · read 1 → 5</span><span class="tick r">5 · west</span>
 </div><div class="arcLegend" id="arcLegend" aria-label="Sunrise edition countries east to west"></div>
 <div class="counters">
 <span><b id="count">…</b> checked good stories kept</span>
@@ -336,8 +340,9 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="controls-panel">
 <div class="chiprow"><div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
 <button id="refresh" type="button" aria-label="Check for new stories now" title="Check for new stories now"><span class="spin" aria-hidden="true">↻</span><span>Check new</span></button></div>
+<p class="feedCountNote" id="feedCountNote" role="status"></p>
 <div class="controls">
-<span class="searchwrap"><input type="search" id="q" placeholder="Search stories, places, publishers" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
+<span class="searchwrap"><input type="text" class="searchbox" inputmode="search" enterkeyhint="search" id="q" placeholder="Search stories, places, publishers" aria-label="Search stories" autocomplete="off"><button id="clearQ" type="button" hidden aria-label="Clear search">×</button></span>
 <select id="placeSel" aria-label="Filter by country"></select>
 <select id="sort" aria-label="Sort stories"><option value="bright">Sort: best first</option><option value="new">Sort: newest first</option><option value="east">Sort: east to west</option></select>
 <button id="savedBtn" type="button" aria-pressed="false">Only my saved</button>
@@ -362,7 +367,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <button type="button" id="sunBtn" class="on" aria-pressed="true">Sunrise line: on</button>
 <button type="button" id="pauseBtn" aria-pressed="false">Pause rotation</button>
 </div>
-<p class="globeHint" id="globeHint">Drag to spin the earth. Glowing markers are countries with good news right now; the warm half is in daylight, the dim half is still asleep.</p>
+<p class="globeHint" id="globeHint">Drag to spin the earth. Glowing markers are countries with good news right now. The dashed gold sunrise line is where the sun is rising right now: the warm side is in daylight, the dim side is still asleep. Turn it off with the Sunrise line button.</p>
 </div>
 <div class="panel countryPanel" id="countryPanel"><h3>Pick a country</h3>
 <p>Tap a glowing marker or a country below. The globe spins there and its good news opens here, with photos.</p>
@@ -378,7 +383,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <section aria-labelledby="receiptsH"><h2 id="receiptsH">Kept out, in public: what we rejected and why</h2>
 <p class="sub">Manufactured positivity is easy to fake, so the gate is public. These headlines were turned away at the last refresh, with the reason. No original publisher, no fresh date, no real good outcome: no entry.</p>
 <div class="statgrid" id="rejStats"></div>
-<p><input type="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
+<p><input type="text" inputmode="search" enterkeyhint="search" id="rejQ" placeholder="Search turned-away headlines" aria-label="Search turned-away headlines" style="width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font-size:16px;background:var(--card)"></p>
 <div class="panel tablewrap"><table><thead><tr><th>Turned away</th><th>Publisher</th><th>Why</th></tr></thead><tbody id="rejected"></tbody></table></div>
 <p class="sub" id="rejNote" style="margin-top:12px"></p><button class="more" id="rejMore" type="button" hidden>Show more kept-out examples</button>
 </section>

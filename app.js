@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>
 window.__imgFallback=function(el){if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{el.remove()}};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CATCLASS={'Planet':'cat-Planet','Kindness':'cat-Kindness','Breakthroughs':'cat-Breakthroughs','Community':'cat-Community','Culture & Joy':'cat-Culture','Good Things':'cat-Good'};
-const FLAGS={'Indonesia':'🇮🇩','India':'🇮🇳','Bhutan':'🇧🇹','Singapore':'🇸🇬','Bangladesh':'🇧🇩','Syria':'🇸🇾','South Korea':'🇰🇷','Japan':'🇯🇵','Thailand':'🇹🇭','Palestine':'🇵🇸','Nepal':'🇳🇵','Sri Lanka':'🇱🇰','Vietnam':'🇻🇳','Philippines':'🇵🇭','Malaysia':'🇲🇾','China':'🇨🇳','Pakistan':'🇵🇰','Cambodia':'🇰🇭','Myanmar':'🇲🇲','Taiwan':'🇹🇼','Israel':'🇮🇱','Turkey':'🇹🇷','United Arab Emirates':'🇦🇪','Qatar':'🇶🇦','Saudi Arabia':'🇸🇦','Iran':'🇮🇷','Iraq':'🇮🇶','Afghanistan':'🇦🇫','Mongolia':'🇲🇳','United Kingdom':'🇬🇧','Ireland':'🇮🇪','France':'🇫🇷','Germany':'🇩🇪','Spain':'🇪🇸','Italy':'🇮🇹','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Austria':'🇦🇹','Sweden':'🇸🇪','Norway':'🇳🇴','Finland':'🇫🇮','Denmark':'🇩🇰','Iceland':'🇮🇸','Portugal':'🇵🇹','Greece':'🇬🇷','Poland':'🇵🇱','Czechia':'🇨🇿','Hungary':'🇭🇺','Romania':'🇷🇴','Bulgaria':'🇧🇬','Croatia':'🇭🇷','Ukraine':'🇺🇦','Estonia':'🇪🇪','Latvia':'🇱🇻','Lithuania':'🇱🇹','United States':'🇺🇸','Canada':'🇨🇦','Mexico':'🇲🇽','Guatemala':'🇬🇹','Costa Rica':'🇨🇷','Panama':'🇵🇦','Cuba':'🇨🇺','Jamaica':'🇯🇲','Brazil':'🇧🇷','Colombia':'🇨🇴','Peru':'🇵🇪','Chile':'🇨🇱','Argentina':'🇦🇷','Ecuador':'🇪🇨','Bolivia':'🇧🇴','Venezuela':'🇻🇪','Uruguay':'🇺🇾','DR Congo':'🇨🇩','Kenya':'🇰🇪','Nigeria':'🇳🇬','Ghana':'🇬🇭','Ethiopia':'🇪🇹','South Africa':'🇿🇦','Tanzania':'🇹🇿','Uganda':'🇺🇬','Rwanda':'🇷🇼','Zambia':'🇿🇲','Zimbabwe':'🇿🇼','Mozambique':'🇲🇿','Madagascar':'🇲🇬','Egypt':'🇪🇬','Morocco':'🇲🇦','Senegal':'🇸🇳','Cameroon':'🇨🇲','Botswana':'🇧🇼','Namibia':'🇳🇦','Australia':'🇦🇺','New Zealand':'🇳🇿','Fiji':'🇫🇯','Papua New Guinea':'🇵🇬'};
+const FLAGS={'Indonesia':'🇮🇩','India':'🇮🇳','Bhutan':'🇧🇹','Singapore':'🇸🇬','Bangladesh':'🇧🇩','Syria':'🇸🇾','South Korea':'🇰🇷','Japan':'🇯🇵','Thailand':'🇹🇭','Palestine':'🇵🇸','Nepal':'🇳🇵','Sri Lanka':'🇱🇰','Vietnam':'🇻🇳','Philippines':'🇵🇭','Malaysia':'🇲🇾','China':'🇨🇳','Pakistan':'🇵🇰','Cambodia':'🇰🇭','Myanmar':'🇲🇲','Taiwan':'🇹🇼','Israel':'🇮🇱','Turkey':'🇹🇷','United Arab Emirates':'🇦🇪','Qatar':'🇶🇦','Saudi Arabia':'🇸🇦','Iran':'🇮🇷','Iraq':'🇮🇶','Afghanistan':'🇦🇫','Mongolia':'🇲🇳','United Kingdom':'🇬🇧','Ireland':'🇮🇪','France':'🇫🇷','Germany':'🇩🇪','Spain':'🇪🇸','Italy':'🇮🇹','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Austria':'🇦🇹','Sweden':'🇸🇪','Norway':'🇳🇴','Finland':'🇫🇮','Denmark':'🇩🇰','Iceland':'🇮🇸','Portugal':'🇵🇹','Greece':'🇬🇷','Poland':'🇵🇱','Czechia':'🇨🇿','Hungary':'🇭🇺','Romania':'🇷🇴','Bulgaria':'🇧🇬','Croatia':'🇭🇷','Ukraine':'🇺🇦','Estonia':'🇪🇪','Latvia':'🇱🇻','Lithuania':'🇱🇹','United States':'🇺🇸','Canada':'🇨🇦','Mexico':'🇲🇽','Guatemala':'🇬🇹','Costa Rica':'🇨🇷','Panama':'🇵🇦','Cuba':'🇨🇺','Jamaica':'🇯🇲','Brazil':'🇧🇷','Colombia':'🇨🇴','Peru':'🇵🇪','Chile':'🇨🇱','Argentina':'🇦🇷','Ecuador':'🇪🇨','Bolivia':'🇧🇴','Venezuela':'🇻🇪','Uruguay':'🇺🇾','DR Congo':'🇨🇩','Kenya':'🇰🇪','Nigeria':'🇳🇬','Ghana':'🇬🇭','Ethiopia':'🇪🇹','South Africa':'🇿🇦','Tanzania':'🇹🇿','Uganda':'🇺🇬','Rwanda':'🇷🇼','Zambia':'🇿🇲','Zimbabwe':'🇿🇼','Mozambique':'🇲🇿','Madagascar':'🇲🇬','Egypt':'🇪🇬','Morocco':'🇲🇦','Senegal':'🇸🇳','Cameroon':'🇨🇲','Botswana':'🇧🇼','Namibia':'🇳🇦','Australia':'🇦🇺','New Zealand':'🇳🇿','Fiji':'🇫🇯','Papua New Guinea':'🇵🇬','Trinidad and Tobago':'🇹🇹','Ivory Coast':'🇨🇮','Lebanon':'🇱🇧','Sierra Leone':'🇸🇱','Mali':'🇲🇱','Burkina Faso':'🇧🇫'};
 const CATCOLOR={'Planet':'#2e6b3e','Kindness':'#b23a48','Breakthroughs':'#3b4a8c','Community':'#9a5b00','Culture & Joy':'#7a3e7a','Good Things':'#9c4512','All':'#1a1714'};
 let DATA=null,cat='All',placeFilter='All',savedOnly=false,EDITION=[];
 const openReceipts=new Set();
@@ -18,8 +18,8 @@ const done=new Set(store('fl-done','[]'));
 const todayKey='fl-read-'+new Date().toDateString();
 const read=new Set(store(todayKey,'[]'));
 const readPlaces=new Set(store('fl-read-places','[]'));
-function age(h){if(h<1)return 'just now';if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
-function ageHoursLive(s){const t=new Date(s.date).getTime();return isNaN(t)?(s.ageHours||0):Math.max(0,Math.floor((Date.now()-t)/36e5))}
+function age(h){if(h<1/12)return 'just now';if(h<1){const m=Math.max(1,Math.round(h*60));return m+(m===1?' minute ago':' minutes ago')}if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')}
+function ageHoursLive(s){const t=new Date(s.date).getTime();return isNaN(t)?(s.ageHours||0):Math.max(0,(Date.now()-t)/36e5)}
 function utcTime(iso){const d=iso?new Date(iso):new Date();return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC'}
 function newestOf(list){return list&&list.length?list.reduce((a,b)=>new Date(b.date)>new Date(a.date)?b:a):null}
 function freshnessText(){if(!DATA)return '';const n=newestOf(DATA.stories);return n?('newest story '+age(ageHoursLive(n))+' ('+utcTime(n.date)+')'):''}
@@ -34,7 +34,7 @@ function updateFreshness(checkedIso){
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
 function placeholder(s){return `<div class="noimg" aria-hidden="true"><span>${CATMARK[s.category]||'☀'} ${esc(s.category)}<br><small>via ${esc(s.source)}</small></span></div>`}
 function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}"></div>`:placeholder(s)}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra||''}</div>`}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
 function summaryBlock(s){
  const full=s.summary||s.excerpt||'';
  const lead=s.excerpt||full;
@@ -70,19 +70,24 @@ function ecard(s,i,lead){
  <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div></article>`;
 }
 function morningEdition(list){
- const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');const pool=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');
+ const poolAll=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
+ const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
+ const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
- const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0)+Math.min(6,(s.alsoReportedBy||[]).length*3);
- const sorted=[...pool].sort((a,b)=>rank(b)-rank(a));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[72,false,true],[168,true,true],[168,false,false],[9999,false,false]]){
+ const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
+ const GOODC=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|celebrat\w+|donat\w+|gift\w*|support\w*|hope|joy|honou?r\w*)\b/gi;
+ const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
+ const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
+ for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[336,true,false],[9999,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
   for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
    if(varyCat&&cats.has(s.category))continue;
    if(varyPlace&&s.placeKind!=='global'&&places.has(s.place))continue;
    out.push(s);srcs.add(s.source);cats.add(s.category);places.add(s.place)}
-  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon);
+  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
  }
- return sorted.slice(0,5);
+ return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
 }
 function streak(){
  const days=new Set(store('fl-streak-days','[]'));let n=0;const d=new Date();
@@ -99,7 +104,7 @@ function dayCopy(){
 function updateProg(){
  const n=EDITION.filter(s=>read.has(s.id)).length;
  $('#progText').textContent=!EDITION.length?'':n===EDITION.length?'Edition complete. Officially caught up on the good stuff.':n+' of '+EDITION.length+' edition '+(EDITION.length===1?'story':'stories')+' opened.';
- const nav=$('#navSaved .lb');if(nav)nav.textContent='Saved'+(savedIds.size?' ('+savedIds.size+')':'');
+ const nav=$('#navSaved .lb');if(nav)nav.textContent='Saved';const nc=$('#navSavedCount');if(nc){nc.textContent=savedIds.size;nc.hidden=!savedIds.size}
 }
 let currentList=[],renderedCount=0,lastGeneratedAt='';
 function allStories(){
@@ -109,6 +114,7 @@ function allStories(){
  const rotated=Object.values(savedMap).filter(s=>s&&s.id&&!ids.has(s.id));
  return [...live,...rotated];
 }
+function q0(){return $('#q').value.trim()}
 function feedList(){
  const all=allStories(),q=$('#q').value.trim().toLowerCase();
  const edIds=new Set(EDITION.map(x=>x.id)),dedupe=!q&&!savedOnly&&placeFilter==='All'&&cat==='All';
@@ -133,6 +139,10 @@ function renderFeed(append,keepCount){
   if(done)fe.innerHTML='<p class="big">That is the end.</p><p>You have seen all '+plural(currentList.length,'matching story')+'. Nothing more loads underneath — no endless scrolling. Come back tomorrow for a fresh five.</p>'}
  $('#more').hidden=renderedCount>=currentList.length;
  $('#more').textContent='Show more good things ('+Math.max(0,currentList.length-renderedCount)+' left, then it ends)';
+ const note=$('#feedCountNote');if(note){const edN=EDITION.length;
+  note.textContent=(!q0()&&cat==='All'&&placeFilter==='All'&&!savedOnly)
+   ?'All = '+DATA.count+' checked stories in total. This list shows '+currentList.length+' because today\'s '+edN+' are on the Today page and are not repeated here ('+currentList.length+' + '+edN+' = '+DATA.count+').'
+   :'Showing '+currentList.length+' of '+DATA.count+' checked stories after your filters.'}
  $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.countryCount,'country')+' are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
  document.querySelectorAll('#cats button').forEach(b=>{
   const on=b.dataset.cat===cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -162,7 +172,7 @@ function renderAtlas(){
   selectCountry(first.place,!keep&&!!want);
  }
  const cap=$('#globeCap');
- if(cap)cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing · drag to spin · lit by the real sunrise line';
+ if(cap)cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing · drag to spin · the gold sunrise line is where the sun is rising right now: warm side is daylight, dim side is night';
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport');const passportText=readPlaces.size?
@@ -191,7 +201,7 @@ function renderRejected(q){
 let currentView='today';
 function syncNav(){
  document.querySelectorAll('#navlinks a').forEach(a=>{
-  const on=savedOnly?a.dataset.nav==='saved':a.dataset.nav===currentView;
+  const on=a.dataset.nav===currentView;
   a.classList.toggle('active',on);
   if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
@@ -232,8 +242,8 @@ function render(){
   $('#edBadge').textContent=`Edition No. ${DATA.editionNumber||''} · ${DATA.editionDate||''} UTC · ${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · frozen for today · newest ${age(newest)} · oldest ${age(oldest)}`;
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
-   const t=(s.lon+180)/360,left=4+t*92,bottom=20+Math.sin(t*Math.PI)*30;
-   return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${esc(s.place)}">${i+1}</span>`}).join('');
+   const t=EDITION.length>1?i/(EDITION.length-1):.5,left=6+t*88,bottom=24+Math.sin(t*Math.PI)*30;
+   return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${i+1}. ${esc(s.place)}">${i+1}</span>`}).join('');
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
   $('#edBadge').textContent='No edition could be formed honestly at the last refresh.';
@@ -461,13 +471,25 @@ function drawGlobe(cv,rot,markers,opts){
   const r=(opts.small?2.1:2.6)*(.55+.65*p.z);
   ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
  }
- // terminator glow arc
+ // Sunrise line: the actual terminator great circle (where the sun is
+ // rising now), drawn as a clear gold arc, plus a soft daylight glow.
  if(globeState.sun){
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
   const sp=project(sl,0,rot,globeState.tilt,R,cx,cy);
   const tg=ctx.createRadialGradient(sp.x,sp.y,10,sp.x,sp.y,R*1.5);
   tg.addColorStop(0,'rgba(255,190,90,.28)');tg.addColorStop(.55,'rgba(255,170,80,.07)');tg.addColorStop(1,'rgba(20,20,60,.16)');
   ctx.fillStyle=tg;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+  ctx.beginPath();let started=false;
+  for(let lat=-88;lat<=88;lat+=2){
+   for(const lon of [sl+90,sl-90]){
+    const p=project(lon,lat,rot,globeState.tilt,R,cx,cy);
+    if(p.z<=0.01)continue;
+    if(!started){ctx.moveTo(p.x,p.y);started=true}else ctx.lineTo(p.x,p.y);
+   }
+  }
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(255,176,66,.95)';
+  ctx.setLineDash([10,7]);ctx.stroke();ctx.setLineDash([]);ctx.restore();
  }
  const hits=[];const labelQueue=[];
  for(const m of markers){
@@ -485,25 +507,39 @@ function drawGlobe(cv,rot,markers,opts){
   }
   hits.push({x:p.x,y:p.y,r:r+14,place:m.place});
  }
- // Labels: selected first, then biggest; skip any that would overlap a
- // placed label, and clamp inside the canvas so none is cut off.
+ // Labels: selected first, then biggest, at most six. Each label tries
+ // above, below, left and right of its marker and is only drawn where it
+ // fits fully inside the canvas without covering another label or marker,
+ // so Brazil at the edge is shifted in, never cut or stacked.
  labelQueue.sort((a,b)=>(b.sel-a.sel)||b.m.n-a.m.n);
- const placed=[];
+ const placed=[];let drawn=0;
  ctx.font='700 25px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  for(const {m,p,r,sel} of labelQueue){
+  if(drawn>=6&&!sel)continue;
   const text=m.place+' · '+m.n;
   const w=ctx.measureText(text).width+22,h=36;
-  let x=Math.min(Math.max(p.x,w/2+6),W-w/2-6);
-  let y=p.y-r-26;if(y<h/2+6)y=p.y+r+26;
-  y=Math.min(Math.max(y,h/2+6),H-h/2-6);
-  const rect={x:x-w/2,y:y-h/2,w,h};
-  if(!sel&&placed.some(q=>rect.x<q.x+q.w&&rect.x+rect.w>q.x&&rect.y<q.y+q.h&&rect.y+rect.h>q.y))continue;
-  placed.push(rect);
+  const spots=[
+   {x:p.x,y:p.y-r-26},{x:p.x,y:p.y+r+26},
+   {x:p.x-w/2-r-10,y:p.y},{x:p.x+w/2+r+10,y:p.y},
+   {x:p.x-w/3,y:p.y-r-26},{x:p.x+w/3,y:p.y-r-26},
+   {x:p.x-w/3,y:p.y+r+26},{x:p.x+w/3,y:p.y+r+26}];
+  let chosen=null;
+  for(const s of spots){
+   const x=Math.min(Math.max(s.x,w/2+6),W-w/2-6);
+   const y=Math.min(Math.max(s.y,h/2+6),H-h/2-6);
+   const rect={x:x-w/2,y:y-h/2,w,h};
+   const hitsLabel=placed.some(q=>rect.x<q.x+q.w+4&&rect.x+rect.w+4>q.x&&rect.y<q.y+q.h+4&&rect.y+rect.h+4>q.y);
+   const hitsMarker=hits.some(q=>q.place!==m.place&&rect.x<q.x+q.r&&rect.x+rect.w>q.x-q.r&&rect.y<q.y+q.r&&rect.y+rect.h>q.y-q.r);
+   if(!hitsLabel&&!hitsMarker){chosen={x,y,rect};break}
+   if(!chosen&&!hitsLabel)chosen={x,y,rect};
+  }
+  if(!chosen)continue;
+  placed.push(chosen.rect);drawn++;
   ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(rect.x,rect.y,w,h,18);else ctx.rect(rect.x,rect.y,w,h);
+  if(ctx.roundRect)ctx.roundRect(chosen.rect.x,chosen.rect.y,w,h,18);else ctx.rect(chosen.rect.x,chosen.rect.y,w,h);
   ctx.fillStyle=sel?'#e8934a':'rgba(20,16,12,.82)';ctx.fill();
   ctx.fillStyle=sel?'#171310':'#f3ead9';
-  ctx.fillText(text,x,y+1);
+  ctx.fillText(text,chosen.x,chosen.y+1);
  }
  return hits;
 }
@@ -525,7 +561,7 @@ function selectCountry(place,spin){
  const cats=[...new Set(list.map(s=>s.category))];
  panel.innerHTML=`<div class="kicker cat-Good"><span class="dot"></span>${esc(list[0]?list[0].continent:'')}</div>
  <h3>${FLAGS[place]||'🌍'} ${esc(place)}</h3>
- <p>${plural(list.length,'checked good thing')} from ${esc(place)} right now (${list.filter(s=>s.placeKind==='reported').length} name ${esc(place)} in the story itself, ${list.filter(s=>s.placeKind==='publisher-base').length} are from a publisher based there)${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>ageHoursLive(s)))):''}.</p>
+ <p>${plural(list.length,'checked good thing')} linked to ${esc(place)} right now: ${list.filter(s=>s.placeKind==='reported').length} ${list.filter(s=>s.placeKind==='reported').length===1?'names':'name'} ${esc(place)} in the story itself, and ${list.filter(s=>s.placeKind==='publisher-base').length} ${list.filter(s=>s.placeKind==='publisher-base').length===1?'comes':'come'} from a publisher based there${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>ageHoursLive(s)))):''}.</p>
  <div class="mini">${list.slice(0,4).map(s=>`<a href="/s/${slugOf(s)}">
   ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:'<span></span>'}
   <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(ageHoursLive(s))}</span></span></a>`).join('')}</div>
@@ -632,7 +668,7 @@ async function loadProven(){
   $('#provenStats').innerHTML=
    `<div class="stat"><div class="n">${d.items.length}</div><div class="l">finished prizes shown</div></div>
     <div class="stat"><div class="n">${d.totalEth} ETH</div><div class="l">prize money accepted ${rp(d.totalEth)}</div></div>
-    <div class="stat"><div class="n">${rate?'Rp'+Math.round(rate/1000).toLocaleString('id-ID')+' rb':d.chains}</div><div class="l">${rate?'rough price of 1 ETH today':'public records checked'}</div></div>
+    <div class="stat"><div class="n">${rate?'Rp'+Math.round(rate).toLocaleString('id-ID'):d.chains}</div><div class="l">${rate?'rough price of 1 ETH today':'public records checked'}</div></div>
     <div class="stat"><div class="n">100%</div><div class="l">you can verify each one</div></div>`;
   $('#provenGrid').innerHTML=d.items.map(it=>`<article class="card">
    ${it.image?`<div class="ph"><div class="phwrap"><img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" data-src="${esc(it.image)}" onerror="__imgFallback(this)"></div></div>`:''}
@@ -644,7 +680,7 @@ async function loadProven(){
    <p class="src">${esc(it.note||'')}</p>
    <div class="actions">
    <a class="btn primary" href="${esc(it.bountyUrl)}" target="_blank" rel="noopener">Check the prize page</a>
-   ${it.txUrl?`<a class="btn" href="${esc(it.txUrl)}" target="_blank" rel="noopener">Check the payment record</a>`:''}
+   <a class="btn" href="${esc(it.txUrl||it.bountyUrl)}" target="_blank" rel="noopener">${it.txUrl?'Check the payment record':'Payment record on the prize page'}</a>
    <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Check the winner's wallet</a>
    </div></div></article>`).join('');
   $('#provenNote').textContent='Checked live at '+new Date(d.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC. Prize amounts are exactly as recorded in public; rupiah figures are rough conversions'+(rate?' at about Rp'+Math.round(rate).toLocaleString('id-ID')+' per ETH':'')+' and move with the market. The public record shows the prize was accepted; it does not prove the winner has cashed it out, so we do not claim that.';
@@ -720,7 +756,7 @@ function paintSwipe(){
  }
  const s=EDITION[swipeIndex];
  const nextS=EDITION[swipeIndex+1];if(nextS&&nextS.image){const pre=new Image();pre.referrerPolicy='no-referrer';pre.src=nextS.image}
- $('#swipeCard').innerHTML=`<div class="noimg" style="background:#241b12;color:#e7dcc8"><span>${esc(s.category)} · ${esc(s.place)}<br><small>photo via ${esc(s.source)}</small></span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
+ $('#swipeCard').innerHTML=`<div class="noimg" aria-hidden="true" style="background:#241b12;color:#e7dcc8"><span>☀</span></div>${s.image?`<img src="${esc(s.image)}" data-src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer" onerror="__imgFallback(this)">`:''}
  <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
  <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
  <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;

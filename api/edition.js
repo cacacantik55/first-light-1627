@@ -71,7 +71,7 @@ html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
 <p><small id="shareStatus" role="status"></small></p>
 <p><small id="liveNote">● Live · checking for fresher good news every minute…</small></p>
 <script>
-(function(){try{var n=JSON.parse(localStorage.getItem('fl-saved')||'[]').length;var a=document.querySelector('[data-saved-link] span');if(a&&n)a.textContent='Saved ('+n+')'}catch(e){}
+(function(){try{var n=JSON.parse(localStorage.getItem('fl-saved')||'[]').length;var a=document.querySelector('[data-saved-link] span');if(a&&n)a.textContent='Saved · '+n;a.style.whiteSpace='nowrap'}catch(e){}
 var b=document.getElementById('themeBtn');function paint(){if(b)b.textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}paint();
 if(b)b.onclick=function(){var dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('fl-theme',dark?'dark':'light')}catch(e){}paint()};})();
 document.getElementById('shareBtn').onclick=async()=>{
@@ -97,9 +97,10 @@ document.getElementById('shareBtn').onclick=async()=>{
    note.textContent='● Live · checked '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC · next check in a minute';
   }).catch(function(){note.textContent='● Live · reconnecting…'});
  }
- if(location.pathname==='/edition'||location.pathname==='/edition/${d.editionDate}')setInterval(function(){if(!document.hidden)check()},60000);else note.textContent='● Frozen edition · ${reqDate} UTC · today\'s edition is live at /edition';
- document.addEventListener('visibilitychange',function(){if(!document.hidden)check()});
+ var isToday=(location.pathname==='/edition'||location.pathname==='/edition/${d.editionDate}');
+ if(isToday){setInterval(function(){if(!document.hidden)check()},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check()})}
+ else note.textContent='● Archive · frozen edition for ${reqDate} UTC · this page does not update live; today\'s edition is live at /edition';
 })();
 </script>
-<p><small>Archive: <a href="/edition/${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)}">yesterday</a> · <a href="/edition">today</a> · editions are frozen for their UTC date while stories remain in the 30-day feed.</small></p><p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · every headline links to its original publisher</small></p>
+<p><small>Archive: <a href="/edition/${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)}">yesterday (${new Date(Date.parse(reqDate)-864e5).toISOString().slice(0,10)} UTC)</a> · <a href="/edition">today (live)</a> · archive pages are frozen for their UTC date and do not update; they are rebuilt only from stories still in the 30-day feed.</small></p><p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · every headline links to its original publisher</small></p>
 </main></body></html>`)};

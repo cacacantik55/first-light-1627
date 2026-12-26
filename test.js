@@ -1,5 +1,5 @@
 const assert=require('assert');
-const {morningEdition,editionNumberFor,classify,placeOf,decode}=require('./api/_lib');
+const {morningEdition,editionNumberFor,classify,placeOf,decode,cleanSummary,leadOf}=require('./api/_lib');
 const day='2026-12-26';
 const mk=(i,date,source,category,place,lon)=>({id:String(i),title:'Good thing '+i,date,source,category,place,placeKind:'reported',continent:'Asia',lon,lat:0,image:'https://example.com/x.jpg',summary:'x'.repeat(80),excerpt:'x'.repeat(80),score:90-i,alsoReportedBy:[]});
 const stories=[
@@ -22,4 +22,11 @@ const src={region:'Global',lon:0,lat:0};
 assert.strictEqual(placeOf('Grandfather wins in Trinidad','PORT OF SPAIN, Trinidad',src).place,'Trinidad and Tobago');
 assert.strictEqual(placeOf('Caring for a Cornish clay pit','former china-clay site in Cornwall',src).place,'United Kingdom');
 assert.strictEqual(placeOf('Built by Galileo: telescope words','discovered in the National Archives of Spain',src).place,'Italy');
+// Frozen: live score / corroboration / late photo must not move the five.
+const mutated=stories.map(s=>({...s,score:1,alsoReportedBy:[{source:'X'}],image:'',editionPhoto:true}));
+assert.deepStrictEqual(morningEdition(mutated,day).map(s=>s.id),ed.map(s=>s.id));
+// Summary boilerplate + orphan meta stripped.
+assert.strictEqual(cleanSummary('Happy Eco News A Forest Wins Protection Reading Time: 3 minutes After surveys, the forest is protected. Source','A Forest Wins Protection','Happy Eco News'),'After surveys, the forest is protected.');
+assert.ok(!/Reading Time/.test(cleanSummary('Reading Time: 6 minutes Real summary here.','T','S')));
+assert.ok(leadOf('word '.repeat(200)).endsWith('…'));
 console.log('First Light tests passed: frozen edition, east-west order, decode, place (incl. Port of Spain / china-clay / Galileo), classify');
