@@ -22,7 +22,7 @@ module.exports=async(req,res)=>{
 <meta name="twitter:description" content="Five good things. Five minutes. Then I closed the tab. Built for poidh bounty #1627.">
 <meta name="twitter:image" content="${base}/og.png">
 <style>body{font-family:Georgia,serif;margin:0;color:#1a1714;background:#faf7f0;min-height:100vh}
-nav{position:sticky;top:0;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
+nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
 nav a{color:#1a1714;text-decoration:none;font-weight:700}nav .links{float:right;font-family:system-ui;font-size:13.5px}
 nav .links a{color:#6b6257;font-weight:650;margin-left:14px}
 main{max-width:700px;margin:auto;padding:26px 18px 44px}

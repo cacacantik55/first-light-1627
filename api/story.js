@@ -3,7 +3,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CATCOLOR={'Planet':'#2e6b3e','Kindness':'#b23a48','Breakthroughs':'#3b4a8c','Community':'#9a5b00','Culture & Joy':'#7a3e7a','Good Things':'#9c4512'};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CSS=`body{font-family:Georgia,serif;background:#faf7f0;color:#1a1714;margin:0;padding:0}
-nav{position:sticky;top:0;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
+nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
 nav a{color:#1a1714;text-decoration:none;font-weight:700}nav .links{float:right;font-family:system-ui;font-size:13.5px}
 nav .links a{color:#6b6257;font-weight:650;margin-left:14px}
 main{max-width:700px;margin:auto;padding:24px 18px 44px}

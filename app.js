@@ -176,7 +176,8 @@ function render(){
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
    const t=(s.lon+180)/360,left=4+t*92,bottom=20+Math.sin(t*Math.PI)*30;
-   return `<span class="eddot" style="left:${left}%;bottom:${bottom}px"><span style="bottom:${14+(i%3)*16}px">${esc(s.place)}</span></span>`}).join('');
+   return `<span class="eddot" style="left:${left}%;bottom:${bottom}px" title="${esc(s.place)}">${i+1}</span>`}).join('');
+  const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
   $('#edBadge').textContent='No edition could be formed honestly at the last refresh.';
   $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has verified good things.</p></div>';
