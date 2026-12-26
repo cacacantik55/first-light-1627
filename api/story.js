@@ -70,7 +70,7 @@ if(b)b.onclick=function(){var dark=document.documentElement.dataset.theme!=='dar
 <meta name="twitter:description" content="${esc(desc.slice(0,300))}"><meta name="twitter:image" content="${esc(img)}">
 <style>${CSS}</style></head>
 <body>${NAV}<main>
-${s?`<p class="kicker" style="color:${CATCOLOR[s.category]||'#9c4512'}">● ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''} · via ${esc(s.source)}</p>
+${s?`<p class="kicker" style="color:${CATCOLOR[s.category]||'#9c4512'}">● ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':''} · via ${esc(s.source)}</p>
 <h1>${esc(s.title)}</h1>${s.image?`<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" onerror="this.outerHTML='<div class=receipt>No photo could be loaded from the publisher.</div>'"><p class="caption">Photo via ${esc(s.source)} · ${esc(s.host)}</p>`:''}
 <p class="body">${esc(s.summary||s.excerpt)}</p>
 <div class="receipt"><strong>Why it is here · 5 checks passed · score ${s.score}</strong>

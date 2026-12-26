@@ -20,6 +20,10 @@
   ],
   "rewrites": [
     {
+      "destination": "/api/ogpng",
+      "source": "/og.png"
+    },
+    {
       "destination": "/api/home",
       "source": "/"
     },

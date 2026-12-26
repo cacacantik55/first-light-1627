@@ -43,3 +43,18 @@ assert.ok(!isDeathStory('Missing Grandfather With Alzheimer’s Found More Than 
 assert.ok(!isDeathStory('Key Missing Link Now Connects Jaguar Habitat',''));
 assert.ok(!isDeathStory('Species recovered after conservation work','The population recovered.'));
 console.log('V17 tests passed: death gate blocks body-recovered, alive-found still passes');
+
+// V18: hero-adjacent audit leftovers.
+const {isNegativeSummary,staleEvent}=require('./api/_lib');
+assert.ok(isNegativeSummary('Scientists discover a hidden threat to narwhals',''));
+assert.ok(isNegativeSummary('Cooking oil becomes soap','The crash killed 47 people and spilled oil.'));
+assert.ok(!isNegativeSummary('Family hears late father voice','Gordon died before it aired.'));
+assert.ok(staleEvent('Awards were presented on 26 August 2026 to three projects.',Date.parse('2026-12-26')));
+assert.ok(!staleEvent('Awards were presented on 20 December 2026.',Date.parse('2026-12-26')));
+assert.strictEqual(placeOf('Boys rescue woman from Denmark beach','off a WA tourist town',src).place,'Australia');
+assert.strictEqual(placeOf('32,000 Ukrainians currently under Latvian protection','fled Ukraine, held protection in Latvia',src).place,'Latvia');
+assert.strictEqual(classify('32,000 Ukrainians currently under Latvian protection',''),'Community');
+assert.strictEqual(classify('Jakarta readies health personnel for emergency response',''),'Community');
+assert.ok(cleanSummary('munity Correspondent People are invited. More here.','T','S').startsWith('People are invited'));
+assert.ok(cleanSummary('went to three initiatives in Brazil. Awards were presented in August to three large projects.','T','S').startsWith('Awards were presented'));
+console.log('V18 tests passed: threat/killed summary gate, stale award, Denmark WA, Ukrainians/Jakarta category, summary fragments');

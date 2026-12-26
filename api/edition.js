@@ -60,7 +60,7 @@ html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
 <body><nav aria-label="First Light menu"><a class="brand" href="/">First Light</a><span class="menuHint">Menu — tap one, nothing is hidden:</span><span class="links"><a href="/" aria-label="Today: five good things"><span>Today</span></a><a href="/feed" aria-label="All news"><span>All news</span></a><a href="/places" aria-label="Countries: good news by country"><span>Countries</span></a><a href="/proven" aria-label="Proof: good things proven on-chain"><span>Proof</span></a><a href="/filtered" aria-label="Kept out: headlines we turned away"><span>Kept out</span></a><a href="/method" aria-label="How it works"><span>How it works</span></a><a href="/submit" aria-label="Send news: share a good thing"><span>Send news</span></a><a href="/saved" data-saved-link aria-label="Saved stories"><span>Saved</span></a></span><button id="themeBtn" type="button" aria-label="Toggle dark theme" title="Dark / light">☾</button></nav><main><p><small>FIRST LIGHT · MORNING CARD · EDITION NO. ${editionNumberFor(reqDate)}</small></p>
 <h1>While you slept,<br>five good things happened.</h1>
 <p><span class="badge">${esc(date)} · ${pubs} publisher${pubs===1?'':'s'} · ${cats} categor${cats===1?'y':'ies'} · ${countries} countr${countries===1?'y':'ies'} · ${conts} continent${conts===1?'':'s'}</span></p>
-<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':''}</div>
+<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':''}</div>
 <div class="t"><a href="/s/${s.id}">${esc(s.title)}</a></div>
 <div class="s">via ${esc(s.source)} · <a href="${esc(s.link)}" rel="noopener">original story</a></div></li>`).join('')}</ol>
 <p>Five good things. Five minutes. Then close the tab.</p>
@@ -69,7 +69,7 @@ html[data-theme="dark"] p.body,html[data-theme="dark"] .pass{color:#d8cbb2}
 <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition')}">WhatsApp</a>
 <button class="btn ghost" id="shareBtn" type="button">Share / copy link</button><a class="btn ghost" href="/api/og?date=${reqDate}" download="first-light-${reqDate}.svg">Download morning card</a></p>
 <p><small id="shareStatus" role="status"></small></p>
-<p><small id="liveNote">● Live · checking for fresher good news every minute…</small></p>
+<p><small id="liveNote">${reqDate===d.editionDate?'● Live · checking for fresher good news every minute…':'● Archive · frozen edition for '+reqDate+' UTC · this page does not update live'}</small></p>
 <script>
 (function(){try{var n=JSON.parse(localStorage.getItem('fl-saved')||'[]').length;var a=document.querySelector('[data-saved-link] span');if(a&&n)a.textContent='Saved · '+n;a.style.whiteSpace='nowrap'}catch(e){}
 var b=document.getElementById('themeBtn');function paint(){if(b)b.textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}paint();

@@ -35,7 +35,7 @@ function updateFreshness(checkedIso){
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
 function placeholder(s,loading){return loading?`<div class="noimg loading" aria-hidden="true"><span>${CATMARK[s.category]||'☀'}<br><small>Photo loading…<br>from ${esc(s.source)}</small></span></div>`:`<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
 function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s,true)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}" data-source="${esc(s.source)}"></div>`:`<div class="phwrap">${placeholder(s)}</div>`}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher based there)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}</div>`}
 function stripTitleEcho(s,text){const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);const tw=norm(s.title).filter(w=>w.length>1),xw=String(text||'').split(/\s+/);let n=0,xi=0;while(n<tw.length&&xi<xw.length){const w=norm(xw[xi]).filter(v=>v.length>1)[0];if(!w){xi++;continue}if(w!==tw[n])break;n++;xi++}return n>=Math.min(6,tw.length)&&n>=Math.min(6,tw.length)?xw.slice(xi).join(' ').replace(/^[\s:—-]+/,''):text}
 function summaryBlock(s){
  const full=stripTitleEcho(s,s.summary||s.excerpt||'');
@@ -117,12 +117,21 @@ function allStories(){
  return [...live,...rotated];
 }
 function q0(){return $('#q').value.trim()}
+function matchesQuery(text,q){
+ if(!q)return true;const hay=' '+String(text||'').toLowerCase()+' ';
+ return q.split(/\s+/).filter(Boolean).every(term=>{
+  const escT=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  // Short words must be whole words: searching "war" must not match
+  // "warm" or "award". Longer terms may match a word's beginning.
+  const re=term.length<=3?new RegExp('\\b'+escT+'(?:s|es)?\\b'):new RegExp('\\b'+escT);
+  return re.test(hay)});
+}
 function feedList(){
  const all=allStories(),q=$('#q').value.trim().toLowerCase();
- const edIds=new Set(EDITION.map(x=>x.id)),dedupe=!q&&!savedOnly&&placeFilter==='All'&&cat==='All';
+ const edIds=new Set(EDITION.map(x=>x.id)),dedupe=!q&&!savedOnly&&placeFilter==='All';
  let list=all.filter(x=>(cat==='All'||x.category===cat)&&(placeFilter==='All'||x.place===placeFilter)&&(!savedOnly||savedIds.has(x.id))&&
   (!dedupe||!edIds.has(x.id))&&
-  (!q||(x.title+' '+(x.summary||x.excerpt)+' '+x.place+' '+x.continent+' '+x.source+' '+x.category).toLowerCase().includes(q)));
+  matchesQuery(x.title+' '+(x.summary||x.excerpt)+' '+x.place+' '+x.continent+' '+x.source+' '+x.category,q));
  const sort=$('#sort').value;
  return sort==='new'?[...list].sort((a,b)=>new Date(b.date)-new Date(a.date))
   :sort==='east'?[...list].sort((a,b)=>b.lon-a.lon||b.score-a.score)
@@ -133,7 +142,7 @@ function feedListBase(){
  const edIds=new Set(EDITION.map(x=>x.id)),dedupe=!q&&!savedOnly&&placeFilter==='All';
  return all.filter(x=>(placeFilter==='All'||x.place===placeFilter)&&(!savedOnly||savedIds.has(x.id))&&
   (!dedupe||!edIds.has(x.id))&&
-  (!q||(x.title+' '+(x.summary||x.excerpt)+' '+x.place+' '+x.continent+' '+x.source+' '+x.category).toLowerCase().includes(q)));
+  matchesQuery(x.title+' '+(x.summary||x.excerpt)+' '+x.place+' '+x.continent+' '+x.source+' '+x.category,q));
 }
 function renderFeed(append,keepCount){
  if(!DATA)return;
@@ -150,7 +159,7 @@ function renderFeed(append,keepCount){
  $('#more').textContent='Show more good things ('+Math.max(0,currentList.length-renderedCount)+' left, then it ends)';
  const note=$('#feedCountNote');if(note){const edN=EDITION.length;
   note.textContent=(!q0()&&cat==='All'&&placeFilter==='All'&&!savedOnly)
-   ?'All = '+DATA.count+' checked stories in total. This list shows '+currentList.length+' because today\'s '+edN+' are on the Today page and are not repeated here ('+currentList.length+' + '+edN+' = '+DATA.count+').'
+   ?'All = '+DATA.count+' checked stories in total. This list shows '+currentList.length+' because today\'s '+edN+' are on the Today page and are not repeated here ('+currentList.length+' + '+edN+' = '+DATA.count+'). Category counts use this same list, so they match what you see when you tap a category.'
    :'Showing '+currentList.length+' of '+DATA.count+' checked stories after your filters.'}
  $('#feedSub').textContent='Showing '+renderedCount+' of '+plural(currentList.length,'story')+' that match your filters. In total, '+DATA.count+' checked stories from '+plural(DATA.reportedCountryCount||DATA.countryCount,'country')+' named in the stories are kept from the last 30 days (each publisher capped so one cannot flood the list). “Best first” counts good-outcome words, a real photo, freshness and a solid summary.';
  document.querySelectorAll('#cats button').forEach(b=>{
@@ -181,7 +190,7 @@ function renderAtlas(){
   selectCountry(first.place,!keep&&!!want);
  }
  const cap=$('#globeCap');
- if(cap){const named=DATA.reportedCountryCount||places.length,extra=Math.max(0,places.length-named);cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing: '+named+' named in the stories themselves'+(extra?' + '+extra+' more only because the publisher is based there (the story names no country)':'')+' · drag to spin · gold dashed line = where the sun is rising now'}
+ if(cap){const named=DATA.reportedCountryCount||places.length,extra=Math.max(0,places.length-named);cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing ('+named+' named in stories'+(extra?' + '+extra+' publisher-home only':'')+') · drag to spin · gold line = sunrise now'}
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport');const passportText=readPlaces.size?
@@ -199,7 +208,7 @@ function renderFiltered(){
  rejShown=50;renderRejected('');
 }
 function renderRejected(q){
- const list=(DATA.rejected||[]).filter(r=>!q||(r.title+' '+r.source+' '+r.reason).toLowerCase().includes(q));
+ const list=(DATA.rejected||[]).filter(r=>matchesQuery(r.title+' '+r.source+' '+r.reason,q));
  const page=list.slice(0,rejShown);
  $('#rejected').innerHTML=page.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.source)}</td><td>${esc(r.reason)}</td></tr>`).join('')
   ||'<tr><td colspan="3">Nothing turned away matches that search.</td></tr>';
@@ -550,6 +559,9 @@ function drawGlobe(cv,rot,markers,opts){
    if(!hitsLabel&&!hitsMarker){chosen={x,y,rect};break}
   }
   if(!chosen)continue;
+  // While spinning to / showing one country, other labels near it (India
+  // next to Czechia) only confuse: keep the selected label clear.
+  if(!sel&&labelQueue.some(q2=>q2.sel&&Math.hypot(chosen.x-q2.p.x,chosen.y-q2.p.y)<190))continue;
   placed.push(chosen.rect);drawn++;
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(chosen.rect.x,chosen.rect.y,w,h,18);else ctx.rect(chosen.rect.x,chosen.rect.y,w,h);
@@ -687,7 +699,7 @@ async function loadProven(){
     <div class="stat"><div class="n">${rate?'Rp'+Math.round(rate).toLocaleString('id-ID'):d.chains}</div><div class="l">${rate?'rough price of 1 ETH today':'public records checked'}</div></div>
     <div class="stat"><div class="n">100%</div><div class="l">you can verify each one</div></div>`;
   $('#provenGrid').innerHTML=d.items.map(it=>`<article class="card">
-   ${it.image?`<div class="ph"><div class="phwrap"><img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" data-src="${esc(it.image)}" onerror="__imgFallback(this)"></div></div>`:''}
+   <div class="ph"><div class="phwrap"><div class="noimg ${it.image?'loading':''}" aria-hidden="true"><span>🏆<br><small>${it.image?'Photo loading…':'No photo on the prize record'}</small></span></div>${it.image?`<img src="${esc(it.image)}" alt="Winning claim photo for ${esc(it.title)}" loading="eager" referrerpolicy="no-referrer" data-src="${esc(it.image)}" data-source="the prize record" onload="__imgLoaded(this)" onerror="__imgFallback(this)">`:''}</div></div>
    <div class="body">
    <div><span class="chainTag">${esc(it.chain)} · completed</span></div>
    <h3>${esc(it.title)}</h3>
