@@ -34,7 +34,9 @@ function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions
 <a class="btn primary" href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">Read the original at ${esc(s.source)}</a>
 <a class="btn" href="/s/${slugOf(s)}" data-read="${s.id}">Share page</a>
 <button type="button" data-save="${s.id}" class="${isSaved?'on':''}" aria-pressed="${isSaved}">${isSaved?'Saved':'Save'}</button>
-<button type="button" data-share="${s.id}">Share</button></div>`}
+<a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(s.title+' — via First Light')}&url=${encodeURIComponent(location.origin+'/s/'+slugOf(s))}">Post on X</a>
+<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(s.title+' '+location.origin+'/s/'+slugOf(s))}">WhatsApp</a>
+<button type="button" data-share="${s.id}">Copy link</button></div>`}
 function cardBody(s){return `<div class="body">${kicker(s)}
 <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
 ${summaryBlock(s)}${receipt(s)}${passBox(s)}
@@ -55,7 +57,7 @@ function ecard(s,i,lead){
 function morningEdition(list){
  const pool=list.filter(s=>s.image&&(s.summary||s.excerpt).length>=60);
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
- const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,s.ageHours-72)/6;
+ const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,s.ageHours-72)/6-(/upworthy/i.test(s.source)?10:0)+(s.placeKind==='reported'?3:0);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a));
  for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[72,false,true],[168,true,true],[168,false,false],[9999,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
@@ -162,8 +164,9 @@ function render(){
  $('#countryCount').textContent=DATA.countryCount;
  $('#srcCount').textContent=DATA.sources.filter(x=>x.ok).length+' / '+DATA.sources.length;
  $('#rejCount').textContent=DATA.rejectedCount;
- $('#updated').textContent=new Date(DATA.generatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
- EDITION=morningEdition(all);
+ $('#updated').textContent=new Date(DATA.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+ EDITION=(DATA.editionIds&&DATA.editionIds.length?DATA.editionIds.map(id=>all.find(x=>x.id===id)).filter(Boolean):morningEdition(all));
+ if(EDITION.length<5)EDITION=morningEdition(all);
  if(EDITION.length){
   const pubs=new Set(EDITION.map(x=>x.source)).size,catsN=new Set(EDITION.map(x=>x.category)).size,
    conts=new Set(EDITION.filter(x=>x.continent!=='Global').map(x=>x.continent)).size,
@@ -182,7 +185,9 @@ function render(){
  $('#endBand').innerHTML=`<div class="endband"><p class="big">You are caught up.</p>
  <p>Five good things, five minutes. No infinite scroll, no outrage refill.
  ${st?`Pass-it-on streak: <strong>${st} day${st>1?'s':''}</strong> in a row. `:''}${DAYPART==='evening'?'Sleep well, come back tomorrow.':'Go touch grass, come back tomorrow.'}</p>
- <div class="actions"><a class="btn" href="/edition">Share this morning card</a>
+ <div class="actions"><a class="btn" href="/edition">Morning card</a>
+ <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(location.origin+'/edition')}">Post on X</a>
+ <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+location.origin+'/edition')}">WhatsApp</a>
  <button type="button" id="again">Check for fresher good news</button></div></div>`;
  updateProg();
  const edIds=new Set(EDITION.map(x=>x.id));
@@ -226,7 +231,7 @@ document.addEventListener('click',async e=>{
   const url=location.origin+'/s/'+slugOf(st);
   const payload={title:st.title,text:'A good thing that happened while you slept: '+st.title,url};
   const copied=async()=>{await navigator.clipboard.writeText(url);
-   shareBtn.textContent='Link copied';setTimeout(()=>shareBtn.textContent='Share',1800)};
+   shareBtn.textContent='Link copied';setTimeout(()=>shareBtn.textContent='Copy link',1800)};
   try{if(navigator.share)await navigator.share(payload);else await copied()}
   catch(err){if(err&&err.name==='AbortError')return;
    try{await copied()}catch{$('#status').textContent='Copy this share link: '+url;
@@ -251,7 +256,7 @@ async function load(manual,btn){
  try{const r=await fetch('/api/feed');if(!r.ok)throw new Error(r.status);const fresh=await r.json();
   if(fresh.generatedAt!==lastGeneratedAt){const y=window.scrollY;DATA=fresh;lastGeneratedAt=fresh.generatedAt;render();
    if(manual)window.scrollTo(0,y)}
-  if(manual){const msg='Fresh good news loaded at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'.';
+  if(manual){const msg='Fresh good news loaded at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC.';
    $('#status').textContent=msg;$('#edStatus').textContent=msg;}}
  catch(e){const msg=DATA?'Refresh failed, showing the last good edition.':'Publishers are slow right now. Tap Refresh in a moment.';
   $('#status').textContent=msg;$('#edStatus').textContent=msg}
@@ -273,10 +278,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
  const t=Math.min(1,Math.max(0,(mins-300)/(1140-300)));
  const dot=$('#sunDot');dot.style.left=(4+t*92)+'%';
  dot.style.bottom=(20+Math.sin(t*Math.PI)*40)+'px';
- const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local time';
- const issue=Math.floor((Date.now()-Date.UTC(2026,11,20))/864e5)+1;const ino=$('#issueNo');if(ino)ino.textContent='No. '+issue+' · Vol. sunrise · No doom · No infinite scroll';
- $('#localClock').textContent=now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})+' · '+
-  now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+tz;
+ $('#localClock').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+' · '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
 })();
 
 // ---- V7 globe: dot-matrix earth, drag to spin, real sunrise terminator ----
@@ -479,7 +481,7 @@ async function loadProven(){
    ${it.txUrl?`<a class="btn" href="${esc(it.txUrl)}" target="_blank" rel="noopener">Resolution tx</a>`:''}
    <a class="btn" href="${esc(it.explorerUrl)}" target="_blank" rel="noopener">Winner on explorer</a>
    </div></div></article>`).join('');
-  $('#provenNote').textContent='Read live from the poidh public API at '+new Date(d.generatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'. Pots are shown exactly as recorded on-chain; the API does not prove a winner has withdrawn, so we do not claim that. This very bounty, #1627, joins this page when its winner is accepted.';
+  $('#provenNote').textContent='Read live from the poidh public API at '+new Date(d.generatedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC'+'. Pots are shown exactly as recorded on-chain; the API does not prove a winner has withdrawn, so we do not claim that. This very bounty, #1627, joins this page when its winner is accepted.';
  }catch(e){
   $('#provenGrid').innerHTML='<div class="panel"><p>The chain check is slow right now. The bounties themselves are public at <a href="https://poidh.xyz/base/bounty/1069">poidh #1069</a> and <a href="https://poidh.xyz/base/bounty/1104">poidh #1104</a>.</p></div>';
  }

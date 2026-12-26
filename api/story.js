@@ -20,7 +20,7 @@ small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}
 .rel{border-top:3px double #1a1714;margin-top:30px;padding-top:14px}
 .rel a{color:inherit;text-decoration:none}.rel a:hover{text-decoration:underline}
 .rel .t{font-size:19px;line-height:1.35;margin:3px 0 12px}`;
-const NAV=`<nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/method">Method</a></span></nav>`;
+const NAV=`<nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/proven">Proven</a><a href="/filtered">Filtered out</a><a href="/method">Method</a><a href="/submit">Submit</a><a href="/feed?saved=1">Saved</a></span></nav>`;
 module.exports=async(req,res)=>{
  const rawId=String(req.query.id||'');const id=(rawId.match(/-([a-z0-9]{4,16})$/i)||[])[1]||rawId;
  if(!/^[a-z0-9]{4,16}$/i.test(id)){
@@ -54,7 +54,10 @@ ${s?`<p class="kicker" style="color:${CATCOLOR[s.category]||'#9c4512'}">● ${es
 <p class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p>
 <p><a class="btn" href="${esc(s.link)}" rel="noopener">Read the original at ${esc(s.source)}</a>
 <a class="btn ghost" href="/">Today's sunrise edition</a>
-<a class="btn ghost" href="/places">More by country</a></p>
+<a class="btn ghost" href="/places">More by country</a>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(s.title+' — via First Light')}&url=${encodeURIComponent(base+'/s/'+id)}">Post on X</a>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(s.title+' '+base+'/s/'+id)}">WhatsApp</a>
+<button class="btn ghost" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('${base}/s/${id}');this.textContent='Link copied'">Copy link</button></p>
 ${related.length?`<div class="rel"><p class="kicker" style="color:#6b6257">More good things like this</p>${related.map(r=>`<div class="kicker" style="color:${CATCOLOR[r.category]||'#9c4512'}">● ${esc(r.category)} · ${esc(r.place)}</div><div class="t"><a href="/s/${r.id}">${esc(r.title)}</a></div>`).join('')}</div>`:''}`
 :'<h1>This story has rotated out of the fresh feed.</h1><p class="body">First Light keeps the last 30 days so the morning stays honest. There is newer good news waiting.</p><p><a class="btn" href="/">See today\'s edition</a></p>'}
 <p><small>Built for <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> · headlines, summaries and photos belong to their publishers</small></p>

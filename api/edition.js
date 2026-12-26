@@ -35,15 +35,17 @@ li a{color:inherit;text-decoration:none}li a:hover{text-decoration:underline}
 .btn{display:inline-block;white-space:nowrap;font-family:system-ui;cursor:pointer;border:1px solid #1a1714;background:#1a1714;color:#faf7f0;text-decoration:none;font-weight:650;border-radius:4px;padding:12px 19px;margin:8px 8px 0 0}
 .btn.ghost{background:transparent;color:#1a1714;border-color:#c9c0ae}
 small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}</style></head>
-<body><nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/method">Method</a></span></nav><main><p><small>FIRST LIGHT · MORNING CARD</small></p>
+<body><nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/proven">Proven</a><a href="/filtered">Filtered out</a><a href="/method">Method</a><a href="/submit">Submit</a><a href="/feed?saved=1">Saved</a></span></nav><main><p><small>FIRST LIGHT · MORNING CARD</small></p>
 <h1>While you slept,<br>five good things happened.</h1>
 <p><span class="badge">${esc(date)} · ${pubs} publisher${pubs===1?'':'s'} · ${cats} categor${cats===1?'y':'ies'} · ${countries} countr${countries===1?'y':'ies'} · ${conts} continent${conts===1?'':'s'}</span></p>
-<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}</div>
+<ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher base)':''}</div>
 <div class="t"><a href="/s/${s.id}">${esc(s.title)}</a></div>
 <div class="s">via ${esc(s.source)} · <a href="${esc(s.link)}" rel="noopener">original story</a></div></li>`).join('')}</ol>
 <p>Five good things. Five minutes. Then close the tab.</p>
 <p><a class="btn" href="/">Open today's edition</a>
-<button class="btn ghost" id="shareBtn" type="button">Share this morning card</button></p>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(base+'/edition')}">Post on X</a>
+<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+base+'/edition')}">WhatsApp</a>
+<button class="btn ghost" id="shareBtn" type="button">Copy link</button></p>
 <p><small id="shareStatus" role="status"></small></p>
 <script>
 document.getElementById('shareBtn').onclick=async()=>{

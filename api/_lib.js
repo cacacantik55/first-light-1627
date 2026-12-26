@@ -62,6 +62,8 @@ const SOURCES=[
 const FRESH_DAYS=30;
 const BAD=/\b(killed|kills|kill|killing|dies|died|obituary|accused|sanctions|warfare|strikes in|disrupt\w*|deported|tariffs?|swap line|swelters?|chess|organ donation|data centers?|flight delays|murder\w*|shooting|shot dead|war crime|airstrike\w*|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|dies in|death toll|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|deal of|shop now|sponsored|fundrais\w*|donate now|go ?fund ?me|horoscope|lottery|casino|betting|quote of the day|good news in history|christmas greetings|annual report|what gift|gift guide|watch list|movies to watch|gifts to bring|protest\w*|strike action|resign\w*|arrest\w*|charged with|trial|verdict|guilty|prison|jail|flood\w* kill|earthquake|wildfire|hurricane|missile|invasion|ceasefire|hostage|election campaign|democrats?|republicans?|trump|biden|netanyahu|putin|zelensky|stock market|shares fall|shares rise|earnings|quarterly|ipo|merger|layoffs?|bankrupt\w*|inflation|recession|deadly|grim picture|landslides?|gaps in support|prediction|premier league|\bnba\b|fall silent|ecommerce|bans on development|search for survivors)\b/i;
 const STRONG=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|kindness|volunteer\w*|reunit\w+|adopt\w+|heal\w*|cure|conservation|endangered|release[ds]?|celebrat\w+|donat\w+|milestone|eradicate\w*|honou?r\w*|reviv\w+|comeback|hero\w*|phase out|grant for|free lunch|serving .* food|celebrates? \d)/i;
+const NEGLEAK=/(climate crisis|funding gaps?|face hurdles|conflict continue|hunting and conflict|worsened by climate|amazon burns|burns as|at risk of|in decline|struggling to|shortage of|underfunded|overcrowded|threatens to|warns? of|fears? of|disease.*worsen|revive .*interest in climate)/i;
+const RESCUEOK=/\b(rescu\w+|saved?|recover\w+|surviv\w+|reunit\w+|found safe|hero\w*)\b/i;
 const LISTICLE=/(^\s*(\d+|ten|five|seven|nine)\b.*\b(things|ways|tips|reasons|facts|photos|officers|stories)\b|here are \d+|roundup|best of the year|year in review|most-read|top \d+ stories)/i;
 const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|first|record|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|treatment|solar|renewable|conservation|endangered|release[ds]?|return\w*|free[ds]?|builds?|built|opens?|opened|launches?|achiev\w+|milestone|hope|joy|celebrat\w+|donat\w+|gift\w*|support\w*|miracle|finally|inspir\w+|greener|retire\w*|mission|stitch\w*|powering|ban[sn]?|connects?|habitat|signed|signing|designed|glow\w*|lights?|schools?|homes?|water|forest|ocean|wildlife|species|bees?|farmers?|students?|children|kids|mother|father|grandmother|neighbours?|neighbors?|stranger|garden|library|museum|festival|music|art|dance|song|poem|photo|wedding|birthday|eradicate\w*|eliminat\w*|outliv\w*|brings back|sparked|movement|drops?|falls?|declin\w*|soap|teachers?|effect|gave|giving|millions|walking|athletes|phase out|protects|boost|wins|honou?r\w*|grant|funding for|reopens?|reviv\w+|thriving|flourish\w*|comeback|surviv\w+|hero\w*|generos\w*|compassion|friendship|together|united|peace|agreement to protect)\b/gi;
 const CATS=[
@@ -69,10 +71,13 @@ const CATS=[
  ['Kindness',/\b(kindness|stranger|volunteer\w*|donat\w*|donor|gift\w*|helped|helping|rescu\w*|adopt\w*|reunit\w*|charity|free meals?|free cuts?|shelter|signed back|deaf|toy drive|toys?|retire\w*|neighbours?|neighbors?|mother|grandmother|grandfather|mums?|seniors?|support system|serving [\d,]+ free|barber|hospitali[sz]ed children|raise\w*|raised|raising|work for free|lost boy|found safe|chosen family|voicemails?|hero\w*|generos\w*|compassion)\b/gi],
  ['Planet',/\b(climate|forest|ocean|river|wildlife|species|conservation|solar|renewable|recycl\w*|trees?|coral|whale|birds?|animals?|cobra|snake|jaguar|bees?|habitat|environment|emissions?|garden|beach|park|wind farm|seaweed|packaging|soil|farm\w*|yield|mustard|hills?|sacred|protect\w*|animal welfare|electric vehicles?|ev boom|otters?|salmon|shark|tigers?|nature|peat reefs?|soap|cooking oil|safe water|sanitation|rooftop solar|seed banks?|poultry|agriculture|logging|raptors?|mangrove\w*|wetland\w*|reef|glacier|pollinat\w*|clean energy|microgrid)\b/gi],
  ['Community',/\b(community|communities|village|town|city|school|library|students|teachers|classrooms?|local|festival|museum|officers?|gram sabha|kindergarten\w*|streets?|primary students?|free lunch|literacy|election|campus|surveillance pricing|homes?|kitchen|housing|cooperative|toolkit|neighbours?|neighbors?)\b/gi],
- ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
+ ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|documentary|traditions|festival|choir|orchestra|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
 ];
 function classify(title,excerpt){
  if(/\b(robot|startup|spaceflight|vaccine|telescope)\b/i.test(title))return 'Breakthroughs';
+ if(/\b(documentary|film festival|christmas traditions|walking soccer|soccer|football club|choir|orchestra|theatre|theater|museum exhibition|art exhibition)\b/i.test(title))return 'Culture & Joy';
+ if(/\b(consulate|diplomat\w*|guest of honor|guest of honour|city council|town hall|public library|free lunch|school meals?)\b/i.test(title))return 'Community';
+ if(/\b(inmates?|strangers?|volunteers?|donat\w+|toy drive|kindness)\b/i.test(title))return 'Kindness';
  if(/\b(king cobras?|animal welfare|wildlife|otters?|salmon|shark species|jaguar reserve|forest logging|mangroves?)\b/i.test(title))return 'Planet';
  let best='Good Things',bestScore=0;
  for(const [name,re] of CATS){
@@ -87,7 +92,7 @@ function classify(title,excerpt){
 // naming several countries is honestly Global. Only real countries count
 // toward the country total.
 const PLACES=[
- ['Indonesia','Asia',107,-6,/indonesia|jakarta|bali|sumatra|java|borneo|kalimantan|sulawesi/i],
+ ['Indonesia','Asia',107,-6,/indonesia|jakarta|bali|sumatra|java|borneo|kalimantan|sulawesi|papua|yalimo/i],
  ['India','Asia',78,21,/india|delhi|mumbai|kerala|bengaluru|bangalore|punjab|maharashtra|himalaya|pune|gujarat|uttar pradesh|kashmir|chennai|kolkata|hyderabad|rajasthan|assam/i],
  ['Bhutan','Asia',90,27,/bhutan|buddhist kingdom/i],
  ['Singapore','Asia',104,1,/singapore/i],
@@ -116,7 +121,7 @@ const PLACES=[
  ['Iraq','Asia',44,33,/iraq|baghdad/i],
  ['Afghanistan','Asia',68,34,/afghanistan|kabul/i],
  ['Mongolia','Asia',105,47,/mongolia/i],
- ['United Kingdom','Europe',-2,54,/britain|england|scotland|wales|london|\buk\b|cornwall|yorkshire|manchester|edinburgh|cardiff|belfast/i],
+ ['United Kingdom','Europe',-2,54,/britain|england|scotland|wales|london|\buk\b|cornwall|yorkshire|devon|fleetwood|manchester|edinburgh|cardiff|belfast/i],
  ['Ireland','Europe',-8,53,/ireland|irish|dublin/i],
  ['France','Europe',2,47,/france|paris|french/i],
  ['Germany','Europe',10,51,/germany|berlin|munich|german/i],
@@ -143,7 +148,7 @@ const PLACES=[
  ['Estonia','Europe',25,59,/estonia|tallinn/i],
  ['Latvia','Europe',25,57,/latvia|riga/i],
  ['Lithuania','Europe',24,56,/lithuania|vilnius/i],
- ['United States','North America',-98,39,/united states|u\.s\.|america|new york|california|texas|texans?|florida|maryland|frederick|ohio|seattle|portland|arizona|los angeles|chicago|boston|denver|atlanta|houston|phoenix|las vegas|san francisco|washington,? d\.?c\.?|tennessee|north carolina|south carolina|georgia|virginia|colorado|oregon|washington state|pennsylvania|michigan|minnesota|wisconsin|illinois|nevada|utah|montana|alaska|hawaii|new mexico|oklahoma|kansas|nebraska|iowa|missouri|arkansas|louisiana|mississippi|alabama|kentucky|indiana|connecticut|vermont|maine|new hampshire|rhode island|delaware|new jersey|wyoming|idaho|south dakota|north dakota|west virginia|ucla|harvard|stanford/i],
+ ['United States','North America',-98,39,/united states|u\.s\.|america|new york|california|texas|texans?|florida|maryland|frederick|ohio|seattle|portland|arizona|los angeles|chicago|boston|denver|atlanta|houston|phoenix|las vegas|san francisco|washington,? d\.?c\.?|tennessee|north carolina|south carolina|georgia|virginia|colorado|oregon|washington state|pennsylvania|michigan|minnesota|wisconsin|illinois|nevada|utah|montana|alaska|hawaii|new mexico|oklahoma|kansas|nebraska|iowa|missouri|arkansas|louisiana|mississippi|alabama|kentucky|indiana|virginia beach|detroit|milwaukee|memphis|nashville|kansas city|st\. louis|pittsburgh|cleveland|cincinnati|columbus|charlotte|raleigh|richmond|baltimore|philadelphia|san diego|san jose|austin|dallas|sacramento|tucson|albuquerque|tulsa|omaha|wichita|boise|reno|spokane|tacoma|eugene|salem|bend|asheville|savannah|charleston|knoxville|lexington|louisville|grand rapids|ann arbor|madison|des moines|lincoln|fargo|sioux falls|billings|anchorage|honolulu|connecticut|vermont|maine|new hampshire|rhode island|delaware|new jersey|wyoming|idaho|south dakota|north dakota|west virginia|ucla|harvard|stanford/i],
  ['Canada','North America',-106,56,/canada|canadian|toronto|vancouver|montreal|nova scotia|british columbia|alberta|ontario|quebec|manitoba|saskatchewan|newfoundland/i],
  ['Mexico','North America',-102,24,/mexico|mexican|mexico city/i],
  ['Guatemala','North America',-90,15,/guatemala/i],
@@ -151,7 +156,7 @@ const PLACES=[
  ['Panama','North America',-80,9,/panama/i],
  ['Cuba','North America',-79,22,/cuba|havana/i],
  ['Jamaica','North America',-77,18,/jamaica/i],
- ['Brazil','South America',-52,-10,/brazil|brazilian|são paulo|sao paulo|rio de janeiro|amazon rainforest/i],
+ ['Brazil','South America',-52,-10,/brazil|brazilian|são paulo|sao paulo|rio de janeiro|amazon rainforest|amazon/i],
  ['Colombia','South America',-74,4,/colombia|bogot[aá]|medell[ií]n/i],
  ['Peru','South America',-75,-9,/peru|lima|peruvian/i],
  ['Chile','South America',-71,-31,/chile|santiago/i],
@@ -189,10 +194,10 @@ function placeOf(title,excerpt,src){
  const hits=[];
  for(const pl of PLACES){const m=title.match(pl[4]);if(m)hits.push({pl,at:m.index})}
  const distinct=[...new Set(hits.map(h=>h.pl[0]))];
- if(distinct.length>1)return {place:'Global',continent:'Global',lon:src.lon,lat:src.lat,placeKind:'global'};
+ if(distinct.length>2)return {place:'Global',continent:'Global',lon:src.lon,lat:src.lat,placeKind:'global'};
  if(hits.length){const pl=hits.sort((a,b)=>a.at-b.at)[0].pl;return {place:pl[0],continent:pl[1],lon:pl[2],lat:pl[3],placeKind:'reported'}}
  let best=null;
- for(const pl of PLACES){const m=excerpt.match(pl[4]);if(m&&(!best||m.index<best.at))best={pl,at:m.index}}
+ for(const pl of PLACES){const ms=[...excerpt.matchAll(new RegExp(pl[4].source,'gi'))];if(ms.length&&(!best||ms.length>best.n||(ms.length===best.n&&ms[0].index<best.at)))best={pl,at:ms[0].index,n:ms.length}}
  if(best)return {place:best.pl[0],continent:best.pl[1],lon:best.pl[2],lat:best.pl[3],placeKind:'reported'};
  if(src.region&&src.region!=='Global'){
   const pl=PLACES.find(p=>p[0]===src.region);
@@ -286,7 +291,7 @@ async function buildFeedFresh(){
  for(let i=0;i<results.length;i++){
   if(!results[i].ok){const retry=await fetchSource(results[i].src);if(retry.ok)results[i]=retry}
  }
- const now=Date.now(),stories=[],rejected=[];const seen=new Set();let rejectedTotal=0;
+ const now=Date.now(),stories=[],rejected=[];const seen=new Set();const seenTitles=[];let rejectedTotal=0;
  const reasonCounts={};
  for(const {src,items} of results){const rejBefore=rejected.length;const candidates=[];
   for(const it of items){
@@ -296,11 +301,15 @@ async function buildFeedFresh(){
    if(!title||!link)reason='missing title or source link';
    else if(!(host===src.domain||host.endsWith('.'+src.domain)))reason='link leaves publisher domain';
    else if(ageDays>FRESH_DAYS||ageDays<-1)reason='outside '+FRESH_DAYS+'-day freshness window';
-   else if(BAD.test(title))reason='doom, outrage, sales or bait framing';
+   else if(BAD.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage, sales or bait framing';
    else if(LISTICLE.test(title))reason='listicle, not a reported outcome';
    else if(src.tier==='wire'?!STRONG.test(title):!new RegExp(GOOD.source,'i').test(title))reason='no clear good outcome in the headline';
    const key=title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
    if(!reason&&seen.has(key))reason='duplicate story';
+   if(!reason){const toks=new Set(key.split(' ').filter(w=>w.length>3&&!['this','that','with','from','after','their','about','more','good','news','week'].includes(w)));
+    for(const prev of seenTitles){const inter=[...toks].filter(w=>prev.has(w)).length;
+     if(inter>=4&&inter/Math.min(toks.size,prev.size)>=0.6){reason='duplicate story';break}}
+    if(!reason)seenTitles.push(toks)}
    if(reason){rejectedTotal++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;
     if(rejected.length-rejBefore<6&&title)rejected.push({title,source:src.name,reason});
     continue}
@@ -329,7 +338,7 @@ async function buildFeedFresh(){
   countryCount:countries.length,countries,continentCount:continents.length,continents,
   withPhoto:stories.filter(s=>s.image).length,
   sources:results.map(r=>({name:r.src.name,ok:r.ok,tier:r.src.tier,region:r.src.region,error:r.ok?null:'unavailable',kept:stories.filter(s=>s.source===r.src.name).length})),
-  rejectedCount:rejectedTotal,rejectedReasons:reasonCounts,rejected,stories};
+  rejectedCount:rejectedTotal,rejectedReasons:reasonCounts,rejected,editionIds:morningEdition(stories).map(x=>x.id),stories};
 }
 // The morning edition: five stories, five publishers, photo required,
 // fresh first, ordered east to west the way sunrise reaches the reader.
