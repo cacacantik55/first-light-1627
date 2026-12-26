@@ -291,7 +291,7 @@ function cleanSummary(t,title='',source=''){
  }
  // Byline fragments the RSS cut in half: "munity Correspondent People...",
  // "Louise Hollie-Hayward, Disabilities Correspondent Jonathan...".
- t=t.replace(/^[^.]{0,70}?\b(?:Correspondent|Reporter|Editor)\s+(?=[A-Z][a-z])/,'');
+ t=t.replace(/^[^.]{0,70}?\b(?:Correspondent|Reporter|Editor)\s+(?=[A-Z](?:[a-z]|\s))/,'');
  // A summary starting mid-sentence/mid-word ("went to three initiatives...",
  // "orters from the Good News Room...") drops its broken first sentence.
  if(/^[a-zà-ÿ]/.test(t)){const cut=t.indexOf('. ');
@@ -309,6 +309,12 @@ function summaryOf(x,title='',source=''){
  for(const s of sents){if(out&&out.length+s.length>900)break;out+=(out?' ':'')+s;if(out.length>=700)break}
  if(out&&!/[.!?…]["'”)]?$/.test(out)){const cut=Math.max(out.lastIndexOf('. '),out.lastIndexOf('! '),out.lastIndexOf('? '));
   if(cut>120)out=out.slice(0,cut+1);else out=out.slice(0,out.lastIndexOf(' ')).trim()+'…'}
+ // Final fragment guard, whichever RSS field won: a byline cut in half or
+ // a summary starting mid-sentence never reaches the card.
+ out=out.replace(/^[^.]{0,70}?\b(?:Correspondent|Reporter|Editor)\s+(?=[A-Z](?:[a-z]|\s))/,'');
+ if(/^[a-zà-ÿ]/.test(out)){const cut=out.indexOf('. ');
+  if(cut>0&&out.length-cut>35)out=out.slice(cut+2).trim();
+  else out=out.charAt(0).toUpperCase()+out.slice(1)}
  if(out)return out;
  // One very long sentence: cut at a word boundary and say so with an
  // ellipsis instead of leaving a mid-word / mid-thought orphan.
