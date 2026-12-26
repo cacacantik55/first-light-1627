@@ -3,9 +3,19 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CATCOLOR={'Planet':'#2e6b3e','Kindness':'#b23a48','Breakthroughs':'#3b4a8c','Community':'#9a5b00','Culture & Joy':'#7a3e7a','Good Things':'#9c4512'};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CSS=`body{font-family:Georgia,serif;background:#faf7f0;color:#1a1714;margin:0;padding:0}
-nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
-nav a{color:#1a1714;text-decoration:none;font-weight:700}nav .links{float:right;font-family:system-ui;font-size:13.5px}
-nav .links a{color:#6b6257;font-weight:650;margin-left:14px}
+nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px;font-family:system-ui}
+nav .brand{color:#1a1714;text-decoration:none;font-weight:700;font-family:Georgia,serif;font-size:19px}
+nav .menuHint{display:none}
+nav .links{float:right;font-size:13.5px}
+nav .links a{color:#6b6257;font-weight:650;margin-left:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:6px 2px}
+nav .links a .ic{font-size:15px;line-height:1}
+@media(max-width:760px){
+ nav{padding:10px 14px 12px}
+ nav .menuHint{display:block;font-size:12.5px;font-weight:700;color:#6b6257;margin:10px 0 7px}
+ nav .links{float:none;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+ nav .links a{flex-direction:column;justify-content:center;gap:3px;text-align:center;margin-left:0;border:1px solid #d8d0c2;border-radius:9px;background:#fffdf8;padding:9px 2px 8px;height:64px;font-size:12px;line-height:1.15;color:#1a1714}
+ nav .links a .ic{font-size:20px}
+}
 main{max-width:700px;margin:auto;padding:24px 18px 44px}
 .kicker{font-family:system-ui;font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 h1{line-height:1.16;font-weight:500;font-size:clamp(28px,7vw,42px)}
@@ -20,7 +30,7 @@ small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}
 .rel{border-top:3px double #1a1714;margin-top:30px;padding-top:14px}
 .rel a{color:inherit;text-decoration:none}.rel a:hover{text-decoration:underline}
 .rel .t{font-size:19px;line-height:1.35;margin:3px 0 12px}`;
-const NAV=`<nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/proven">Proven</a><a href="/filtered">Filtered out</a><a href="/method">Method</a><a href="/submit">Submit</a><a href="/feed?saved=1">Saved</a></span></nav>`;
+const NAV=`<nav aria-label="First Light menu"><a class="brand" href="/">☀ First Light</a><span class="menuHint">Menu — tap one, nothing is hidden:</span><span class="links"><a href="/" aria-label="Today: five good things"><span class="ic" aria-hidden="true">☀️</span><span>Today</span></a><a href="/feed" aria-label="All news"><span class="ic" aria-hidden="true">📰</span><span>All news</span></a><a href="/places" aria-label="Countries: good news by country"><span class="ic" aria-hidden="true">🌍</span><span>Countries</span></a><a href="/proven" aria-label="Proof: good things proven on-chain"><span class="ic" aria-hidden="true">🏆</span><span>Proof</span></a><a href="/filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true">🚫</span><span>Kept out</span></a><a href="/method" aria-label="How it works"><span class="ic" aria-hidden="true">ℹ️</span><span>How it works</span></a><a href="/submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true">✉️</span><span>Send news</span></a><a href="/feed?saved=1" aria-label="Saved stories"><span class="ic" aria-hidden="true">🔖</span><span>Saved</span></a></span></nav>`;
 module.exports=async(req,res)=>{
  const rawId=String(req.query.id||'');const id=(rawId.match(/-([a-z0-9]{4,16})$/i)||[])[1]||rawId;
  if(!/^[a-z0-9]{4,16}$/i.test(id)){

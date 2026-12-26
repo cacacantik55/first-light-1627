@@ -85,7 +85,7 @@ function dayCopy(){
 function updateProg(){
  const n=EDITION.filter(s=>read.has(s.id)).length;
  $('#progText').textContent=!EDITION.length?'':n===EDITION.length?'Edition complete. Officially caught up on the good stuff.':n+' of '+EDITION.length+' edition '+(EDITION.length===1?'story':'stories')+' opened.';
- const nav=$('#navSaved');nav.textContent='Saved'+(savedIds.size?' ('+savedIds.size+')':'');
+ const nav=$('#navSaved .lb');if(nav)nav.textContent='Saved'+(savedIds.size?' ('+savedIds.size+')':'');
 }
 let currentList=[],renderedCount=0,lastGeneratedAt='';
 function allStories(){

@@ -26,16 +26,27 @@ button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d97706;outline-offset:2px}
 a.btn{border:1px solid #c9c0ae;background:transparent;border-radius:4px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;min-height:42px}
 a.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-/* ---- sticky nav: solid, no blur, never flickers ---- */
+/* ---- nav: every menu visible, nothing hidden behind a sideways swipe ---- */
 .topnav{position:relative;z-index:5;background:var(--paper);border-bottom:1px solid var(--line2);transform:translateZ(0)}
 .topnav .wrap{display:flex;align-items:center;gap:14px;min-height:52px}
 .brand{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand .sun{display:inline-block;width:14px;height:14px;border-radius:50%;background:#d97706;margin-right:7px;vertical-align:-1px}
-.navlinks{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:auto;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.navlinks::-webkit-scrollbar{display:none}
-.navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:650;padding:8px 10px;white-space:nowrap;border-bottom:2px solid transparent}
+.menuHint{display:none}
+.navlinks{display:flex;gap:2px;margin-left:auto}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:650;padding:8px 9px;white-space:nowrap;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:5px}
+.navlinks a .ic{font-size:15px;line-height:1}
 .navlinks a.active{color:var(--ink);border-bottom-color:var(--accent)}
 .navlinks a:hover{color:var(--ink)}
+@media(max-width:760px){
+ .topnav .wrap{flex-wrap:wrap;gap:8px 10px;padding-top:10px;padding-bottom:12px;min-height:0}
+ .brand{order:1}
+ #themeBtn{order:2;margin-left:auto}
+ .menuHint{order:3;flex:1 1 100%;display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+ .navlinks{order:4;flex:1 1 100%;margin-left:0;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+ .navlinks a{flex-direction:column;justify-content:center;gap:3px;text-align:center;white-space:normal;border:1px solid var(--line2);border-radius:9px;background:var(--card);padding:9px 2px 8px;height:64px;font-size:12px;line-height:1.15;color:var(--ink)}
+ .navlinks a .ic{font-size:20px}
+ .navlinks a.active{border:2px solid var(--accent);background:var(--paper);box-shadow:inset 0 0 0 1px var(--accent)}
+}
 /* ---- hero masthead ---- */
 header{border-bottom:3px double var(--ink);padding:20px 0 0}
 .dateline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);padding-bottom:9px}
@@ -104,8 +115,7 @@ details .full{color:#4f463c;line-height:1.7;margin:8px 0 2px}
 /* ---- feed controls ---- */
 .controls-panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px}
 .chiprow{display:flex;gap:7px;align-items:center}
-.chips{flex:1 1 auto;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:1px 22px 3px 1px;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent);mask-image:linear-gradient(90deg,#000 93%,transparent)}
-.chips::-webkit-scrollbar{display:none}
+.chips{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:2px 4px;padding:1px}
 .chips button{flex:0 0 auto;border:0;border-bottom:2.5px solid transparent;border-radius:0;padding:7px 11px;min-height:38px;font-size:14px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
 .chips button .dot{width:8px;height:8px;border-radius:50%}
 .chips button.on{background:none;color:var(--ink)}
@@ -204,17 +214,18 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <a class="skip" href="#edition">Skip to today's edition</a>
-<nav class="topnav" aria-label="First Light sections"><div class="wrap">
+<nav class="topnav" aria-label="First Light menu"><div class="wrap">
 <a class="brand" href="/"><span class="sun" aria-hidden="true"></span>First Light</a>
+<span class="menuHint">Menu — tap one, nothing is hidden:</span>
 <div class="navlinks" id="navlinks">
-<a href="/" data-nav="today">Today</a>
-<a href="/feed" data-nav="feed">Feed</a>
-<a href="/places" data-nav="places">Places</a>
-<a href="/proven" data-nav="proven">Proven</a>
-<a href="/filtered" data-nav="filtered">Filtered out</a>
-<a href="/method" data-nav="method">Method</a>
-<a href="/submit" data-nav="submit">Submit</a>
-<a href="/feed?saved=1" data-nav="saved" id="navSaved">Saved</a>
+<a href="/" data-nav="today" aria-label="Today: five good things"><span class="ic" aria-hidden="true">☀️</span><span class="lb">Today</span></a>
+<a href="/feed" data-nav="feed" aria-label="All news"><span class="ic" aria-hidden="true">📰</span><span class="lb">All news</span></a>
+<a href="/places" data-nav="places" aria-label="Countries: good news by country"><span class="ic" aria-hidden="true">🌍</span><span class="lb">Countries</span></a>
+<a href="/proven" data-nav="proven" aria-label="Proof: good things proven on-chain"><span class="ic" aria-hidden="true">🏆</span><span class="lb">Proof</span></a>
+<a href="/filtered" data-nav="filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true">🚫</span><span class="lb">Kept out</span></a>
+<a href="/method" data-nav="method" aria-label="How it works"><span class="ic" aria-hidden="true">ℹ️</span><span class="lb">How it works</span></a>
+<a href="/submit" data-nav="submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true">✉️</span><span class="lb">Send news</span></a>
+<a href="/feed?saved=1" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true">🔖</span><span class="lb">Saved</span></a>
 </div><button id="themeBtn" type="button" aria-label="Toggle dark premium theme" title="Dark / light">☾</button></div></nav>
 
 <header><div class="wrap">
@@ -366,5 +377,5 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <footer><div class="wrap">First Light · open source (MIT) · headlines, summaries and photos belong to their publishers and link back to them ·
 <a href="https://github.com/cacacantik55/first-light-1627">GitHub repo</a> ·
 <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> ·
-<a href="/method">Method</a> · <a href="/proven">Proven on-chain</a> · <a href="/filtered">Filtered out</a></div></footer>
+<a href="/method">How it works</a> · <a href="/proven">Proof on-chain</a> · <a href="/filtered">Kept out</a></div></footer>
 <script src="/app.js"></script></body></html>

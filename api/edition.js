@@ -22,9 +22,19 @@ module.exports=async(req,res)=>{
 <meta name="twitter:description" content="Five good things. Five minutes. Then I closed the tab. Built for poidh bounty #1627.">
 <meta name="twitter:image" content="${base}/og.png">
 <style>body{font-family:Georgia,serif;margin:0;color:#1a1714;background:#faf7f0;min-height:100vh}
-nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px}
-nav a{color:#1a1714;text-decoration:none;font-weight:700}nav .links{float:right;font-family:system-ui;font-size:13.5px}
-nav .links a{color:#6b6257;font-weight:650;margin-left:14px}
+nav{position:relative;background:#faf7f0;border-bottom:1px solid #d8d0c2;padding:12px 18px;font-family:system-ui}
+nav .brand{color:#1a1714;text-decoration:none;font-weight:700;font-family:Georgia,serif;font-size:19px}
+nav .menuHint{display:none}
+nav .links{float:right;font-size:13.5px}
+nav .links a{color:#6b6257;font-weight:650;margin-left:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:6px 2px}
+nav .links a .ic{font-size:15px;line-height:1}
+@media(max-width:760px){
+ nav{padding:10px 14px 12px}
+ nav .menuHint{display:block;font-size:12.5px;font-weight:700;color:#6b6257;margin:10px 0 7px}
+ nav .links{float:none;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+ nav .links a{flex-direction:column;justify-content:center;gap:3px;text-align:center;margin-left:0;border:1px solid #d8d0c2;border-radius:9px;background:#fffdf8;padding:9px 2px 8px;height:64px;font-size:12px;line-height:1.15;color:#1a1714}
+ nav .links a .ic{font-size:20px}
+}
 main{max-width:700px;margin:auto;padding:26px 18px 44px}
 h1{font-size:clamp(34px,9vw,54px);line-height:1.05;font-weight:500;margin:10px 0}
 .badge{display:block;border-top:1px solid #d8d0c2;border-bottom:1px solid #d8d0c2;padding:9px 2px;font-family:system-ui;font-size:13px;font-weight:650;color:#4a4238}
@@ -35,7 +45,7 @@ li a{color:inherit;text-decoration:none}li a:hover{text-decoration:underline}
 .btn{display:inline-block;white-space:nowrap;font-family:system-ui;cursor:pointer;border:1px solid #1a1714;background:#1a1714;color:#faf7f0;text-decoration:none;font-weight:650;border-radius:4px;padding:12px 19px;margin:8px 8px 0 0}
 .btn.ghost{background:transparent;color:#1a1714;border-color:#c9c0ae}
 small{font-family:system-ui;color:#8a7f6f}small a{color:#9c4512}</style></head>
-<body><nav><a href="/">☀ First Light</a><span class="links"><a href="/">Today</a><a href="/feed">Feed</a><a href="/places">Places</a><a href="/proven">Proven</a><a href="/filtered">Filtered out</a><a href="/method">Method</a><a href="/submit">Submit</a><a href="/feed?saved=1">Saved</a></span></nav><main><p><small>FIRST LIGHT · MORNING CARD</small></p>
+<body><nav aria-label="First Light menu"><a class="brand" href="/">☀ First Light</a><span class="menuHint">Menu — tap one, nothing is hidden:</span><span class="links"><a href="/" aria-label="Today: five good things"><span class="ic" aria-hidden="true">☀️</span><span>Today</span></a><a href="/feed" aria-label="All news"><span class="ic" aria-hidden="true">📰</span><span>All news</span></a><a href="/places" aria-label="Countries: good news by country"><span class="ic" aria-hidden="true">🌍</span><span>Countries</span></a><a href="/proven" aria-label="Proof: good things proven on-chain"><span class="ic" aria-hidden="true">🏆</span><span>Proof</span></a><a href="/filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true">🚫</span><span>Kept out</span></a><a href="/method" aria-label="How it works"><span class="ic" aria-hidden="true">ℹ️</span><span>How it works</span></a><a href="/submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true">✉️</span><span>Send news</span></a><a href="/feed?saved=1" aria-label="Saved stories"><span class="ic" aria-hidden="true">🔖</span><span>Saved</span></a></span></nav><main><p><small>FIRST LIGHT · MORNING CARD</small></p>
 <h1>While you slept,<br>five good things happened.</h1>
 <p><span class="badge">${esc(date)} · ${pubs} publisher${pubs===1?'':'s'} · ${cats} categor${cats===1?'y':'ies'} · ${countries} countr${countries===1?'y':'ies'} · ${conts} continent${conts===1?'':'s'}</span></p>
 <ol>${ed.map((s,i)=>`<li><div class="k">${i+1} / ${ed.length} · ${esc(s.category)} · ${esc(s.place)}${s.placeKind==='publisher-base'?' (publisher base)':''}</div>
