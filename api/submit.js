@@ -46,7 +46,7 @@ module.exports=async(req,res)=>{
  const url=String(body.url||'').trim().slice(0,600);
  const why=String(body.why||'').trim().slice(0,400);
  const gates=[];
- const done=(ok,message,extra)=>res.status(ok?200:422).json({ok,message,gates,...(extra||{})});
+ const done=(ok,message,extra)=>{gates.sort((a,b)=>a.label.localeCompare(b.label));return res.status(ok?200:422).json({ok,message,gates,...(extra||{})})};
  let host='';
  try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('protocol');host=parsed.hostname.replace(/^www\./,'')}catch{
   gates.push({ok:false,label:'Check 1 of 5 · original publisher',detail:'that link does not look like a real URL'});
@@ -71,7 +71,7 @@ module.exports=async(req,res)=>{
  }
 
  // Gate 2: the page must answer, and declare a fresh date when it has one.
- let freshDetail='page answered; maintainer confirms the date';
+ let freshDetail='page answered; maintainer confirms the date';let pageTitleForDup='';
  try{
   const r=await safeFetch(url);
   const type=r.headers.get('content-type')||'';
@@ -79,6 +79,10 @@ module.exports=async(req,res)=>{
   if(!r.ok){gates.push({ok:false,label:'Check 2 of 5 · fresh and reachable',detail:'publisher answered HTTP '+r.status});
    return done(false,'Gate 2 failed: the publisher page did not answer cleanly.');}
   const reader=r.body.getReader();let bytes=0;const chunks=[];while(bytes<200000){const{done,value}=await reader.read();if(done)break;chunks.push(value);bytes+=value.length}try{await reader.cancel()}catch(e){}const html=Buffer.concat(chunks).toString('utf8').slice(0,200000);
+  const pageTitle=pageTitleForDup=(html.match(/property=["']og:title["'][^>]+content=["']([^"']+)["']/i)||html.match(/<title[^>]*>([^<]+)<\/title>/i)||[])[1]||'';
+  const pageDesc=(html.match(/property=["']og:description["'][^>]+content=["']([^"']+)["']/i)||html.match(/name=["']description["'][^>]+content=["']([^"']+)["']/i)||[])[1]||'';
+  if(DOOM.test(pageTitle+' '+pageDesc)){gates.push({ok:false,label:'Check 4 of 5 · no doom, outrage, sales or bait',detail:'the publisher headline/description reads like doom or bait'});return done(false,'Gate 4 failed: the publisher page itself does not read as a plain good-news story.')}
+  if(pageTitle&&!GOOD.test(pageTitle+' '+pageDesc)){gates.push({ok:false,label:'Check 3 of 5 · clear good outcome',detail:'the publisher headline does not state a clear good outcome'});return done(false,'Gate 3 failed: the publisher headline does not state a clear good outcome.')}
   const m=html.match(/article:published_time["'][^>]+content=["']([^"']+)["']/i)
     ||html.match(/"datePublished"\s*:\s*"([^"]+)"/i);
   if(m){const age=(Date.now()-Date.parse(m[1]))/864e5;
@@ -96,7 +100,7 @@ module.exports=async(req,res)=>{
 
  try{
   const feed=await buildFeed();
-  if(feed.stories.some(s=>s.link===url)){
+  const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const canon=x=>{try{const u=new URL(x);u.hash='';u.search='';return u.href.replace(/\/$/,'')}catch{return x}};if(feed.stories.some(s=>canon(s.link)===canon(url)||(pageTitleForDup&&norm(s.title)===norm(pageTitleForDup)))){
    gates.push({ok:false,label:'Check 5 of 5 · not a duplicate',detail:'already in the feed'});
    return done(false,'Gate 5: that story is already in the feed. Good eye.');
   }

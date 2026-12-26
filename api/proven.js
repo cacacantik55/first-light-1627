@@ -26,7 +26,7 @@ async function ethIdr(){
 module.exports=async(req,res)=>{
  try{
   const rate=await ethIdr();
-  const rows=await Promise.all(ITEMS.map(async it=>{
+  const settled=await Promise.allSettled(ITEMS.map(async it=>{
    const d=await fetchBounty(it.chain,it.id);
    if(d.status!=='completed'||!d.winningClaim)return null;
    const wc=d.winningClaim;
@@ -59,6 +59,7 @@ module.exports=async(req,res)=>{
     explorerUrl:explorer+'/address/'+(wc.winner?wc.winner.address:''),
    };
   }));
+  const rows=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
   const items=rows.filter(Boolean);
   const totalEth=items.reduce((a,x)=>a+Number(x.prizeEth),0).toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
   res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=3600');

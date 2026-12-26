@@ -333,12 +333,12 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <div id="endBand"></div>
 </section>
 <section aria-labelledby="moreH"><h2 id="moreH">Latest arrivals</h2>
-<p class="sub">The newest good things first, checked every minute around the clock. When a publisher posts a new story that passes the five checks, it lands here and on the globe without reloading. The full feed underneath keeps everything from the last 30 days, and it ends too.</p>
+<p class="sub">The newest good things first, checked every minute while the site is being visited or a page is open. When a publisher posts a new story that passes the five checks, it lands here and on the globe without reloading. The full feed underneath keeps everything from the last 30 days, and it ends too.</p>
 <div class="teaser" id="teaser"></div>
 <p style="margin-top:16px"><a class="btn primary" href="/feed">Open the full feed</a> <a class="btn" href="/places">Browse by country</a></p>
 </section>
 <section aria-labelledby="queueH"><h2 id="queueH">Dawn Queue: good things visitors sent us</h2>
-<p class="sub">Visitors can send a good thing through the same five checks. Tickets wait in public for a maintainer; nothing auto-publishes, and nobody has to make an account here.</p>
+<p class="sub">Visitors can send a good thing through the same five checks. Tickets wait in public for a maintainer; nothing auto-publishes. Browsing needs no account; filing the public ticket uses a GitHub account.</p>
 <div class="queueGrid" id="dawnQueue"><div class="queueCard"><p>Checking the public queue…</p></div></div>
 <p style="margin-top:14px"><a class="btn primary" href="/submit">Send a good thing</a> <a class="btn" href="https://github.com/cacacantik55/first-light-1627/issues">Open the public queue</a></p>
 </section>
@@ -417,7 +417,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <section aria-labelledby="howH"><h2 id="howH">How it works, in plain words</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Where the news comes from</h3><p>Our server reads the automatic headline lists publishers provide for other apps (called RSS), from independent good-news publishers, plus a small set of general regional news services (called wires) filtered by the same five checks. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
+<div class="panel"><h3>Where the news comes from</h3><p>Our server reads the automatic headline lists publishers provide for other apps (called RSS), from independent good-news publishers, plus a small set of general regional news services (called wires) filtered by the same five checks. No API keys, no paid plans. The feed snapshot is rebuilt about every minute when the site is visited, and an open page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything while reading.</p></div>
 <div class="panel"><h3>The five checks every story must pass</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open “Why we kept it” on any card and the checks it passed are right there.</p></div>
 <div class="panel"><h3>How “best first” is decided</h3><p>“Best first” is simple counting, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card says “also reported by” and links to them. That second report is extra support, not a second copy in the list.</p></div>
 <div class="panel"><h3>What we never do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
@@ -432,7 +432,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <!-- SUBMIT -->
 <div data-view="submit" hidden>
 <section aria-labelledby="addH"><h2 id="addH">Send news: share a good thing you found</h2>
-<p class="sub">Paste the link to the original story (not a screenshot, not social media). We run the same five checks and give you a ticket. Your ticket then waits in the <strong>Dawn Queue</strong> — a public waiting list a human reviews before anything is published. Nothing appears in the feed automatically, and you do not need an account here.</p>
+<p class="sub">Paste the link to the original story (not a screenshot, not social media). We run the same five checks and give you a ticket. Your ticket then waits in the <strong>Dawn Queue</strong> — a public waiting list a human reviews before anything is published. Nothing appears in the feed automatically. You do not need an account to browse or run the checks; filing the public ticket uses a GitHub account.</p>
 <div class="panel"><form id="addForm">
 <label>Original story URL<input id="addUrl" type="url" required placeholder="https://…"></label>
 <label>Why is it good? <span class="sub">(one honest sentence)</span><textarea id="addWhy" rows="3" required placeholder="A stranger did X, and Y changed because of it."></textarea></label>

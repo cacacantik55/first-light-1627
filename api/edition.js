@@ -3,7 +3,9 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // The shareable morning card: today's five headlines on one page,
 // so the ritual itself can be shared, not only single stories.
 module.exports=async(req,res)=>{
- const d=await buildFeed();const reqDate=/^\d{4}-\d{2}-\d{2}$/.test(req.query.date||'')?req.query.date:d.editionDate;const ed=reqDate===d.editionDate?d.editionIds.map(id=>d.stories.find(x=>x.id===id)).filter(Boolean):morningEdition(d.stories,reqDate);
+ const rawDate=String(req.query.date||'');const validDate=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)&&!isNaN(Date.parse(rawDate+'T00:00:00Z'))&&new Date(Date.parse(rawDate+'T00:00:00Z')).toISOString().slice(0,10)===rawDate;
+ if(rawDate&&(!validDate||rawDate>new Date().toISOString().slice(0,10)||rawDate<'2026-12-21')){res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');return res.status(404).send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edition not found · First Light</title><body style="font-family:Georgia,serif;background:#faf7f0;color:#1a1714;margin:40px"><h1>That edition date does not exist.</h1><p>Editions start on 2026-12-21 UTC and future editions are not published early.</p><p><a href="/edition">Open today’s morning card</a> · <a href="/">Today</a></p></body></html>')}
+ const d=await buildFeed();const reqDate=validDate?rawDate:d.editionDate;const ed=reqDate===d.editionDate?d.editionIds.map(id=>d.stories.find(x=>x.id===id)).filter(Boolean):morningEdition(d.stories,reqDate);
  const host=req.headers.host,base='https://'+host;
  const date=new Date(reqDate+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  const pubs=new Set(ed.map(s=>s.source)).size,cats=new Set(ed.map(s=>s.category)).size,conts=new Set(ed.filter(s=>s.continent!=='Global').map(s=>s.continent)).size,countries=new Set(ed.filter(s=>s.placeKind!=='global').map(s=>s.place)).size;

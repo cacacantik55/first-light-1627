@@ -87,3 +87,10 @@ assert.strictEqual(classify('Caring for Ennals Pool: What a Former Cornish Clay 
 assert.strictEqual(classify('How This Bengaluru Mother Gets Her Kids to Bake and Celebrate Christmas',''),'Culture & Joy');
 assert.strictEqual(classify('Volunteers rescue stranded dolphins',''),'Planet');
 console.log('V20 tests passed: inmates/paralyzed/orphaned/strippers/refugee/gorilla heavy gate, Kindness fixes');
+
+// V21 contributor audit: war backgrounds out, clear positives in.
+assert.ok(isHeavyStory('Christians return to village','During Syria’s nearly 14-year civil war, the area was controlled by armed groups.'));
+assert.ok(isHeavyStory('Protection extended','Citizens fled Russia’s war of aggression.'));
+assert.ok(isHeavyStory('Farmers helped at border','They cross with an armed escort beside the border fence.'));
+assert.ok(!isHeavyStory('Warm welcome returns','Neighbours award a warm welcome to new families.'));
+console.log('V21 tests passed: war/armed heavy gate');

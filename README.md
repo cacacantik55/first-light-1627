@@ -46,8 +46,8 @@ too: no infinite scroll, no outrage refill.
   Countries named in reporting are counted separately from publisher-base
   labels, and the interface says which is which.
 - `api/home.js` server-renders today's edition and latest arrivals into
-  the HTML, not just JSON. The site runs 24/7: the feed snapshot rebuilds
-  about every minute, the open page checks every 60 seconds without
+  the HTML, not just JSON. The feed snapshot rebuilds about every minute when visited,
+  and an open page checks every 60 seconds without
   reloading, ETag revalidation makes unchanged minutes cheap, and latest
   arrivals, globe markers and counters update in place. A partial
   publisher outage never replaces a good snapshot with a thin one.
@@ -64,9 +64,13 @@ too: no infinite scroll, no outrage refill.
   API does not prove it.
 - Dynamic morning-card OG at `/api/og?date=YYYY-MM-DD`, RSS, sitemap,
   route-specific metadata, dark premium theme, saved stories, streak and
-  country passport in local storage only.
+  countries-read list in local storage only.
 
 Run the small regression suite with `node test.js`.
+
+Run locally with the Vercel CLI (`npx vercel dev`) from this folder; there
+are no npm dependencies or API keys. Deploy the same folder to Vercel;
+`vercel.json` contains the routes and security headers.
 
 ## V14 audit fixes
 
@@ -82,7 +86,7 @@ Run the small regression suite with `node test.js`.
   Galileo is Italy. Divorce/product-advertorial/lotto headlines are kept out.
 - Broken publisher photos fall back through a validated image proxy;
   the frozen edition prefers stories with a real photo.
-- Places starts on Indonesia; the country passport is explained.
+- Places starts on Indonesia; the countries-read list is explained.
 
 ## V19 audit fixes
 
@@ -103,6 +107,20 @@ Run the small regression suite with `node test.js`.
 - Countries draws only the selected country's globe label. Proof and Method
   explain bounty, claim, public record books, wallet, RSS and news wires in
   plain words.
+
+## V21 contributor-audit fixes
+
+- War, civil-war, armed-escort and border-fence backgrounds are kept out;
+  clear positives such as EVs outselling petrol, literacy skyrocketing,
+  seaweed packaging and sanitation transformation can pass.
+- Submit checks the publisher headline/description itself, not only the
+  visitor sentence; duplicate detection compares canonical links and titles.
+- Dawn Queue shows open tickets only. Browsing/checks need no account;
+  filing the public GitHub ticket does use a GitHub account.
+- Image proxy revalidates every redirect hop and streams with a size cap.
+- Invalid/future edition dates return 404 before rebuilding the feed.
+- Proven tolerates one bounty lookup failing instead of blanking the page.
+- Service worker cache is versioned and never caches error responses.
 
 ## Honest limits
 

@@ -1,0 +1,11 @@
+{
+  "name": "first-light-1627",
+  "version": "21.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node test.js",
+    "dev": "npx vercel dev"
+  },
+  "engines": { "node": ">=20" }
+}
