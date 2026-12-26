@@ -1,4 +1,4 @@
-// First Light feed builder v7: live RSS/Atom from independent good-news
+// First Light feed builder v13: live RSS/Atom from independent good-news
 // publishers plus a small set of regional wires filtered by the same gates.
 // No API keys, no AI rewriting: headlines, summaries and photos are the
 // publishers' own, linked back to the original story.
@@ -62,9 +62,10 @@ const SOURCES=[
 const FRESH_DAYS=30;
 const BAD=/\b(killed|kills|kill|killing|dies|died|obituary|accused|sanctions|warfare|strikes in|disrupt\w*|deported|tariffs?|swap line|swelters?|chess|organ donation|data centers?|flight delays|murder\w*|shooting|shot dead|war crime|airstrike\w*|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|dies in|death toll|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|deal of|shop now|sponsored|fundrais\w*|donate now|go ?fund ?me|horoscope|lottery|casino|betting|quote of the day|good news in history|christmas greetings|annual report|what gift|gift guide|watch list|movies to watch|gifts to bring|protest\w*|strike action|resign\w*|arrest\w*|charged with|trial|verdict|guilty|prison|jail|flood\w* kill|earthquake|wildfire|hurricane|missile|invasion|ceasefire|hostage|election campaign|democrats?|republicans?|trump|biden|netanyahu|putin|zelensky|stock market|shares fall|shares rise|earnings|quarterly|ipo|merger|layoffs?|bankrupt\w*|inflation|recession|deadly|grim picture|landslides?|gaps in support|prediction|premier league|\bnba\b|fall silent|ecommerce|bans on development|search for survivors)\b/i;
 const STRONG=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|kindness|volunteer\w*|reunit\w+|adopt\w+|heal\w*|cure|conservation|endangered|release[ds]?|celebrat\w+|donat\w+|milestone|eradicate\w*|honou?r\w*|reviv\w+|comeback|hero\w*|phase out|grant for|free lunch|serving .* food|celebrates? \d)/i;
-const NEGWIRE=/(poll:|voting preferences|hard-right|cyber attacks?|jailed|hospitali[sz]ation|dangerous .*climb|won'?t pay|sovereignty bill|debt-for-assets|economic winter|conflict-hit|abducted|martyred|healthcare giants|delivers over .*trucks|production of gold|winter bonus|services being restored|mobile user issue|rebuts|call for release|honours? .*remembers|tackle .*crisis|social care crisis)/i;
+const NEGWIRE=/(poll:|voting preferences|hard-right|cyber attacks?|jailed|hospitali[sz]ation|dangerous .*climb|won'?t pay|sovereignty bill|debt-for-assets|economic winter|conflict-hit|abducted|martyred|healthcare giants|delivers over .*trucks|production of gold|winter bonus|services being restored|mobile user issue|rebuts|call for release|honours? .*remembers|tackle .*crisis|social care crisis|ev war|costly comeback|gaining ground in .* war|package insert|ministry orders|drug label|side effects? update)/i;
 const NEGLEAK=/(climate crisis|funding gaps?|face hurdles|conflict continue|hunting and conflict|worsened by climate|amazon burns|burns as|at risk of|in decline|struggling to|shortage of|underfunded|overcrowded|threatens to|warns? of|fears? of|disease.*worsen|revive .*interest in climate)/i;
 const RESCUEOK=/\b(rescu\w+|saved?|recover\w+|surviv\w+|reunit\w+|found safe|hero\w*)\b/i;
+const BAIT2=/(one dead|migrant boat|scores? \d+ points|win over|what (?:they|he|she) did next|couldn'?t tell|free to reveal|\d+-second rule|win every conversation|things .*never told|secret .*teachers|what happened next|you need to see|watch .*moment|caught on camera|rally for .*win|christmas win over|win over .*lakers|defeat(?:ed|s)? .*\b\d+-\d+\b|beat .*\b\d+-\d+\b)/i;
 const LISTICLE=/(^\s*(\d+|ten|five|seven|nine)\b.*\b(things|ways|tips|reasons|facts|photos|officers|stories)\b|here are \d+|roundup|best of the year|year in review|most-read|top \d+ stories)/i;
 const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|first|record|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|treatment|solar|renewable|conservation|endangered|release[ds]?|return\w*|free[ds]?|builds?|built|opens?|opened|launches?|achiev\w+|milestone|hope|joy|celebrat\w+|donat\w+|gift\w*|support\w*|miracle|finally|inspir\w+|greener|retire\w*|mission|stitch\w*|powering|ban[sn]?|connects?|habitat|signed|signing|designed|glow\w*|lights?|schools?|homes?|water|forest|ocean|wildlife|species|bees?|farmers?|students?|children|kids|mother|father|grandmother|neighbours?|neighbors?|stranger|garden|library|museum|festival|music|art|dance|song|poem|photo|wedding|birthday|eradicate\w*|eliminat\w*|outliv\w*|brings back|sparked|movement|drops?|falls?|declin\w*|soap|teachers?|effect|gave|giving|millions|walking|athletes|phase out|protects|boost|wins|honou?r\w*|grant|funding for|reopens?|reviv\w+|thriving|flourish\w*|comeback|surviv\w+|hero\w*|generos\w*|compassion|friendship|together|united|peace|agreement to protect)\b/gi;
 const CATS=[
@@ -75,6 +76,7 @@ const CATS=[
  ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|documentary|traditions|festival|choir|orchestra|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
 ];
 function classify(title,excerpt){
+ if(/\b(sub-zero|kashmir|glacier|water security)\b/i.test(title))return 'Planet';
  if(/\b(robot|startup|spaceflight|vaccine|telescope)\b/i.test(title))return 'Breakthroughs';
  if(/\b(sistine|murals?|new york jets|documentary|film festival|christmas traditions|walking soccer|soccer|football club|choir|orchestra|theatre|theater|museum exhibition|art exhibition)\b/i.test(title))return 'Culture & Joy';
  if(/\b(consulate|diplomat\w*|guest of honor|guest of honour|city council|town hall|public library|free lunch|school meals?)\b/i.test(title))return 'Community';
@@ -276,8 +278,10 @@ async function fetchSource(src){
  }catch(e){return {src,ok:false,error:String(e.message||e),items:[]}}}
 // Publishers whose RSS carries no photo: borrow the article's own og:image,
 // with bounded concurrency so we never hammer a newsroom.
+const _imageCache=new Map();
 async function fillImages(stories){
- const need=stories.filter(s=>!s.image);let i=0;
+ for(const s of stories){if(!s.image&&_imageCache.has(s.link))s.image=_imageCache.get(s.link)}
+ const need=stories.filter(s=>!s.image||(s.summary||'').length<40);let i=0;
  async function worker(){
   while(i<need.length){const s=need[i++];
    try{const html=await fetchText(s.link,5000);
@@ -285,10 +289,14 @@ async function fillImages(stories){
       ||html.match(/content=["']([^"']+)["'][^>]+property=["']og:image(?::url)?["']/i)
       ||html.match(/name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)
       ||html.match(/"image"\s*:\s*"(https?:[^"]+\.(?:jpe?g|png|webp)[^"]*)"/i);
-    if(m){let u=decode(m[1]);try{u=new URL(u,s.link).href}catch{}
-     if(!/logo|icon|avatar|gravatar/i.test(u)){s.image=u;s.score=Math.min(100,s.score+10)}}}catch{}}
+    if(m&&!s.image){let u=decode(m[1]);try{u=new URL(u,s.link).href}catch{}
+     if(!/logo|icon|avatar|gravatar/i.test(u)){s.image=u;_imageCache.set(s.link,u);/* image fetch success must not move ranking or the frozen edition */}}
+    if((s.summary||'').length<40){
+     const dm=html.match(/property=["']og:description["'][^>]+content=["']([^"']+)["']/i)||html.match(/content=["']([^"']+)["'][^>]+property=["']og:description["']/i)||html.match(/name=["']description["'][^>]+content=["']([^"']+)["']/i);
+     if(dm){const desc=decode(dm[1]);if(desc.length>(s.summary||'').length){s.summary=desc;s.excerpt=leadOf(desc)}}}
+   }catch{}}
  }
- await Promise.all(Array.from({length:Math.min(12,need.length)},worker));
+ await Promise.race([Promise.all(Array.from({length:Math.min(20,need.length)},worker)),new Promise(r=>setTimeout(r,14000))]);
 }
 // Live 24/7 refresh: a feed snapshot is fresh for 60 seconds. After that
 // the next request serves the last good snapshot instantly while one
@@ -300,7 +308,15 @@ let _cache=null,_cacheAt=0,_refreshing=null;
 function refreshFeed(){
  if(_refreshing)return _refreshing;
  _refreshing=buildFeedFresh()
-  .then(result=>{_cache=result;_cacheAt=Date.now();return result})
+  .then(result=>{
+   const ok=result.sources.filter(x=>x.ok).length;
+   const oldOk=_cache?_cache.sources.filter(x=>x.ok).length:0;
+   if(_cache&&result.count>0&&(result.count<_cache.count*.65||ok<oldOk*.65)){
+    // A partial publisher outage must never replace a good snapshot with
+    // a thin one. Keep serving the last good feed and retry soon.
+    _cacheAt=Date.now()-30000;return _cache;
+   }
+   _cache=result;_cacheAt=Date.now();return result})
   .finally(()=>{_refreshing=null});
  return _refreshing;
 }
@@ -318,15 +334,12 @@ async function buildFeed(){
  return refreshFeed();
 }
 async function buildFeedFresh(){
- const results=[];
- for(let i=0;i<SOURCES.length;i+=16){
-  results.push(...await Promise.all(SOURCES.slice(i,i+16).map(fetchSource)));
- }
- // One gentle retry for publishers that timed out under load.
- for(let i=0;i<results.length;i++){
-  if(!results[i].ok){const retry=await fetchSource(results[i].src);if(retry.ok)results[i]=retry}
- }
- const now=Date.now(),stories=[],rejected=[];const seen=new Set();const seenTitles=[];const seenSummaries=new Set();let rejectedTotal=0;
+ const results=new Array(SOURCES.length);let nextSource=0;
+ async function sourceWorker(){while(nextSource<SOURCES.length){const i=nextSource++;results[i]=await fetchSource(SOURCES[i])}}
+ await Promise.all(Array.from({length:16},sourceWorker));
+ // One gentle retry, in parallel, for publishers that timed out under load.
+ await Promise.all(results.map(async(r,i)=>{if(!r.ok){const retry=await fetchSource(r.src);if(retry.ok)results[i]=retry}}));
+ const now=Date.now(),stories=[],rejected=[];const seen=new Set();const seenTitles=[];const seenSummaries=new Set();const seenLinks=new Set();const storyByKey=new Map();let rejectedTotal=0;
  const reasonCounts={};
  for(const {src,items} of results){const rejBefore=rejected.length;const candidates=[];
   for(const it of items){
@@ -337,30 +350,39 @@ async function buildFeedFresh(){
    else if(!(host===src.domain||host.endsWith('.'+src.domain)))reason='link leaves publisher domain';
    else if(ageDays>FRESH_DAYS||ageDays<-1)reason='outside '+FRESH_DAYS+'-day freshness window';
    else if(BAD.test(title)||NEGWIRE.test(title)||(NEGLEAK.test(title)&&!RESCUEOK.test(title)))reason='doom, outrage, sales or bait framing';
-   else if(LISTICLE.test(title))reason='listicle, not a reported outcome';
+   else if(LISTICLE.test(title)||BAIT2.test(title))reason='listicle, not a reported outcome';
    else if(src.tier==='wire'?!STRONG.test(title):!new RegExp(GOOD.source,'i').test(title))reason='no clear good outcome in the headline';
    const key=title.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
    const sumKey=(it.excerpt||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,240);
-   if(!reason&&seen.has(key))reason='duplicate story';
-   if(!reason&&sumKey.length>120&&seenSummaries.has(sumKey))reason='duplicate story';
+   let duplicateOf=null;
+   if(!reason&&(seen.has(key)||seenLinks.has(link)))duplicateOf=storyByKey.get(key)||null;
+   if(!reason&&sumKey.length>120&&seenSummaries.has(sumKey))duplicateOf=storyByKey.get('sum:'+sumKey)||duplicateOf;
    if(!reason){const toks=new Set(key.split(' ').filter(w=>w.length>3&&!['this','that','with','from','after','their','about','more','good','news','week'].includes(w)));
-    for(const prev of seenTitles){const inter=[...toks].filter(w=>prev.has(w)).length;
-     if(inter>=4&&inter/Math.min(toks.size,prev.size)>=0.6){reason='duplicate story';break}}
-    if(!reason)seenTitles.push(toks)}
+    for(const prev of seenTitles){const inter=[...toks].filter(w=>prev.toks.has(w)).length;
+     if(inter>=4&&inter/Math.min(toks.size,prev.toks.size)>=0.6){duplicateOf=prev.story;break}}
+    if(!duplicateOf)seenTitles.push({toks,story:null,key})}
+   if(!reason&&duplicateOf){
+     if(duplicateOf.source!==src.name&&!(duplicateOf.alsoReportedBy||[]).some(x=>x.source===src.name)){
+       duplicateOf.alsoReportedBy=[...(duplicateOf.alsoReportedBy||[]),{source:src.name,host,link}].slice(0,4);
+       duplicateOf.score=Math.min(100,duplicateOf.score+3);
+     }
+     reason='duplicate story';
+   } else if(!reason&&(seen.has(key)||seenLinks.has(link)||(sumKey.length>120&&seenSummaries.has(sumKey)))) reason='duplicate story';
    if(reason){rejectedTotal++;reasonCounts[reason]=(reasonCounts[reason]||0)+1;
     if(rejected.length-rejBefore<6&&title)rejected.push({title,source:src.name,reason});
     continue}
-   seen.add(key);if(sumKey.length>120)seenSummaries.add(sumKey);
+   seen.add(key);seenLinks.add(link);if(sumKey.length>120)seenSummaries.add(sumKey);
    const cat=classify(title,it.excerpt);
    if(src.tier==='wire'&&cat==='Good Things'){rejectedTotal++;reasonCounts['no clear good outcome in the headline']=(reasonCounts['no clear good outcome in the headline']||0)+1;if(rejected.length-rejBefore<6&&title)rejected.push({title,source:src.name,reason:'no clear good outcome in the headline'});continue}
    const pl=placeOf(title,it.excerpt,src);
    const signals=(title.match(GOOD)||[]).length;
    const score=Math.min(100,Math.round(34+Math.min(24,signals*5)+(it.image?12:0)+Math.max(0,22-ageDays*0.9)+(it.excerpt.length>200?6:it.excerpt.length>90?3:0)));
-   candidates.push({id:hash(link),title,link,source:src.name,host,date:new Date(ts).toISOString(),
+   const candidate={id:hash(link),title,link,source:src.name,host,date:new Date(ts).toISOString(),
     ageHours:Math.max(0,Math.round((now-ts)/36e5)),excerpt:leadOf(it.excerpt),summary:it.excerpt,
     image:it.image.replace('fit-in/1280x960','fit-in/800x600'),category:cat,
     place:pl.place,continent:pl.continent,lon:pl.lon,lat:pl.lat,placeKind:pl.placeKind,score,
-    gates:['Original publisher link ('+host+')','Published '+new Date(ts).toISOString().slice(0,10)+', inside '+FRESH_DAYS+' days','Clear good outcome in the headline','No doom, outrage, sales or bait framing','Not a duplicate of another story']});
+    gates:['Original publisher link ('+host+')','Published '+new Date(ts).toISOString().slice(0,10)+', inside '+FRESH_DAYS+' days','Clear good outcome in the headline','No doom, outrage, sales or bait framing','Not a duplicate of another story'],alsoReportedBy:[]};
+   candidates.push(candidate);storyByKey.set(key,candidate);if(sumKey.length>120)storyByKey.set('sum:'+sumKey,candidate);const titleRecord=seenTitles[seenTitles.length-1];if(titleRecord&&titleRecord.key===key)titleRecord.story=candidate;
   }
   // Rank before the per-publisher cap, so a busy newsroom's best stories
   // win the slots instead of whichever happened to be first in the feed.
@@ -372,32 +394,38 @@ async function buildFeedFresh(){
  stories.sort((a,b)=>b.score-a.score||new Date(b.date)-new Date(a.date));
  const countries=[...new Set(stories.filter(s=>s.placeKind!=='global').map(s=>s.place))].sort();
  const continents=[...new Set(stories.filter(s=>s.continent!=='Global').map(s=>s.continent))].sort();
- const editionIds=morningEdition(stories).map(x=>x.id);
+ const edition=morningEdition(stories);const editionIds=edition.map(x=>x.id);const editionDate=editionDateFor();
  const newestStoryAt=stories.length?stories.map(s=>s.date).sort().slice(-1)[0]:null;
  return {generatedAt:new Date().toISOString(),refreshIntervalSeconds:60,newestStoryAt,
   storiesLast24h:stories.filter(s=>now-new Date(s.date).getTime()<=864e5).length,
-  version:hash(stories.map(x=>x.id).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),
+  version:hash(stories.map(x=>[x.id,x.title,x.date,x.image,x.category,x.place,x.score,(x.alsoReportedBy||[]).length].join(':')).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),editionDate,editionNumber:editionNumberFor(editionDate),reportedCountryCount:new Set(stories.filter(s=>s.placeKind==='reported').map(s=>s.place)).size,publisherBaseCountryCount:new Set(stories.filter(s=>s.placeKind==='publisher-base').map(s=>s.place)).size,corroboratedCount:stories.filter(s=>(s.alsoReportedBy||[]).length).length,
   count:stories.length,
   countryCount:countries.length,countries,continentCount:continents.length,continents,
   withPhoto:stories.filter(s=>s.image).length,
   sources:results.map(r=>({name:r.src.name,ok:r.ok,tier:r.src.tier,region:r.src.region,error:r.ok?null:'unavailable',kept:stories.filter(s=>s.source===r.src.name).length})),
   rejectedCount:rejectedTotal,rejectedReasons:reasonCounts,rejected,editionIds,stories};
 }
-// The morning edition: five stories, five publishers, photo required,
-// fresh first, ordered east to west the way sunrise reaches the reader.
-function morningEdition(stories){
- const pool=stories.filter(s=>s.image&&(s.summary||s.excerpt).length>=60);
+// The morning edition is frozen for the UTC date: only stories published
+// before that date began can enter it, and ranking uses age at midnight.
+// Fresh stories still land in Latest arrivals all day; tomorrow's edition
+// is the one they can join. That makes the ritual and its share card stable.
+function editionDateFor(date=new Date()){return date.toISOString().slice(0,10)}
+function editionNumberFor(dateStr){const start=Date.parse('2026-12-21T00:00:00Z');const day=Date.parse(dateStr+'T00:00:00Z');return Math.max(1,Math.floor((day-start)/864e5)+1)}
+function morningEdition(stories,dateStr=editionDateFor()){
+ const cutoff=Date.parse(dateStr+'T00:00:00Z');
+ const pool=stories.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
- const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,s.ageHours-72)/6-(/upworthy/i.test(s.source)?10:0)+(s.placeKind==='reported'?3:0);
- const sorted=[...pool].sort((a,b)=>rank(b)-rank(a));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[72,false,true],[168,true,true],[168,false,false],[9999,false,false]]){
+ const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
+ const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0)+Math.min(6,(s.alsoReportedBy||[]).length*3);
+ const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
+ for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[336,true,false],[9999,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
-  for(const s of sorted){if(out.length>=5)break;if(s.ageHours>maxAge||srcs.has(s.source))continue;
+  for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
    if(varyCat&&cats.has(s.category))continue;
    if(varyPlace&&s.placeKind!=='global'&&places.has(s.place))continue;
    out.push(s);srcs.add(s.source);cats.add(s.category);places.add(s.place)}
-  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon);
+  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
  }
- return sorted.slice(0,5);
+ return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon);
 }
-module.exports={buildFeed,morningEdition,SOURCES,FRESH_DAYS};
+module.exports={buildFeed,morningEdition,editionDateFor,editionNumberFor,SOURCES,FRESH_DAYS,classify,placeOf,decode};

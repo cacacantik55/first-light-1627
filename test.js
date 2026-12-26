@@ -1,0 +1,21 @@
+const assert=require('assert');
+const {morningEdition,editionNumberFor,classify,placeOf,decode}=require('./api/_lib');
+const day='2026-12-26';
+const mk=(i,date,source,category,place,lon)=>({id:String(i),title:'Good thing '+i,date,source,category,place,placeKind:'reported',continent:'Asia',lon,lat:0,image:'https://example.com/x.jpg',summary:'x'.repeat(80),excerpt:'x'.repeat(80),score:90-i,alsoReportedBy:[]});
+const stories=[
+ mk(1,'2026-12-25T20:00:00Z','A','Planet','Japan',138),
+ mk(2,'2026-12-25T19:00:00Z','B','Kindness','India',78),
+ mk(3,'2026-12-25T18:00:00Z','C','Community','Kenya',37),
+ mk(4,'2026-12-25T17:00:00Z','D','Breakthroughs','France',2),
+ mk(5,'2026-12-25T16:00:00Z','E','Culture & Joy','Brazil',-52),
+ mk(6,'2026-12-26T01:00:00Z','F','Planet','Fiji',178),
+];
+const ed=morningEdition(stories,day);
+assert.strictEqual(ed.length,5);
+assert.ok(!ed.some(s=>s.id==='6'),'today story must not move frozen edition');
+assert.deepStrictEqual(ed.map(s=>s.place),['Japan','India','Kenya','France','Brazil']);
+assert.strictEqual(editionNumberFor('2026-12-21'),1);
+assert.strictEqual(decode('<p>Tom &amp; Jerry</p>'),'Tom & Jerry');
+assert.ok(placeOf('A village in Kenya celebrates','',null).place==='Kenya');
+assert.ok(classify('Volunteers rescue stranded dolphins',''));
+console.log('First Light tests passed: frozen edition, east-west order, decode, place, classify');

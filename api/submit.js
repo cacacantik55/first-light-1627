@@ -1,7 +1,7 @@
 // Real submit gate: the same five gates as the feed, run on the server.
 // Passing earns a queue ticket; nothing auto-publishes. A maintainer
 // reviews every ticket before it can enter the feed.
-const {buildFeed,SOURCES}=require('./_lib');
+const {buildFeed,SOURCES}=require('./_lib');const dns=require('dns').promises;const net=require('net');
 const AGGREGATORS=['facebook.com','instagram.com','x.com','twitter.com','tiktok.com','youtube.com','reddit.com','news.google.com','flipboard.com','apple.news','msn.com','yahoo.com','aol.com'];
 const DOOM=/\b(killed|murder\w*|shooting|bomb\w*|terror\w*|rape|abuse|scandal|outrage|furious|slams|death toll|dies in|deadly|crisis worsens|devastat\w*|horrific|nightmare|you won'?t believe|shocking|viral video|giveaway|discount|coupon|shop now|sponsored|donate now|lottery|casino|betting)\b/i;
 const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|breakthrough|discov\w+|wins?|won|award|celebrat\w+|donat\w+|gift\w*|support\w*|built|opened|launched|achiev\w+|hope|joy|returned|released|freed|restored|honou?r\w*)\b/i;
@@ -10,6 +10,34 @@ function ticket(url,why){
  for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
  return 'FL-'+h.toString(36).toUpperCase().padStart(7,'0');
 }
+
+function privateIp(ip){
+ if(net.isIPv4(ip)){const[a,b]=ip.split('.').map(Number);return a===10||a===127||a===0||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)||a>=224}
+ const v=ip.toLowerCase();return v==='::1'||v.startsWith('fe8')||v.startsWith('fe9')||v.startsWith('fea')||v.startsWith('feb')||v.startsWith('fc')||v.startsWith('fd')||v.startsWith('::ffff:127.')||v.startsWith('::ffff:10.')||v.startsWith('::ffff:192.168.');
+}
+async function publicHttpUrl(raw){
+ const u=new URL(raw);
+ if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw new Error('protocol');
+ const host=u.hostname.replace(/^\[|\]$/g,'').toLowerCase();
+ if(host==='localhost'||host.endsWith('.local')||host.endsWith('.internal'))throw new Error('host');
+ if(net.isIP(host)){if(privateIp(host))throw new Error('private')}
+ else{const records=await dns.lookup(host,{all:true});if(!records.length||records.some(r=>privateIp(r.address)))throw new Error('private')}
+ return u;
+}
+async function safeFetch(raw){
+ let current=await publicHttpUrl(raw);
+ for(let hop=0;hop<4;hop++){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
+  let r;try{r=await fetch(current,{signal:ctl.signal,redirect:'manual',headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/13.0; +poidh 1627 submit gate)'}})}finally{clearTimeout(t)}
+  if([301,302,303,307,308].includes(r.status)){
+   const loc=r.headers.get('location');if(!loc)throw new Error('redirect');
+   current=await publicHttpUrl(new URL(loc,current).href);continue;
+  }
+  return r;
+ }
+ throw new Error('redirects');
+}
+
 module.exports=async(req,res)=>{
  if(req.method!=='POST'){res.status(405).json({ok:false,message:'POST only'});return}
  let body=req.body;
@@ -20,7 +48,7 @@ module.exports=async(req,res)=>{
  const gates=[];
  const done=(ok,message,extra)=>res.status(ok?200:422).json({ok,message,gates,...(extra||{})});
  let host='';
- try{host=new URL(url).hostname.replace(/^www\./,'')}catch{
+ try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('protocol');host=parsed.hostname.replace(/^www\./,'')}catch{
   gates.push({ok:false,label:'Gate 1 · original publisher',detail:'that link does not look like a real URL'});
   return done(false,'Gate 1 failed: that link does not look like a real URL.');
  }
@@ -45,12 +73,12 @@ module.exports=async(req,res)=>{
  // Gate 2: the page must answer, and declare a fresh date when it has one.
  let freshDetail='page answered; maintainer confirms the date';
  try{
-  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
-  const r=await fetch(url,{signal:ctl.signal,headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/7.0; +poidh 1627 submit gate)'}});
-  clearTimeout(t);
+  const r=await safeFetch(url);
+  const type=r.headers.get('content-type')||'';
+  if(type&&!/text\/html|application\/xhtml|text\/plain/i.test(type))throw new Error('content-type');
   if(!r.ok){gates.push({ok:false,label:'Gate 2 · fresh and reachable',detail:'publisher answered HTTP '+r.status});
    return done(false,'Gate 2 failed: the publisher page did not answer cleanly.');}
-  const html=(await r.text()).slice(0,200000);
+  const reader=r.body.getReader();let bytes=0;const chunks=[];while(bytes<200000){const{done,value}=await reader.read();if(done)break;chunks.push(value);bytes+=value.length}try{await reader.cancel()}catch(e){}const html=Buffer.concat(chunks).toString('utf8').slice(0,200000);
   const m=html.match(/article:published_time["'][^>]+content=["']([^"']+)["']/i)
     ||html.match(/"datePublished"\s*:\s*"([^"]+)"/i);
   if(m){const age=(Date.now()-Date.parse(m[1]))/864e5;

@@ -1,1 +1,75 @@
-{"headers": [{"headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}, {"key": "Content-Security-Policy", "value": "default-src 'self'; img-src https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'"}], "source": "/(.*)"}], "rewrites": [{"destination": "/api/home", "source": "/"}, {"destination": "/api/home", "source": "/today"}, {"destination": "/api/home", "source": "/feed"}, {"destination": "/api/home", "source": "/places"}, {"destination": "/api/home", "source": "/filtered"}, {"destination": "/api/home", "source": "/method"}, {"destination": "/api/home", "source": "/proven"}, {"destination": "/api/home", "source": "/submit"}, {"destination": "/api/story?id=:id", "source": "/s/:id"}, {"destination": "/api/edition", "source": "/edition"}]}
+{
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src https: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; frame-ancestors 'none'"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "rewrites": [
+    {
+      "destination": "/api/home",
+      "source": "/"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/today"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/feed"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/places"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/filtered"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/method"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/proven"
+    },
+    {
+      "destination": "/api/home",
+      "source": "/submit"
+    },
+    {
+      "destination": "/api/story?id=:id",
+      "source": "/s/:id"
+    },
+    {
+      "destination": "/api/edition",
+      "source": "/edition"
+    },
+    {
+      "destination": "/api/edition?date=:date",
+      "source": "/edition/:date"
+    },
+    {
+      "destination": "/api/rss",
+      "source": "/rss.xml"
+    },
+    {
+      "destination": "/api/sitemap",
+      "source": "/sitemap.xml"
+    }
+  ]
+}

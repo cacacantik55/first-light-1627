@@ -2,15 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{var q=new URLSearchParams(location.search).get("theme");var t=q||localStorage.getItem("fl-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>First Light — good things that happened while you slept</title>
-<meta name="description" content="Five verified good things following the sunrise to your timezone, from 270+ stories across 50 countries. Every story links to its original publisher and shows its receipts. Then the feed ends. Built for poidh bounty #1627.">
+<meta name="description" content="Five source-linked good things, frozen for today, then the feed ends. Fresh arrivals are checked every minute. Built for poidh bounty #1627.">
 <link rel="canonical" href="https://first-light-1627-black-2127.vercel.app/">
 <meta property="og:title" content="First Light — while you slept">
-<meta property="og:description" content="Five verified good things that happened while you slept, each with its original source and receipts. Then the feed ends. Built for poidh bounty #1627.">
+<meta property="og:description" content="Five source-linked good things that happened while you slept, each with its original source and receipts. Then the feed ends. Built for poidh bounty #1627.">
 <meta property="og:image" content="https://first-light-1627-black-2127.vercel.app/og.png"><meta property="og:type" content="website">
 <meta property="og:url" content="https://first-light-1627-black-2127.vercel.app/">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="First Light — while you slept">
 <meta name="twitter:description" content="Five good things. Five minutes. Then I closed the tab. Built for poidh bounty #1627.">
 <meta name="twitter:image" content="https://first-light-1627-black-2127.vercel.app/og.png">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1a1714"><link rel="alternate" type="application/rss+xml" title="First Light RSS" href="/rss.xml"><meta name="fc:frame" content="{&quot;version&quot;:&quot;next&quot;,&quot;imageUrl&quot;:&quot;https://first-light-1627-black-2127.vercel.app/og.png&quot;,&quot;button&quot;:{&quot;title&quot;:&quot;Read today\u0027s five&quot;,&quot;action&quot;:{&quot;type&quot;:&quot;launch_frame&quot;,&quot;name&quot;:&quot;First Light&quot;,&quot;url&quot;:&quot;https://first-light-1627-black-2127.vercel.app/&quot;,&quot;splashImageUrl&quot;:&quot;https://first-light-1627-black-2127.vercel.app/icon.svg&quot;,&quot;splashBackgroundColor&quot;:&quot;#faf7f0&quot;}}}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='58' r='27' fill='%23c2410c'/><rect y='72' width='100' height='7' rx='3' fill='%231a1714'/></svg>">
 <style>
 :root{--paper:#faf7f0;--card:#fffdf8;--ink:#1a1714;--muted:#6b6257;--faint:#8a7f6f;--line:#e3dccf;--line2:#d8d0c2;--accent:#9c4512;--planet:#2e6b3e;--kind:#b23a48;--break:#3b4a8c;--comm:#9a5b00;--culture:#7a3e7a;--good:#9c4512}
@@ -211,6 +212,39 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 .liveDot{width:9px;height:9px;border-radius:50%;background:#2e9e4f;box-shadow:0 0 0 0 rgba(46,158,79,.45);animation:livePulse 2s infinite}
 .liveDot.stale{background:#c98a1b;animation:none}
 @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(46,158,79,.45)}70%{box-shadow:0 0 0 8px rgba(46,158,79,0)}100%{box-shadow:0 0 0 0 rgba(46,158,79,0)}}
+
+/* ---- V13 premium compact + social proof ---- */
+.navlinks a .ic{display:inline-grid;place-items:center;width:20px;height:20px}
+.navlinks a .ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.proofStrip{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 13px;margin-top:12px;font-size:13px}
+.proofStrip b{color:#f6c177}.proofStrip a{color:var(--paper);font-weight:700}
+.queueGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.queueCard{background:var(--card);border:1px solid var(--line);border-left:4px solid #d97706;border-radius:6px;padding:14px}
+.queueCard h3{font-family:Georgia,serif;font-size:18px;line-height:1.3;margin:5px 0}
+.queueCard p{margin:5px 0;color:var(--muted);font-size:13.5px}
+.swipeOverlay{position:fixed;inset:0;z-index:80;background:#14110d;color:#f3ead9;display:flex;flex-direction:column}
+.swipeTop{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.swipeCard{flex:1;min-height:0;position:relative;margin:0 12px;border-radius:12px;overflow:hidden;background:#1e1a15}
+.swipeCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82}
+.swipeText{position:absolute;left:0;right:0;bottom:0;padding:72px 20px 20px;background:linear-gradient(transparent,rgba(10,8,6,.94) 42%)}
+.swipeText h3{font-family:Georgia,serif;font-size:clamp(27px,7vw,44px);line-height:1.12;margin:6px 0}
+.swipeText p{color:#e7dcc8;line-height:1.6;margin:7px 0}
+.swipeNav{display:flex;gap:9px;padding:13px 12px calc(13px + env(safe-area-inset-bottom))}
+.swipeNav button,.swipeNav a.btn{flex:1;background:#f3ead9;color:#14110d;border-color:#f3ead9}
+.swipeNav .ghost,.swipeTop button{background:transparent;color:#f3ead9;border-color:#6b5a44}
+.also{font-size:12.5px;color:var(--accent);font-weight:700}
+@media(max-width:760px){
+ .topnav .wrap{padding-top:8px;padding-bottom:9px;gap:6px 9px}
+ .menuHint{font-size:11.5px;margin-top:0}
+ .navlinks{gap:6px}.navlinks a{height:52px;padding:6px 2px;font-size:11.5px;border-radius:8px}
+ header{padding-top:11px}.dateline{padding-bottom:6px;font-size:9px;letter-spacing:.07em;flex-wrap:nowrap}.dateline span{white-space:nowrap}.dateline span:last-child{text-align:right}.proofStrip{font-size:11.5px;line-height:1.45}
+ .heroGrid{grid-template-columns:minmax(0,1fr) 104px;gap:7px;align-items:center}
+ h1{font-size:32px;margin:11px 0 7px}.lede{font-size:14px;line-height:1.5}
+ .heroGlobe canvas{width:104px}.globeCap{font-size:9px;letter-spacing:.06em}
+ .cta{margin-top:11px;width:calc(100vw - 36px);flex-wrap:nowrap;gap:6px}.cta .btn,.cta button{padding:8px 7px;min-height:40px;font-size:12.5px;white-space:nowrap}
+ .arc{height:50px;margin-top:16px}.counters span:nth-child(3),.counters span:nth-child(4),.counters span:nth-child(9),.counters span:nth-child(10),.counters span:nth-child(11){display:none}.proofStrip{font-size:12px;padding:9px 11px}.counters{font-size:11.5px;gap:5px 12px;padding:9px 0 12px}
+ section{margin:20px 0}.ecard.lead .phwrap{height:205px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <a class="skip" href="#edition">Skip to today's edition</a>
@@ -218,22 +252,22 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <a class="brand" href="/"><span class="sun" aria-hidden="true"></span>First Light</a>
 <span class="menuHint">Menu — tap one, nothing is hidden:</span>
 <div class="navlinks" id="navlinks">
-<a href="/" data-nav="today" aria-label="Today: five good things"><span class="ic" aria-hidden="true">☀️</span><span class="lb">Today</span></a>
-<a href="/feed" data-nav="feed" aria-label="All news"><span class="ic" aria-hidden="true">📰</span><span class="lb">All news</span></a>
-<a href="/places" data-nav="places" aria-label="Countries: good news by country"><span class="ic" aria-hidden="true">🌍</span><span class="lb">Countries</span></a>
-<a href="/proven" data-nav="proven" aria-label="Proof: good things proven on-chain"><span class="ic" aria-hidden="true">🏆</span><span class="lb">Proof</span></a>
-<a href="/filtered" data-nav="filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true">🚫</span><span class="lb">Kept out</span></a>
-<a href="/method" data-nav="method" aria-label="How it works"><span class="ic" aria-hidden="true">ℹ️</span><span class="lb">How it works</span></a>
-<a href="/submit" data-nav="submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true">✉️</span><span class="lb">Send news</span></a>
-<a href="/feed?saved=1" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true">🔖</span><span class="lb">Saved</span></a>
+<a href="/" data-nav="today" aria-label="Today: five good things"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="4"/><path d="M12 5V3M5.6 7.6 4.2 6.2M18.4 7.6l1.4-1.4M3 19h18M6 22h12"/></svg></span><span class="lb">Today</span></a>
+<a href="/feed" data-nav="feed" aria-label="All news"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/></svg></span><span class="lb">All news</span></a>
+<a href="/places" data-nav="places" aria-label="Countries: good news by country"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="lb">Countries</span></a>
+<a href="/proven" data-nav="proven" aria-label="Proof: good things proven on-chain"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="lb">Proof</span></a>
+<a href="/filtered" data-nav="filtered" aria-label="Kept out: headlines we turned away"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg></span><span class="lb">Kept out</span></a>
+<a href="/method" data-nav="method" aria-label="How it works"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="lb">How it works</span></a>
+<a href="/submit" data-nav="submit" aria-label="Send news: share a good thing"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span class="lb">Send news</span></a>
+<a href="/feed?saved=1" data-nav="saved" id="navSaved" aria-label="Saved stories"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="lb">Saved</span></a>
 </div><button id="themeBtn" type="button" aria-label="Toggle dark premium theme" title="Dark / light">☾</button></div></nav>
 
 <header><div class="wrap">
 <div class="dateline"><span id="issueNo">Vol. sunrise · No doom · No infinite scroll</span><span id="localClock">UTC</span></div>
 <div class="heroGrid"><div>
 <h1 id="heroTitle">While you slept,<br>the world did<br>some good.</h1>
-<p class="lede" id="lede">Five verified good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
-<div class="cta"><a class="btn primary" href="#edition">Start today's five</a><a class="btn" href="/places">Spin the globe</a><a class="btn" href="/proven">Proven on-chain</a></div>
+<p class="lede" id="lede">Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong></p>
+<div class="cta"><a class="btn primary" href="#edition">Start today's five</a><button type="button" id="swipeStart">Sunrise swipe</button><a class="btn" href="/places">Spin the globe</a><button type="button" id="installBtn" hidden>Install app</button></div>
 </div><div class="heroGlobe"><canvas id="heroGlobe" width="560" height="560" role="img" aria-label="Rotating globe of good-news countries, lit by the real sunrise line"></canvas>
 <div class="globeCap" id="globeCap">Drag to spin · lit by the real sunrise line</div></div></div>
 <div class="arc" aria-hidden="true" id="arc">
@@ -242,7 +276,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span class="tick" style="left:4%">west</span><span class="tick" style="left:50%">sunrise line · east to west</span><span class="tick" style="left:96%">east</span>
 </div><div class="arcLegend" id="arcLegend" aria-label="Sunrise edition countries east to west"></div>
 <div class="counters">
-<span><b id="count">…</b> verified stories</span>
+<span><b id="count">…</b> gate-checked stories</span>
 <span><b id="countryCount">…</b> countries</span>
 <span><b id="srcCount">…</b> publishers answering</span>
 <span><b id="rejCount">…</b> kept out at the gate</span>
@@ -253,7 +287,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <span>Feed built <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
-</div></div></header>
+</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div></div></header>
 
 <main class="wrap">
 <!-- TODAY -->
@@ -271,6 +305,11 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <p class="sub">The newest good things first, checked every minute around the clock. When a publisher posts a new story that passes the gates, it lands here and on the globe without reloading. The full feed underneath keeps everything from the last 30 days, and it ends too.</p>
 <div class="teaser" id="teaser"></div>
 <p style="margin-top:16px"><a class="btn primary" href="/feed">Open the full feed</a> <a class="btn" href="/places">Browse by country</a></p>
+</section>
+<section aria-labelledby="queueH"><h2 id="queueH">The Dawn Queue</h2>
+<p class="sub">Visitors can send a good thing through the same five gates. Tickets wait in public for a maintainer; nothing auto-publishes, and nobody has to make an account here.</p>
+<div class="queueGrid" id="dawnQueue"><div class="queueCard"><p>Checking the public queue…</p></div></div>
+<p style="margin-top:14px"><a class="btn primary" href="/submit">Send a good thing</a> <a class="btn" href="https://github.com/cacacantik55/first-light-1627/issues">Open the public queue</a></p>
 </section>
 </div>
 
@@ -346,9 +385,9 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <section aria-labelledby="howH"><h2 id="howH">Method, and who is behind this</h2>
 <p class="sub">First Light was built by an AI agent working with a human operator in Jakarta, for poidh bounty #1627. There is no human editor reading every story, and we will not pretend otherwise. What there is: transparent rules, original sources, and a public record of what was kept out and why.</p>
 <div class="cols">
-<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and edition update in place the moment a new story lands. Nobody has to press anything, day or night.</p></div>
+<div class="panel"><h3>Live discovery</h3><p>A serverless endpoint reads public RSS feeds from independent good-news publishers, plus a small set of regional wires filtered by the same gates. No API keys, no paid plans. The site runs around the clock: the feed snapshot is rebuilt about every minute, this page checks for fresher good news every 60 seconds without reloading, and the globe markers, counters and latest arrivals update in place the moment a new story lands, while today’s five stay frozen for their UTC date. Nobody has to press anything, day or night.</p></div>
 <div class="panel"><h3>Five gates, shown</h3><p>Original publisher domain, fresh within 30 days, a clear good outcome in the headline, no doom, outrage, sales or bait framing, and no duplicates. Regional wires must clear a stricter headline bar than good-news publishers. Open the receipt on any card and the gates it passed are right there.</p></div>
-<div class="panel"><h3>How ranking works</h3><p>Brightest is arithmetic, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, fresh first, varied by category and country, ordered east to west.</p></div>
+<div class="panel"><h3>How ranking works</h3><p>Brightest is arithmetic, not taste: outcome signals in the headline, a real photo, freshness, and a substantive summary. Each publisher is capped, ranked before the cap, so one busy newsroom cannot flood your morning. The edition is five stories from five publishers, photo required, frozen for its UTC date, varied by category and country, ordered east to west. Duplicate reports are not hidden: when another publisher reports the same good thing, the card names them as corroboration.</p></div>
 <div class="panel"><h3>What we do not do</h3><p>No AI rewriting: headlines, summaries and photos are the publishers' own, linked back to them. No auto-publishing of submissions. No account, no cookies, no tracking; saved stories and streaks live only in your browser. Place labels are best-effort reads of the reporting and say so when they are only the publisher's base.</p></div>
 <div class="panel"><h3>Pass it on</h3><p>Every story carries one small action matched to its category. Tick it off and your streak lives in your browser. Reading good news is nice; becoming it is the point.</p></div>
 <div class="panel"><h3>Corrections</h3><p>Wrong place, wrong category, a story that should not have passed? Open an issue on the <a href="https://github.com/cacacantik55/first-light-1627/issues">public GitHub repo</a> and it gets fixed in the open. The code is MIT licensed; headlines and images remain the publishers' property.</p></div>
@@ -373,6 +412,7 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <div class="actions"><a class="btn primary" id="addIssue" hidden target="_blank" rel="noopener">Submit via GitHub issue</a>
 <button type="button" id="addShare" hidden>Copy submission text</button></div>
 </form></div>
+<h3 style="font-family:Georgia,serif;margin-top:24px">Waiting in the Dawn Queue</h3><div class="queueGrid" id="dawnQueueSubmit"></div>
 <p class="sub" style="margin-top:14px">No GitHub account? Copy the submission text and share it anywhere with a link to this page. The queue is public either way.</p>
 </section>
 </div>
@@ -380,5 +420,10 @@ html[data-theme="dark"] .step{background:rgba(20,17,13,.88);color:#f3ead9}
 <footer><div class="wrap">First Light · open source (MIT) · headlines, summaries and photos belong to their publishers and link back to them ·
 <a href="https://github.com/cacacantik55/first-light-1627">GitHub repo</a> ·
 <a href="https://poidh.xyz/base/bounty/1627">poidh bounty #1627</a> ·
-<a href="/method">How it works</a> · <a href="/proven">Proof on-chain</a> · <a href="/filtered">Kept out</a></div></footer>
+<a href="/method">How it works</a> · <a href="/proven">Proof on-chain</a> · <a href="/filtered">Kept out</a> · <a href="/rss.xml">RSS</a> · <a href="/edition">Morning card</a></div></footer>
+<div class="swipeOverlay" id="swipeOverlay" hidden role="dialog" aria-modal="true" aria-label="Sunrise swipe: today’s five good things">
+<div class="swipeTop"><span id="swipeCount">1 / 5</span><span>East to west</span><button type="button" id="swipeClose" class="ghost">Close</button></div>
+<div class="swipeCard" id="swipeCard"></div>
+<div class="swipeNav"><button type="button" id="swipePrev" class="ghost">Back</button><a class="btn" id="swipeRead" target="_blank" rel="noopener">Read original</a><button type="button" id="swipeNext">Next good thing</button></div>
+</div>
 <script src="/app.js"></script></body></html>

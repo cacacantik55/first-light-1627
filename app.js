@@ -40,20 +40,21 @@ function summaryBlock(s){
  const rest=full.length>lead.length?full.slice(lead.length).trim():'';
  return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}" ${openSummaries.has(s.id)?'open':''}><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
 }
-function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Receipt · 5/5 gates passed · score ${s.score}</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></details>`}
+function alsoLine(s){return (s.alsoReportedBy||[]).length?`<p class="also">Also reported by ${s.alsoReportedBy.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(', ')}</p>`:''}
+function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why it is here · receipt · 5/5 gates · score ${s.score}</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
 function passBox(s){return `<div class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}<br>
 <label><input type="checkbox" data-done="${s.id}" ${done.has(s.id)?'checked':''}> I did this</label></div>`}
 function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions">
 <a class="btn primary" href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">Read the original at ${esc(s.source)}</a>
 <a class="btn" href="/s/${slugOf(s)}" data-read="${s.id}">Share page</a>
 <button type="button" data-save="${s.id}" class="${isSaved?'on':''}" aria-pressed="${isSaved}">${isSaved?'Saved':'Save'}</button>
-<a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(s.title+' — via First Light')}&url=${encodeURIComponent(location.origin+'/s/'+slugOf(s))}">Post on X</a>
+<a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(s.title+' — via First Light')}&url=${encodeURIComponent(location.origin+'/s/'+slugOf(s))}">X</a>
 <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(s.title+' '+location.origin+'/s/'+slugOf(s))}">WhatsApp</a>
-<button type="button" data-share="${s.id}">Copy link</button></div>`}
+<button type="button" data-share="${s.id}">Copy</button></div>`}
 function cardBody(s,extra){return `<div class="body">${kicker(s,extra)}
 <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
-${summaryBlock(s)}${receipt(s)}${passBox(s)}
-<p class="src">via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div>`}
+${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
+<p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div>`}
 function slugOf(s){return s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+s.id}
 function card(s,extra){return `<article class="card"><div class="ph">${photo(s)}</div>${cardBody(s,extra)}</article>`}
 function ecard(s,i,lead){
@@ -64,17 +65,17 @@ function ecard(s,i,lead){
  <div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${i+1} / ${EDITION.length} · ${esc(s.category)} · ${esc(s.place)} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span></div>
  <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
  </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
- ${summaryBlock(s)}${receipt(s)}${passBox(s)}
- <p class="src">via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div></article>`;
+ ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
+ <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div></article>`;
 }
 function morningEdition(list){
- const pool=list.filter(s=>s.image&&(s.summary||s.excerpt).length>=60);
+ const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');const pool=list.filter(s=>(s.summary||s.excerpt).length>=60&&Date.parse(s.date)<cutoff);
  const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
- const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,s.ageHours-72)/6-(/upworthy/i.test(s.source)?10:0)+(s.placeKind==='reported'?3:0);
+ const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);const rank=s=>s.score-(scary.test(s.title)?18:0)-Math.max(0,ageAtCutoff(s)-72)/6+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0)+Math.min(6,(s.alsoReportedBy||[]).length*3);
  const sorted=[...pool].sort((a,b)=>rank(b)-rank(a));
  for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[72,false,true],[168,true,true],[168,false,false],[9999,false,false]]){
   const out=[],srcs=new Set(),cats=new Set(),places=new Set();
-  for(const s of sorted){if(out.length>=5)break;if(s.ageHours>maxAge||srcs.has(s.source))continue;
+  for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
    if(varyCat&&cats.has(s.category))continue;
    if(varyPlace&&s.placeKind!=='global'&&places.has(s.place))continue;
    out.push(s);srcs.add(s.source);cats.add(s.category);places.add(s.place)}
@@ -89,9 +90,9 @@ function streak(){
  return n;
 }
 function dayCopy(){
- const t={morning:['While you slept,<br>the world did<br>some good.',"Five verified good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>",'Today\'s sunrise edition','Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.'],
- afternoon:['Since this morning,<br>the world did<br>some good.','Five verified good things from the last day, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.'],
- evening:['Today,<br>the world did<br>some good.','Five verified good things to end the day with, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Tonight\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.']}[DAYPART];
+ const t={morning:['While you slept,<br>the world did<br>some good.',"Five source-linked good things, following this morning's sunrise to your timezone. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>",'Today\'s sunrise edition','Five stories, five publishers, ordered east to west the way the light reached you. Read one, pass one good thing on, then close the tab. That is the whole product.'],
+ afternoon:['Since this morning,<br>the world did<br>some good.','Five source-linked good things from the last day, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Today\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.'],
+ evening:['Today,<br>the world did<br>some good.','Five source-linked good things to end the day with, ordered east to west. Each one links to its original publisher and shows its receipts. <strong>Then the feed ends.</strong>','Tonight\'s five good things','Five stories, five publishers, east to west. Read one, pass one good thing on, then close the tab. That is the whole product.']}[DAYPART];
  $('#heroTitle').innerHTML=t[0];$('#lede').innerHTML=t[1];$('#edH').textContent=t[2];$('#edSub').textContent=t[3];
 }
 function updateProg(){
@@ -143,8 +144,9 @@ function renderAtlas(){
   byPlace[s.place].n++;if(s.placeKind==='reported')byPlace[s.place].reported++}
  const places=Object.values(byPlace).sort((a,b)=>b.n-a.n||a.place.localeCompare(b.place));
  $('#placeStats').innerHTML=
-  `<div class="stat"><div class="n">${DATA.count}</div><div class="l">verified stories</div></div>
-   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries</div></div>
+  `<div class="stat"><div class="n">${DATA.count}</div><div class="l">gate-checked stories</div></div>
+   <div class="stat"><div class="n">${DATA.reportedCountryCount||DATA.countryCount}</div><div class="l">countries named in reporting</div></div>
+   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries incl. publisher base</div></div>
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
@@ -191,7 +193,7 @@ function render(){
    conts=new Set(EDITION.filter(x=>x.continent!=='Global').map(x=>x.continent)).size,
    countries=new Set(EDITION.filter(x=>x.placeKind!=='global').map(x=>x.place)).size,
    newest=Math.min(...EDITION.map(x=>ageHoursLive(x))),oldest=Math.max(...EDITION.map(x=>ageHoursLive(x)));
-  $('#edBadge').textContent=`${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · newest ${age(newest)} · oldest ${age(oldest)}`;
+  $('#edBadge').textContent=`Edition No. ${DATA.editionNumber||''} · ${DATA.editionDate||''} UTC · ${plural(pubs,'publisher')} · ${plural(catsN,'category')} · ${plural(countries,'country')} · ${plural(conts,'continent')} · frozen for today · newest ${age(newest)} · oldest ${age(oldest)}`;
   $('#edGrid').innerHTML=`<div class="edgrid">${ecard(EDITION[0],0,true)}<div class="edside">${EDITION.slice(1).map((s,i)=>ecard(s,i+1,false)).join('')}</div></div>`;
   $('#edDots').innerHTML=EDITION.map((s,i)=>{
    const t=(s.lon+180)/360,left=4+t*92,bottom=20+Math.sin(t*Math.PI)*30;
@@ -199,14 +201,15 @@ function render(){
   const lg=$('#arcLegend');if(lg)lg.innerHTML=EDITION.map((s,i)=>`<span><b>${i+1}</b>${esc(s.place)}</span>`).join('');
  }else{
   $('#edBadge').textContent='No edition could be formed honestly at the last refresh.';
-  $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has verified good things.</p></div>';
+  $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has gate-checked good things.</p></div>';
  }
+ const proof=$('#proofText');if(proof)proof.textContent=`${DATA.count} gate-checked stories · ${DATA.reportedCountryCount||DATA.countryCount} countries named in reporting · ${DATA.corroboratedCount||0} corroborated by another publisher · checked ${utcTime(DATA.generatedAt)} · next check in about a minute.`;
  const st=streak();
  $('#endBand').innerHTML=`<div class="endband"><p class="big">You are caught up.</p>
  <p>Five good things, five minutes. No infinite scroll, no outrage refill.
  ${st?`Pass-it-on streak: <strong>${st} day${st>1?'s':''}</strong> in a row. `:''}${DAYPART==='evening'?'Sleep well, come back tomorrow.':'Go touch grass, come back tomorrow.'}</p>
  <div class="actions"><a class="btn" href="/edition">Morning card</a>
- <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(location.origin+'/edition')}">Post on X</a>
+ <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent('Five good things that happened while you slept, then the feed ends.')}&url=${encodeURIComponent(location.origin+'/edition')}">X</a>
  <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Five good things that happened while you slept '+location.origin+'/edition')}">WhatsApp</a>
  <button type="button" id="again">Check for fresher good news</button></div></div>`;
  updateProg();
@@ -309,7 +312,7 @@ async function load(manual,btn){
   if(!r.ok)throw new Error(r.status);
   const fresh=await r.json();
   liveFailures=0;
-  const changed=fresh.generatedAt!==lastGeneratedAt||(fresh.version&&fresh.version!==lastVersion);
+  const changed=!DATA||(fresh.version?fresh.version!==lastVersion:fresh.generatedAt!==lastGeneratedAt);
   if(changed){
    const oldIds=new Set(DATA?DATA.stories.map(x=>x.id):[]);
    const landed=fresh.stories.filter(x=>!oldIds.has(x.id)).length;
@@ -325,6 +328,7 @@ async function load(manual,btn){
     $('#status').textContent=msg;$('#edStatus').textContent=msg;
    }
   }
+  if(!changed){DATA=fresh;lastGeneratedAt=fresh.generatedAt;const u=$('#updated');if(u)u.textContent=utcTime(fresh.generatedAt);const c=$('#count');if(c)c.textContent=fresh.count;const rc=$('#rejCount');if(rc)rc.textContent=fresh.rejectedCount}
   scheduleLive(Math.max(15,(fresh.refreshIntervalSeconds||60))*1000);
   updateFreshness(new Date().toISOString());
   if(manual||changed){const msg='● Live · checked '+utcTime()+' · '+fresh.count+' stories · '+freshnessText()+'.';
@@ -454,14 +458,16 @@ function selectCountry(place,spin){
  const cats=[...new Set(list.map(s=>s.category))];
  panel.innerHTML=`<div class="kicker cat-Good"><span class="dot"></span>${esc(list[0]?list[0].continent:'')}</div>
  <h3>${FLAGS[place]||'🌍'} ${esc(place)}</h3>
- <p>${plural(list.length,'verified good thing')} from ${esc(place)} right now (${list.filter(s=>s.placeKind==='reported').length} named in the reporting, ${list.filter(s=>s.placeKind==='publisher-base').length} via a publisher based there)${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>s.ageHours))):''}.</p>
+ <p>${plural(list.length,'gate-checked good thing')} from ${esc(place)} right now (${list.filter(s=>s.placeKind==='reported').length} named in the reporting, ${list.filter(s=>s.placeKind==='publisher-base').length} via a publisher based there)${cats.length?' · '+esc(cats.join(' · ')) :''}. Newest ${list.length?age(Math.min(...list.map(s=>s.ageHours))):''}.</p>
  <div class="mini">${list.slice(0,4).map(s=>`<a href="/s/${slugOf(s)}">
   ${s.image?`<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span></span>'}
   <span><span class="t">${esc(s.title)}</span><br><span class="m">${esc(s.category)} · via ${esc(s.source)} · ${age(s.ageHours)}</span></span></a>`).join('')}</div>
  <p style="margin-top:14px"><a class="btn primary" href="/feed?place=${encodeURIComponent(place)}">Read all ${list.length} from ${esc(place)}</a></p>`;
  document.querySelectorAll('#countryChips button').forEach(b=>b.classList.toggle('on',b.dataset.place===place));
 }
-function globeLoop(){
+let lastGlobeFrame=0;
+function globeLoop(ts){
+ if(document.hidden||ts-lastGlobeFrame<33){requestAnimationFrame(globeLoop);return}lastGlobeFrame=ts;
  const placesVisible=!document.querySelector('[data-view="places"]').hidden;
  const todayVisible=!document.querySelector('[data-view="today"]').hidden;
  if(globeState.target!==null){
@@ -613,6 +619,61 @@ $('#addShare').onclick=async()=>{
  try{await navigator.clipboard.writeText(out.value);$('#addStatus').textContent='Submission text copied.'}
  catch{out.select();$('#addStatus').textContent='Select and copy the submission text above.'}
 };
+
+// ---- Dawn Queue: real visitor tickets, public and un-auto-published ----
+async function loadQueue(){
+ const targets=[$('#dawnQueue'),$('#dawnQueueSubmit')].filter(Boolean);if(!targets.length)return;
+ try{
+  const r=await fetch('/api/queue');const d=await r.json();
+  const html=d.items&&d.items.length?d.items.map(x=>`<article class="queueCard">
+   <p><strong>${esc(x.ticket||'Visitor ticket')}</strong> · ${x.state==='open'?'waiting for review':'reviewed'} · ${new Date(x.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})} UTC</p>
+   <h3>${esc(x.title)}</h3>
+   <p>${x.host?'Original source: '+esc(x.host):'Original source in ticket'}${x.by?' · sent by @'+esc(x.by):''}</p>
+   <p>${x.reactions?'♥ '+x.reactions+' · ':''}${x.comments?x.comments+' comments · ':''}<a href="${esc(x.url)}" target="_blank" rel="noopener">See the public ticket</a></p></article>`).join('')
+   :`<article class="queueCard"><h3>No visitor tickets yet</h3><p>${esc(d.note||'Yours could be the first one in the Dawn Queue.')}</p><p><a href="/submit">Send the first good thing</a></p></article>`;
+  targets.forEach(el=>el.innerHTML=html);
+ }catch(e){targets.forEach(el=>el.innerHTML='<article class="queueCard"><h3>The Dawn Queue is reconnecting</h3><p>Submissions still work. Nothing is hidden and nothing auto-publishes.</p></article>')}
+}
+loadQueue();setInterval(()=>{if(!document.hidden)loadQueue()},5*60*1000);
+// ---- Sunrise swipe: five cards, east to west, then it ends ----
+let swipeIndex=0,swipeStartX=null,lastFocus=null;
+function paintSwipe(){
+ const ov=$('#swipeOverlay');if(!ov||!EDITION.length)return;
+ const doneSwipe=swipeIndex>=EDITION.length;
+ $('#swipeCount').textContent=doneSwipe?'Caught up':(swipeIndex+1)+' / '+EDITION.length;
+ $('#swipePrev').disabled=swipeIndex===0;
+ $('#swipeNext').textContent=doneSwipe?'Close':'Next good thing';
+ const readBtn=$('#swipeRead');
+ if(doneSwipe){
+  $('#swipeCard').innerHTML=`<div class="swipeText" style="position:absolute;inset:auto 0 0"><p>FIRST LIGHT · EDITION NO. ${DATA?DATA.editionNumber||'':''}</p><h3>You are caught up.</h3><p>Five good things, east to west. No infinite scroll, no outrage refill. Come back tomorrow.</p></div>`;
+  readBtn.href='/edition';readBtn.textContent='Morning card';return;
+ }
+ const s=EDITION[swipeIndex];
+ $('#swipeCard').innerHTML=`${s.image?`<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" referrerpolicy="no-referrer">`:''}
+ <div class="swipeText"><p>${esc(s.category)} · ${esc(s.place)} · ${age(ageHoursLive(s))}</p><h3>${esc(s.title)}</h3>
+ <p>${esc(s.excerpt)}</p><p>via <strong>${esc(s.source)}</strong>${(s.alsoReportedBy||[]).length?' · also reported by '+esc(s.alsoReportedBy.map(x=>x.source).join(', ')):''}</p>
+ <p><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}</p></div>`;
+ readBtn.href=s.link;readBtn.textContent='Read original';
+ if(!read.has(s.id)){read.add(s.id);localStorage.setItem(todayKey,JSON.stringify([...read]));updateProg()}
+}
+function openSwipe(){if(!EDITION.length)return;lastFocus=document.activeElement;swipeIndex=0;$('#swipeOverlay').hidden=false;document.body.style.overflow='hidden';paintSwipe();$('#swipeNext').focus()}
+function closeSwipe(){$('#swipeOverlay').hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+const swipeStartBtn=$('#swipeStart');if(swipeStartBtn)swipeStartBtn.onclick=openSwipe;
+$('#swipeClose').onclick=closeSwipe;
+$('#swipePrev').onclick=()=>{swipeIndex=Math.max(0,swipeIndex-1);paintSwipe()};
+$('#swipeNext').onclick=()=>{if(swipeIndex>=EDITION.length)closeSwipe();else{swipeIndex++;paintSwipe()}};
+$('#swipeCard').addEventListener('pointerdown',e=>swipeStartX=e.clientX);
+$('#swipeCard').addEventListener('pointerup',e=>{if(swipeStartX===null)return;const dx=e.clientX-swipeStartX;swipeStartX=null;
+ if(dx<-45&&swipeIndex<EDITION.length){swipeIndex++;paintSwipe()}else if(dx>45&&swipeIndex>0){swipeIndex--;paintSwipe()}});
+document.addEventListener('keydown',e=>{if($('#swipeOverlay').hidden)return;
+ if(e.key==='Escape')closeSwipe();if(e.key==='ArrowRight')$('#swipeNext').click();if(e.key==='ArrowLeft')$('#swipePrev').click()});
+// ---- Installable morning ritual + offline last edition ----
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('#installBtn');if(b)b.hidden=false});
+const installBtn=$('#installBtn');
+if(installBtn)installBtn.onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
 dayCopy();updateProg();tickClock();
 if(window.__FEED__){
  DATA=window.__FEED__;lastGeneratedAt=DATA.generatedAt;lastVersion=DATA.version||'';render();
