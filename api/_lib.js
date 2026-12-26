@@ -261,7 +261,7 @@ function leadOf(summary){
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
 async function fetchText(url,ms=8000){
  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
- try{const r=await fetch(url,{signal:ctl.signal,headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/3.0; +poidh 1627 good-news feed)','accept':'application/rss+xml,application/atom+xml,application/xml,text/html;q=0.8'}});
+ try{const r=await fetch(url,{signal:ctl.signal,headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/3.0; +poidh 1627 good-news feed)','accept':'application/rss+xml,application/atom+xml,application/xml,text/html;q=0.8','cache-control':'no-cache'}});
   if(!r.ok)throw new Error('HTTP '+r.status);return await r.text()}
  finally{clearTimeout(t)}}
 async function fetchSource(src){
@@ -373,7 +373,9 @@ async function buildFeedFresh(){
  const countries=[...new Set(stories.filter(s=>s.placeKind!=='global').map(s=>s.place))].sort();
  const continents=[...new Set(stories.filter(s=>s.continent!=='Global').map(s=>s.continent))].sort();
  const editionIds=morningEdition(stories).map(x=>x.id);
- return {generatedAt:new Date().toISOString(),refreshIntervalSeconds:60,
+ const newestStoryAt=stories.length?stories.map(s=>s.date).sort().slice(-1)[0]:null;
+ return {generatedAt:new Date().toISOString(),refreshIntervalSeconds:60,newestStoryAt,
+  storiesLast24h:stories.filter(s=>now-new Date(s.date).getTime()<=864e5).length,
   version:hash(stories.map(x=>x.id).join(',')+'|'+editionIds.join(',')+'|'+rejectedTotal),
   count:stories.length,
   countryCount:countries.length,countries,continentCount:continents.length,continents,
