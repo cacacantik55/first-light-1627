@@ -1,6 +1,6 @@
 
 const $=s=>document.querySelector(s),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-window.__imgFallback=function(el){if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{const w=el.closest('.phwrap,.swipeCard');const p=w&&w.querySelector('.noimg');if(p){p.classList.remove('loading');const sm=p.querySelector('small');if(sm)sm.textContent='No photo could be loaded from '+(el.dataset.source||'the publisher')}el.remove()}};
+window.__imgFallback=function(el){if(el.dataset.proxied&&!el.dataset.directTried){el.dataset.directTried='1';el.src=el.dataset.src}else if(!el.dataset.proxied){el.dataset.proxied='1';el.src='/api/img?u='+encodeURIComponent(el.dataset.src||el.src)}else{const w=el.closest('.phwrap,.swipeCard');const p=w&&w.querySelector('.noimg');if(p){p.classList.remove('loading');const sm=p.querySelector('small');if(sm)sm.textContent='No photo could be loaded from '+(el.dataset.source||'the publisher')}el.remove()}};
 window.__imgLoaded=function(el){el.classList.add('loaded');const w=el.closest('.phwrap,.swipeCard');const p=w&&w.querySelector('.noimg.loading');if(p)p.hidden=true};
 const ACTIONS={'Kindness':'Thank one person today, out loud, by name.','Planet':'Pick up five pieces of litter on your next walk.','Breakthroughs':'Send this story to someone who thinks nothing improves.','Community':'Say hello to a neighbour you usually walk past.','Culture & Joy':'Share one song, poem or photo that made you smile.','Good Things':'Do one small good thing before lunch.'};
 const CATCLASS={'Planet':'cat-Planet','Kindness':'cat-Kindness','Breakthroughs':'cat-Breakthroughs','Community':'cat-Community','Culture & Joy':'cat-Culture','Good Things':'cat-Good'};
@@ -25,6 +25,22 @@ function ageHoursLive(s){const t=new Date(s.date).getTime();return isNaN(t)?(s.a
 function utcTime(iso){const d=iso?new Date(iso):new Date();return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})+' UTC'}
 function newestOf(list){return list&&list.length?list.reduce((a,b)=>new Date(b.date)>new Date(a.date)?b:a):null}
 function freshnessText(){if(!DATA)return '';const n=newestOf(DATA.stories);return n?('newest story '+age(ageHoursLive(n))+' ('+utcTime(n.date)+')'):''}
+function renderCheckLog(){
+ const el=$('#checkLog');if(!el)return;
+ const server=(DATA&&DATA.checks)||[];
+ const mine=store('fl-checks','[]');
+ const all=[...server,...mine].filter(x=>x&&x.checkedAt)
+  .sort((a,b)=>Date.parse(b.checkedAt)-Date.parse(a.checkedAt));
+ const dedup=[];
+ for(const c of all){if(dedup.some(d=>Math.abs(Date.parse(d.checkedAt)-Date.parse(c.checkedAt))<20000))continue;dedup.push(c);if(dedup.length>=5)break}
+ el.innerHTML=dedup.length?'<span><b>Last '+dedup.length+' checks</b> (server rebuilds + this page):</span>'+dedup.map(c=>'<span>'+utcTime(c.checkedAt)+(c.count?' · '+c.count+' stories':'')+(c.sourcesTotal?' · '+c.sourcesOk+'/'+c.sourcesTotal+' publishers':'')+(c.keptLastGood?' · kept last good feed':'')+'</span>').join('')
+  :'<span>Last checks: checking…</span>';
+}
+function recordClientCheck(count){
+ try{const mine=store('fl-checks','[]');mine.unshift({checkedAt:new Date().toISOString(),count:count||(DATA?DATA.count:0)});
+  localStorage.setItem('fl-checks',JSON.stringify(mine.slice(0,5)))}catch(e){}
+ renderCheckLog();
+}
 function updateFreshness(checkedIso){
  if(!DATA)return;const n=newestOf(DATA.stories);
  const ns=$('#newestStory');if(ns)ns.textContent=n?age(ageHoursLive(n)):'—';
@@ -36,8 +52,8 @@ function updateFreshness(checkedIso){
 }
 const CATMARK={'Planet':'☀','Kindness':'♥','Breakthroughs':'✦','Community':'⌂','Culture & Joy':'♪','Good Things':'☀'};
 function placeholder(s,loading){return loading?`<div class="noimg loading" aria-hidden="true"><span>${CATMARK[s.category]||'☀'}<br><small>Photo loading…<br>from ${esc(s.source)}</small></span></div>`:`<div class="noimg" role="img" aria-label="No photo supplied by ${esc(s.source)}"><span>${CATMARK[s.category]||'☀'}<br><small>No photo from ${esc(s.source)}<br>${esc(s.category)} · ${esc(s.place)}</small></span></div>`}
-function photo(s,eager){return s.image?`<div class="phwrap">${placeholder(s,true)}<img src="${esc(s.image)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}" data-source="${esc(s.source)}"></div>`:`<div class="phwrap">${placeholder(s)}</div>`}
-function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='publisher-base'?' (publisher home country)':s.placeKind==='global'?' (no single country)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}${read.has(s.id)?'<span class="kseg openedTag">Opened ✓</span>':''}</div>`}
+function photo(s,eager){const src=eager?'/api/img?u='+encodeURIComponent(s.image):s.image;return s.image?`<div class="phwrap">${placeholder(s,true)}<img src="${esc(src)}" alt="Photo from ${esc(s.source)} for: ${esc(s.title)}" loading="${eager?'eager':'lazy'}" fetchpriority="${eager?'high':'auto'}" decoding="async" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}" ${eager?'data-proxied="1"':''} data-source="${esc(s.source)}"></div>`:`<div class="phwrap">${placeholder(s)}</div>`}
+function kicker(s,extra){return `<div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place==='Global'?'Several countries':s.place)}${s.placeKind==='global'?' (no single country named)':''}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span>${extra?`<span class="kseg">${extra}</span>`:''}${read.has(s.id)?'<span class="kseg openedTag">Opened ✓</span>':''}</div>`}
 function stripTitleEcho(s,text){const norm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);const tw=norm(s.title).filter(w=>w.length>1),xw=String(text||'').split(/\s+/);let n=0,xi=0;while(n<tw.length&&xi<xw.length){const w=norm(xw[xi]).filter(v=>v.length>1)[0];if(!w){xi++;continue}if(w!==tw[n])break;n++;xi++}return n>=Math.min(6,tw.length)&&n>=Math.min(6,tw.length)?xw.slice(xi).join(' ').replace(/^[\s:—-]+/,''):text}
 function summaryBlock(s){
  const full=stripTitleEcho(s,s.summary||s.excerpt||'');
@@ -46,7 +62,7 @@ function summaryBlock(s){
  return `<p class="ex">${esc(lead)}</p>`+(rest?`<details data-summary="${s.id}" ${openSummaries.has(s.id)?'open':''}><summary>Full summary from ${esc(s.source)}</summary><p class="full">${esc(rest)}</p></details>`:'');
 }
 function alsoLine(s){return (s.alsoReportedBy||[]).length?`<p class="also">Also reported by ${s.alsoReportedBy.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a>`).join(', ')}</p>`:''}
-function receipt(s){return `<details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why we kept it · 5 checks passed · freshness and outcome score ${s.score}/100</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
+function receipt(s){return `<p class="receiptLine">Source: ${esc(s.source)} · Published ${esc(String(s.date).slice(0,10))} · ${age(ageHoursLive(s))} · ${esc(s.category)} · ${esc(s.place==='Global'?'No single country named':s.place)}</p><details data-receipt="${s.id}" ${openReceipts.has(s.id)?'open':''}><summary>Why we kept it · 5 checks passed · freshness and outcome score ${s.score}/100</summary><ul>${s.gates.map(g=>`<li>${esc(g)}</li>`).join('')}${(s.alsoReportedBy||[]).map(x=>`<li>Corroborated by <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.source)}</a> (${esc(x.host)})</li>`).join('')}</ul></details>`}
 function passBox(s){return `<div class="pass"><strong>Pass it on:</strong> ${esc(ACTIONS[s.category]||ACTIONS['Good Things'])}<br>
 <label><input type="checkbox" data-done="${s.id}" ${done.has(s.id)?'checked':''}> I did this</label></div>`}
 function actions(s){const isSaved=savedIds.has(s.id);return `<div class="actions">
@@ -61,13 +77,13 @@ function cardBody(s,extra){return `<div class="body">${kicker(s,extra)}
 ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
 <p class="src">Photo and story via <strong>${esc(s.source)}</strong> · ${esc(s.host)}</p>${actions(s)}</div>`}
 function slugOf(s){return s.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'-'+s.id}
-function card(s,extra,rank){return `<article class="card"><div class="ph">${photo(s)}</div>${rank?`<div class="body" style="padding-bottom:0"><span class="rankTag">#${rank} in this list</span></div>`:''}${cardBody(s,extra)}</article>`}
+function card(s,extra,rank,eager){return `<article class="card"><div class="ph">${photo(s,eager)}</div>${rank?`<div class="body" style="padding-bottom:0"><span class="rankTag">#${rank} in this list</span></div>`:''}${cardBody(s,extra)}</article>`}
 function ecard(s,i,lead){
  if(lead)return `<article class="ecard lead"><div class="ph">${photo(s,true)}
  <span class="step">${i+1} / ${EDITION.length} · ${esc(s.place)}</span><span class="stamp">5 checks passed</span></div>${cardBody(s)}</article>`;
  return `<article class="ecard"><div class="body">
  <div class="thumbRow"><div>
- <div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span>${i+1} / ${EDITION.length} · ${esc(s.category)} · ${esc(s.place)} · <span data-age="${s.id}">${age(ageHoursLive(s))}</span></div>
+ <div class="kicker ${CATCLASS[s.category]||'cat-Good'}"><span class="dot"></span><span class="kseg">${i+1} / ${EDITION.length}</span><span class="ksep">·</span><span class="kseg">${esc(s.category)}</span><span class="ksep">·</span><span class="kseg">${esc(s.place)}</span><span class="ksep">·</span><span class="kseg" data-age="${s.id}">${age(ageHoursLive(s))}</span></div>
  <h3><a href="${esc(s.link)}" target="_blank" rel="noopener" data-read="${s.id}">${esc(s.title)}</a></h3>
  </div>${s.image?`<img class="thumb" src="${esc(s.image)}" alt="Photo from ${esc(s.source)}" loading="lazy" referrerpolicy="no-referrer" onload="__imgLoaded(this)" onerror="__imgFallback(this)" data-src="${esc(s.image)}">`:''}</div>
  ${summaryBlock(s)}${alsoLine(s)}${receipt(s)}${passBox(s)}
@@ -75,24 +91,13 @@ function ecard(s,i,lead){
 }
 function morningEdition(list){
  const cutoff=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');
- const poolAll=list.filter(s=>s.title.length>=12&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
- const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
- const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
- const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
- const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
- const GOODC=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|celebrat\w+|donat\w+|gift\w*|support\w*|hope|joy|honou?r\w*)\b/gi;
- const weak=/warming winters|rewriting the script|\burges\b|amid .*recovery|beneficiaries|philanthropic|foundation|group rallies|corporate|\bcampaign\b/i;
- const rank=s=>(s.title.match(GOODC)||[]).length*6-(scary.test(s.title)?18:0)-(weak.test(s.title)?30:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
- const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
-  const out=[],srcs=new Set(),cats=new Set(),places=new Set();
-  for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
-   if(varyCat&&cats.has(s.category))continue;
-   if(varyPlace&&s.placeKind!=='global'&&places.has(s.place))continue;
-   out.push(s);srcs.add(s.source);cats.add(s.category);places.add(s.place)}
-  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
- }
- return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
+ const blocked=/assassination|hamas|hezbollah|militant|airstrike|missile|invasion|hostage|war crime|genocide|murder|shooting|crime|weekly roundup|roundup|more good news from this week|ancient (scythia|egyptian|greek|roman)|herodotus|myths|expert explains|where to stay|resort & spa/i;
+ const pool=list.filter(x=>x.title.length>=12&&Date.parse(x.date)<cutoff&&(cutoff-Date.parse(x.date))<=36*36e5&&!blocked.test(x.title+' '+(x.excerpt||''))&&(x.excerpt||'').length>=70&&x.category!=='Good Things');
+ const ageAt=x=>Math.max(0,(cutoff-Date.parse(x.date))/36e5);
+ const rank=x=>(ageAt(x)<=12?18:ageAt(x)<=24?8:-8)+(x.placeKind==='reported'?10:-14)+(x.image?8:-20)-(/^(how|why)\b/i.test(x.title)?10:0);
+ return [...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id))
+  .filter((x,i,a)=>a.findIndex(y=>y.source===x.source)===i).slice(0,5)
+  .sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
 }
 function streak(){
  const days=new Set(store('fl-streak-days','[]'));let n=0;const d=new Date();
@@ -152,7 +157,7 @@ function renderFeed(append,keepCount){
  if(!append){currentList=feedList();renderedCount=0;$('#grid').innerHTML=''}
  const want=append?18:Math.max(18,keepCount||0);
  const next=currentList.slice(renderedCount,renderedCount+want);
- if(next.length)$('#grid').insertAdjacentHTML('beforeend',next.map((s,i)=>card(s,'',renderedCount+i+1)).join(''));
+ if(next.length)$('#grid').insertAdjacentHTML('beforeend',next.map((s,i)=>card(s,'',renderedCount+i+1,renderedCount+i===0)).join(''));
  renderedCount+=next.length;
  $('#empty').hidden=currentList.length>0;
  const et=$('#emptyText');if(et)et.textContent=savedOnly&&!savedIds.size?'You have not saved any stories yet. Tap Save on a story first, then it will appear here and on the Saved page.':savedOnly?'None of your saved stories match these filters.':'Nothing matches that yet. Try a kinder word.';
@@ -184,7 +189,7 @@ function renderAtlas(){
  $('#placeStats').innerHTML=
   `<div class="stat"><div class="n">${DATA.count}</div><div class="l">checked stories kept</div></div>
    <div class="stat"><div class="n">${DATA.reportedCountryCount||DATA.countryCount}</div><div class="l">countries named in reporting</div></div>
-   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries glowing on the globe in total (named in stories + publisher-home-only)</div></div>
+   <div class="stat"><div class="n">${DATA.countryCount}</div><div class="l">countries named in the stories</div></div>
    <div class="stat"><div class="n">${DATA.continentCount}</div><div class="l">continents</div></div>
    <div class="stat"><div class="n">${DATA.withPhoto}</div><div class="l">with a real photo</div></div>`;
  globeState.markers=places;
@@ -197,7 +202,7 @@ function renderAtlas(){
   selectCountry(first.place,!keep&&!!want);
  }
  const cap=$('#globeCap');
- if(cap){const named=DATA.reportedCountryCount||places.length,extra=Math.max(0,places.length-named);cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing ('+named+' named in stories'+(extra?' + '+extra+' publisher-home only':'')+') · drag to spin · gold line = sunrise now'}
+ if(cap){const named=DATA.reportedCountryCount||places.length,extra=Math.max(0,places.length-named);cap.textContent='● Live globe · '+plural(places.length,'country')+' glowing ('+named+' named in stories'+') · drag to spin · gold line = sunrise now'}
  $('#countryChips').innerHTML=places.map(p=>
   `<button type="button" data-place="${esc(p.place)}">${FLAGS[p.place]||'🌍'} ${esc(p.place)} <b>${p.n}</b></button>`).join('');
  const pp=$('#passport');const passportText=readPlaces.size?
@@ -279,7 +284,8 @@ function render(){
   $('#edBadge').textContent='No edition could be formed honestly at the last refresh.';
   $('#edGrid').innerHTML='<div class="panel"><p>The publishers are quiet right now. The full feed below still has checked good things.</p></div>';
  }
- const proof=$('#proofText');if(proof)proof.textContent=`${DATA.count} checked stories kept · ${DATA.reportedCountryCount||DATA.countryCount} countries named in the stories themselves · ${DATA.corroboratedCount||0} also reported by another publisher · last checked ${utcTime(DATA.generatedAt)} · we check again every minute.`;
+ const proof=$('#proofText');if(proof)proof.textContent=`Feed checked ${utcTime(DATA.generatedAt)} · edition frozen for ${DATA.editionDate||''} UTC · ${DATA.count} checked stories kept · ${DATA.reportedCountryCount||DATA.countryCount} countries named in the stories themselves · ${DATA.corroboratedCount||0} also reported by another publisher · feed checks again every minute while a page is open.`;
+ renderCheckLog();
  const st=streak();
  $('#endBand').innerHTML=`<div class="endband"><p class="big">You are caught up.</p>
  <p>Five good things, five minutes. No infinite scroll, no outrage refill.
@@ -292,7 +298,7 @@ function render(){
  updateProg();const fl=$('#footerLive');if(fl)fl.textContent='Live · '+DATA.count+' stories · checked '+utcTime(DATA.generatedAt)+' · checks again every minute';
  const edIds=new Set(EDITION.map(x=>x.id));
  $('#teaser').innerHTML=[...all].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6)
-  .map(s=>card(s,ageHoursLive(s)<24?' · NEW':'')).join('');
+  .map((s,i)=>card(s,ageHoursLive(s)<24?' · NEW':'',0,i===0)).join('');
  const cats=['All',...new Set(all.map(x=>x.category))];
  if(!cats.includes(cat))cat='All';
  const chipsEl=$('#cats'),keepScroll=chipsEl.scrollLeft;
@@ -302,7 +308,7 @@ function render(){
  chipsEl.scrollLeft=keepScroll;
  const placeSel=$('#placeSel');
  const namedN=DATA.reportedCountryCount||DATA.countryCount,homeOnlyN=Math.max(0,(DATA.countryCount||0)-namedN);
- placeSel.innerHTML='<option value="All">All countries ('+namedN+' named in stories'+(homeOnlyN?' + '+homeOnlyN+' publisher-home only':'')+')</option>'+DATA.countries.map(c=>{const n=all.filter(x=>x.place===c).length,rep=all.filter(x=>x.place===c&&x.placeKind==='reported').length;return `<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)} (${n})${rep?'':' · publisher-home only'}</option>`}).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
+ placeSel.innerHTML='<option value="All">All countries ('+namedN+' named in stories'+')</option>'+DATA.countries.map(c=>{const n=all.filter(x=>x.place===c).length,rep=all.filter(x=>x.place===c&&x.placeKind==='reported').length;return `<option value="${esc(c)}" ${c===placeFilter?'selected':''}>${esc(c)} (${n})</option>`}).join('')+`<option value="Global" ${placeFilter==='Global'?'selected':''}>Several countries / no single country (${all.filter(x=>x.placeKind==='global').length})</option>`;
  const tierName=t=>({'good-news':'Good-news publisher','wire':'General news wire (stricter check)','planet':'Planet publisher','community':'Community publisher','kindness':'Kindness publisher'}[t]||t);$('#sources').innerHTML=DATA.sources.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(tierName(x.tier))}</td><td>${x.ok?'Responded':'Did not respond'}</td><td>${plural(x.kept,'story')}</td></tr>`).join('');
  renderAtlas();renderFiltered();renderFeed(false,renderedCount);renderSaved();
 }
@@ -362,7 +368,7 @@ document.addEventListener('toggle',e=>{
  const sm=e.target.closest&&e.target.closest('[data-summary]');
  if(sm)sm.open?openSummaries.add(sm.dataset.summary):openSummaries.delete(sm.dataset.summary);
 },true);
-// ---- Live 24/7 engine ----
+// ---- Live feed engine ----
 // The globe rotates every animation frame and the sunrise line follows the
 // real UTC clock. News itself is checked every 60 seconds (publishers do
 // not publish every second, and reading 54 newsrooms every second would
@@ -394,7 +400,7 @@ async function load(manual,btn){
   if(r.status===304){liveFailures=0;scheduleLive(LIVE_MS);
    const built=r.headers.get('x-feed-generated-at');
    if(built){lastGeneratedAt=built;const u=$('#updated');if(u)u.textContent=utcTime(built)}
-   updateFreshness(new Date().toISOString());
+   updateFreshness(new Date().toISOString());recordClientCheck(DATA?DATA.count:0);
    const msg='● Live · checked '+utcTime()+', no new story since the last check · '+freshnessText()+'.';
    $('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg='Checked just now — no new story since the last check.';
    return}
@@ -407,8 +413,21 @@ async function load(manual,btn){
    const landed=fresh.stories.filter(x=>!oldIds.has(x.id)).length;
    const y=window.scrollY,active=document.activeElement;
    const focusId=active&&active.id,selStart=active&&active.selectionStart,selEnd=active&&active.selectionEnd;
+   // Reading anchor: the card nearest the top of the viewport stays at
+   // the same offset after refresh, so new stories above never shove
+   // the paragraph being read down the page.
+   let anchorId=null,anchorOffset=0;
+   document.querySelectorAll('#grid .card,#edGrid .ecard,#teaser .card').forEach(cardEl=>{
+    const r=cardEl.getBoundingClientRect();
+    if(anchorId===null&&r.bottom>80){const link=cardEl.querySelector('[data-read]');
+     if(link){anchorId=link.dataset.read;anchorOffset=r.top}}});
    DATA=fresh;lastGeneratedAt=fresh.generatedAt;lastVersion=fresh.version||'';
-   render();window.scrollTo(0,y);
+   render();
+   let restored=false;
+   if(anchorId&&y>80){const link=document.querySelector('[data-read="'+anchorId+'"]');
+    const cardEl=link&&link.closest('.card,.ecard');
+    if(cardEl){window.scrollTo(0,window.scrollY+cardEl.getBoundingClientRect().top-anchorOffset);restored=true}}
+   if(!restored)window.scrollTo(0,y);
    if(focusId){const el=document.getElementById(focusId);
     if(el&&document.activeElement!==el){el.focus({preventScroll:true});
      try{el.setSelectionRange(selStart,selEnd)}catch(e){}}}
@@ -419,7 +438,7 @@ async function load(manual,btn){
   }
   if(!changed){DATA=fresh;lastGeneratedAt=fresh.generatedAt;const u=$('#updated');if(u)u.textContent=utcTime(fresh.generatedAt);const c=$('#count');if(c)c.textContent=fresh.count;const rc=$('#rejCount');if(rc)rc.textContent=fresh.rejectedCount}
   scheduleLive(Math.max(15,(fresh.refreshIntervalSeconds||60))*1000);
-  updateFreshness(new Date().toISOString());
+  updateFreshness(new Date().toISOString());recordClientCheck(fresh.count);
   if(manual||changed){const msg='● Live · checked '+utcTime()+' · '+fresh.count+' stories · '+freshnessText()+'.';
    if(!$('#status').textContent.includes('just landed')){$('#status').textContent=msg;$('#edStatus').textContent=msg;manualMsg='Checked just now · '+fresh.count+' stories · '+freshnessText()+'.'}}
  }catch(e){
@@ -744,11 +763,12 @@ $('#addForm').onsubmit=async e=>{e.preventDefault();
    body:JSON.stringify({url,why,category:catSel})});
   const d=await r.json();
   if(!d.ok){fail(d.message||'That did not pass the checks.',d.gates);return}
-  $('#addStatus').textContent='All five checks passed. Your queue ticket is below.';
+  $('#addStatus').textContent='Received — all five checks passed. Send the ticket to the public queue to put it in review.';try{localStorage.setItem('fl-my-ticket',JSON.stringify({ticket:d.ticket,status:'received',at:d.queuedAt}))}catch(e){}
   $('#ticketBox').innerHTML=`<div class="ticket"><div class="sub" style="margin:0">Queue ticket · ${esc(d.queuedAt)}</div>
    <div class="code">${esc(d.ticket)}</div>
    <ul class="gateList">${d.gates.map(g=>`<li>${esc(g.label)}${g.detail?' — '+esc(g.detail):''}</li>`).join('')}</ul>
-   <p style="margin:0">A maintainer reviews every ticket before it can enter the feed. Keep the ticket code; the public queue link below carries it.</p></div>`;
+   <div class="steps" aria-label="Submission status"><span class="stepPill on">1 · Received ✓</span><span>→</span><span class="stepPill">2 · In review</span><span>→</span><span class="stepPill">3 · Reviewed</span></div>
+   <p style="margin:0">Status now: <strong>${esc(d.statusLabel||'Received')}</strong>. ${esc(d.nextStep||'A maintainer reviews every ticket before it can enter the feed.')} Keep the ticket code; the public queue link below carries it.</p></div>`;
   const out=$('#addOut');out.hidden=false;
   out.value='A good thing worth sharing: '+why+'\nOriginal source: '+url+'\nFirst Light queue ticket: '+d.ticket+'\nvia First Light (poidh #1627)';
   const issue='https://github.com/cacacantik55/first-light-1627/issues/new?title='+
@@ -772,12 +792,16 @@ async function loadQueue(){
  try{
   const r=await fetch('/api/queue');const d=await r.json();
   const html=d.items&&d.items.length?d.items.map(x=>`<article class="queueCard">
-   <p><strong>${esc(x.ticket||'Visitor ticket')}</strong> · ${x.state==='open'?'waiting for review':'reviewed'} · ${new Date(x.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})} UTC</p>
+   <p><strong>${esc(x.ticket||'Visitor ticket')}</strong> <span class="statusPill ${esc(x.status||'received')}">${esc(x.statusLabel||'Received — waiting for review')}</span> · sent ${new Date(x.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})} UTC${x.updatedAt&&x.updatedAt!==x.createdAt?' · updated '+new Date(x.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})+' UTC':''}</p>
    <h3>${esc(x.title)}</h3>
    <p>${x.host?'Original source: '+esc(x.host):'Original source in ticket'}${x.by?' · sent by @'+esc(x.by):''}</p>
    <p>${x.reactions?'♥ '+x.reactions+' · ':''}${x.comments?x.comments+' comments · ':''}<a href="${esc(x.url)}" target="_blank" rel="noopener">See the public ticket</a></p></article>`).join('')
    :`<article class="queueCard"><h3>No visitor tickets yet</h3><p>${esc(d.note||'Yours could be the first one in the Dawn Queue.')}</p><p><a href="/submit">Send the first good thing</a></p></article>`;
   targets.forEach(el=>el.innerHTML=html);
+  try{const mine=JSON.parse(localStorage.getItem('fl-my-ticket')||'null');
+   const hit=mine&&(d.items||[]).find(x=>x.ticket===mine.ticket);
+   if(hit&&hit.status!==mine.status){mine.status=hit.status;localStorage.setItem('fl-my-ticket',JSON.stringify(mine));
+    showToast('Your ticket '+mine.ticket+' is now: '+(hit.statusLabel||hit.status))}}catch(e){}
  }catch(e){targets.forEach(el=>el.innerHTML='<article class="queueCard"><h3>The Dawn Queue is reconnecting</h3><p>Submissions still work. Nothing is hidden and nothing auto-publishes.</p></article>')}
 }
 loadQueue();setInterval(()=>{if(!document.hidden)loadQueue()},5*60*1000);

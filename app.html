@@ -277,6 +277,20 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 @media(max-width:760px){.dateline{flex-wrap:wrap}.dateline span{white-space:normal}.counters span:nth-child(3),.counters span:nth-child(4){display:inline}}
 @media(max-width:760px){.navCount{position:absolute;top:4px;right:4px;margin:0;min-width:19px;height:19px}.kicker{gap:5px 7px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.checkLog{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.checkLog b{color:var(--ink)}
+.statusPill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2)}
+.statusPill.received{background:#fef3c7;color:#92400e}
+.statusPill.in-review{background:#dbeafe;color:#1e40af}
+.statusPill.reviewed{background:#dcfce7;color:#166534}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:13px}
+.steps .stepPill{padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.steps .stepPill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.queueCard p,.ticket{overflow-wrap:anywhere}
+@media(max-width:560px){.checkLog{font-size:12px;gap:4px 10px}.ticket .code{font-size:22px}.actions .btn,.actions button{min-height:44px}}
+.ecard .kicker{line-height:1.45;overflow-wrap:break-word}
+.thumbRow{grid-template-columns:minmax(0,1fr) 92px}
+@media(max-width:420px){.thumbRow{grid-template-columns:minmax(0,1fr) 76px}}
 </style></head><body>
 <a class="skip" href="#edition">Skip to today's edition</a>
 <nav class="topnav" aria-label="First Light menu"><div class="wrap">
@@ -318,7 +332,7 @@ html[data-theme="dark"] .warning{background:#33240d;color:#ffe2a8;border-color:#
 <span>Feed built <b id="updated">…</b></span>
 <span>No account · no tracking</span>
 <span><a href="https://poidh.xyz/base/bounty/1627">Built for poidh bounty #1627</a></span>
-</div><div class="proofStrip" id="proofStrip"><span>● <b>Live 24/7</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>How it works</b> = where stories come from and the five checks.</span><span><b>Send news</b> = share a good thing for human review.</span><span><b>Saved</b> = your bookmarks on this device only.</span></div></div></header>
+</div><div class="proofStrip" id="proofStrip"><span>● <b>Live feed</b></span><span id="proofText">Checking publishers every minute; today’s five are frozen so the ritual does not move.</span><a href="/rss.xml">RSS</a><a href="/edition">Morning card</a></div><div class="checkLog" id="checkLog" aria-label="Last five feed checks with timestamps"><span>Last checks: checking…</span></div><div class="guide" aria-label="Plain-language guide"><span><b>New here?</b></span><span><b>Today</b> = five good things, then stop.</span><span><b>All news</b> = the full checked list.</span><span><b>Countries</b> = tap a place on the globe.</span><span><b>Proof</b> = prizes you can verify yourself.</span><span><b>Kept out</b> = headlines we rejected, with reasons.</span><span><b>How it works</b> = where stories come from and the five checks.</span><span><b>Send news</b> = share a good thing for human review.</span><span><b>Saved</b> = your bookmarks on this device only.</span></div></div></header>
 
 <main class="wrap">
 <!-- TODAY -->

@@ -107,8 +107,11 @@ module.exports=async(req,res)=>{
  }catch(e){/* duplicate check is best-effort */}
  gates.push({ok:true,label:'Check 5 of 5 · not a duplicate',detail:'not in the current feed'});
 
- return done(true,'All five checks passed.',{
+ return done(true,'Received. All five checks passed; send the ticket to the public queue to put it in review.',{
   ticket:ticket(url,why),
+  status:'received',
+  statusLabel:'Received — checks passed, not yet in review',
+  nextStep:'Send the ticket to the public Dawn Queue; it then shows as In review until a maintainer decides.',
   queuedAt:new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',
  });
 };

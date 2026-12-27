@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
   const rows=ed.map((s,i)=>{
    const lines=wrap(s.title,58);
    return `<g transform="translate(72 ${218+i*72})"><circle cx="14" cy="14" r="14" fill="${colors[i%5]}"/><text x="14" y="20" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#faf7f0">${i+1}</text>
-   <text x="48" y="10" font-family="Arial" font-size="15" font-weight="700" letter-spacing="2" fill="${colors[i%5]}">${esc((s.category+' · '+s.place).toUpperCase())}</text>
+   <text x="48" y="10" font-family="Arial" font-size="15" font-weight="700" letter-spacing="2" fill="${colors[i%5]}">${esc((s.category+' · '+s.place+' · '+String(s.date).slice(0,10)).toUpperCase())}</text>
    ${lines.map((l,j)=>`<text x="48" y="${38+j*27}" font-family="Georgia,serif" font-size="25" fill="#1a1714">${esc(l)}</text>`).join('')}</g>`;
   }).join('');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

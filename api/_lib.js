@@ -99,7 +99,11 @@ function staleEvent(excerpt,now=Date.now()){
  return now-Date.UTC(yr,mon,day)>45*864e5;
 }
 const BAIT2=/(one dead|migrant boat|scores? \d+ points|win over|what (?:they|he|she) did next|couldn'?t tell|free to reveal|\d+-second rule|win every conversation|things .*never told|secret .*teachers|what happened next|you need to see|watch .*moment|caught on camera|rally for .*win|christmas win over|win over .*lakers|defeat(?:ed|s)? .*\b\d+-\d+\b|beat .*\b\d+-\d+\b)/i;
-const LISTICLE=/(^\s*(\d+|ten|five|seven|nine)\b.*\b(things|ways|tips|reasons|facts|photos|officers|stories)\b|here are \d+|roundup|best of the year|year in review|most-read|top \d+ stories)/i;
+const LISTICLE=/(^\s*(\d+|ten|five|seven|nine)\b.*\b(things|ways|tips|reasons|facts|photos|officers|stories)\b|:\s*\d+\b.*\b(innovations|things|ways|tips|reasons|stories)\b|here are \d+|roundup|best of the year|year in review|most-read|top \d+ stories)/i;
+const HARD_BLOCK=/\b(assassination|assassin|plot to kill|hamas|hezbollah|militants?|armed groups?|airstrikes?|missile strikes?|invasion|hostages?|war crimes?|genocide|ethnic cleansing|coup|murder\w*|shooting|stabbing|robbery|theft|fraud|corruption|rape|terror\w*|bomb\w*|crime|criminals?)\b|under protection over .* fears|assassination fears/i;
+const ROUNDUP_EVERGREEN=/(weekly roundup|roundup of|more good news from this week|good news from this week|best good news worth|year in review|best of the year|ancient (?:scythia|egyptian|greek|roman)|herodotus|egyptian myths|myths cast|history of|historical (?:seers|priests|figures)|series brings .* perspectives|parenting coaches|expert explains|where to stay in|travel guide|things to do in|hotel .* resort|resort & spa)/i;
+const NEGATIVE_FRAME=/\b(rage|fuming|controversial|howler|demands more|latest error|firing line|demands .* back|share of profits|winning the lottery|lotto winner|chikungunya)\b/i;
+function isHardBlocked(title,excerpt){const t=(title||'')+' '+String(excerpt||'').slice(0,700);return HARD_BLOCK.test(t)||ROUNDUP_EVERGREEN.test(t)||NEGATIVE_FRAME.test(title||'')}
 const GOOD=/\b(saved?|rescu\w+|recover\w+|restor\w+|protect\w+|breakthrough|discov\w+|first|record|wins?|won|award|help\w*|kindness|community|volunteer\w*|plant\w*|clean\w*|reunit\w+|adopt\w+|heal\w*|cure|treatment|solar|renewable|conservation|endangered|release[ds]?|return\w*|free[ds]?|builds?|built|opens?|opened|launches?|achiev\w+|milestone|hope|joy|celebrat\w+|donat\w+|gift\w*|support\w*|miracle|finally|inspir\w+|greener|retire\w*|mission|stitch\w*|powering|ban[sn]?|connects?|habitat|signed|signing|designed|glow\w*|lights?|schools?|homes?|water|forest|ocean|wildlife|species|bees?|farmers?|students?|children|kids|mother|father|grandmother|neighbours?|neighbors?|stranger|garden|library|museum|festival|music|art|dance|song|poem|photo|wedding|birthday|eradicate\w*|eliminat\w*|outliv\w*|brings back|sparked|movement|drops?|falls?|declin\w*|soap|teachers?|effect|gave|giving|millions|walking|athletes|phase out|protects|boost|wins|honou?r\w*|grant|funding for|reopens?|reviv\w+|thriving|flourish\w*|comeback|surviv\w+|hero\w*|generos\w*|compassion|friendship|together|united|peace|agreement to protect|village|glaciers?|charity|champion|ranking|protein|making new|new ones|outsell\w+|skyrocket\w+|literacy|sanitation|seaweed|animal welfare|breaks down|transform\w+ .* lives)\b/gi;
 const CATS=[
  ['Breakthroughs',/\b(nuclear|geothermal|reactors?|scientists?|researchers?|research|study|breakthrough|discover\w*|vaccine|treatment|cure|spaceflight|space|nasa|telescope|technology|robot\w*|medicine|medical|health|startup|bone|jawbone|viking|subtitles?|hearing loss|soil test|malaria|eradicate\w*|cells?|device|invention|engineer\w*|mars|moon|astronaut\w*|ai model|battery|solar cell)\b/gi],
@@ -109,6 +113,11 @@ const CATS=[
  ['Culture & Joy',/\b(music|art|artist|film|book|dance|celebrat\w*|wedding|birthday|photo|pictures?|poet\w*|theatre|theater|song|singer|christmas|santa|dog|cat|puppy|kitten|soccer|athletes?|documentary|traditions|festival|choir|orchestra|northern lights|stockings?|ornaments?|contest|selfie|laughter|laugh)\b/gi],
 ];
 function classify(title,excerpt){
+ if(/\b(dragon boat|boat racing|festival|celebrations? bring|christmas celebrations|boxing day|st stephen)/i.test(title))return 'Culture & Joy';
+ if(/\b(tuition-free|students to university|financial aid|free lunch|school meals?)\b/i.test(title))return 'Community';
+ if(/\b(protect rare species|endangered species|phase out .* logging|native forest|king cobras?|protecting .* cobras?)\b/i.test(title))return 'Planet';
+ if(/\b(eradicate malaria|malaria-free|vaccin\w*|scientists? discover)/i.test(title))return 'Breakthroughs';
+ if(/\b(neighbor'?s dog|walk .* dog|kindness|toy drive|donates? .* items|collects and donates)/i.test(title))return 'Kindness';
  if(/\bmental[- ]health\b/i.test(title))return /\b(treatment|therapy|research|study|scientists?|breakthrough|medicine|device)\b/i.test(title+' '+excerpt)?'Breakthroughs':'Community';
  if(/\b(temporary protection|under \w+ protection|refugees?|asylum|health personnel|emergency response|public health|preparedness)\b/i.test(title))return 'Community';
  if(/\b(sub-zero|kashmir|glaciers?|water security)\b/i.test(title))return 'Planet';
@@ -250,12 +259,9 @@ function placeOf(title,excerpt,src){
  if(distinct.length>2)return {place:'Global',continent:'Global',lon:src.lon,lat:src.lat,placeKind:'global'};
  if(hits.length){const pl=hits.sort((a,b)=>a.at-b.at)[0].pl;return {place:pl[0],continent:pl[1],lon:pl[2],lat:pl[3],placeKind:'reported'}}
  let best=null;
- for(const pl of PLACES){const ms=[...excerpt.matchAll(new RegExp(placeRe(pl).source,'gi'))];if(ms.length&&(!best||ms.length>best.n||(ms.length===best.n&&ms[0].index<best.at)))best={pl,at:ms[0].index,n:ms.length}}
+ for(const pl of PLACES){const ms=[...String(excerpt||'').slice(0,240).matchAll(new RegExp(placeRe(pl).source,'gi'))];if(ms.length&&(!best||ms.length>best.n||(ms.length===best.n&&ms[0].index<best.at)))best={pl,at:ms[0].index,n:ms.length}}
  if(best)return {place:best.pl[0],continent:best.pl[1],lon:best.pl[2],lat:best.pl[3],placeKind:'reported'};
- if(src.region&&src.region!=='Global'){
-  const pl=PLACES.find(p=>p[0]===src.region);
-  if(pl)return {place:pl[0],continent:pl[1],lon:pl[2],lat:pl[3],placeKind:'publisher-base'};
- }
+ // No publisher-home guessing: only a country named in the story counts.
  return {place:'Global',continent:'Global',lon:src.lon,lat:src.lat,placeKind:'global'};
 }
 function decode(s=''){let t=String(s);
@@ -350,6 +356,34 @@ function leadOf(summary){
  const cut=(out||summary).slice(0,340);return cut.slice(0,cut.lastIndexOf(' ')).trim()+'…';
 }
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+// One event, one card: paraphrased reports of the same happening must
+// merge into the first card as corroboration, never sit beside it as a
+// second card. Distinct stories that merely share a country, category
+// or season word (two Christmas celebrations in two countries) stay apart.
+const TOPIC_STOP=new Set('this that with from after their about more good news week first world people says said will would could into over under than then them they were been being have has had not but for and the a an in on of to at by as is are was it its his her he she we you our out up new'.split(' '));
+function topicStem(w){return w.replace(/(ing|edly|edly|ed|es|s)$/,'').replace(/ies$/,'y')}
+function topicTokens(text){return new Set(String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>3&&!TOPIC_STOP.has(w)).map(topicStem).filter(w=>w.length>2))}
+function topicEntities(title){return new Set((String(title||'').match(/\b[A-Z][a-z]{2,}(?:\s[A-Z][a-z]{2,})?\b/g)||[]).map(x=>x.toLowerCase()).filter(x=>!['the','this','how','why','after','first','good','news'].includes(x)))}
+function topicNumbers(text){return new Set((String(text||'').match(/\d[\d,]*/g)||[]).map(x=>x.replace(/,/g,'')))}
+function sameTopic(a,b){
+ if(!a||!b)return false;
+ const at=topicTokens(a.title),bt=topicTokens(b.title);
+ const shared=[...at].filter(w=>bt.has(w)).length;
+ const containment=shared/Math.max(1,Math.min(at.size,bt.size));
+ if(shared>=3&&containment>=0.5)return true;
+ const ae=topicEntities(a.title),be=topicEntities(b.title);
+ const sharedEnt=[...ae].filter(w=>be.has(w)).length;
+ if(sharedEnt>=2&&shared>=2)return true;
+ const samePlace=a.place&&b.place&&a.place===b.place&&a.place!=='Global';
+ const an=topicNumbers(a.title+' '+(a.excerpt||'')),bn=topicNumbers(b.title+' '+(b.excerpt||''));
+ const sharedNum=[...an].filter(w=>bn.has(w)&&w.length>=2).length;
+ if(samePlace&&sharedNum>=1&&shared>=2)return true;
+ const ax=topicTokens((a.title||'')+' '+String(a.excerpt||'').slice(0,300));
+ const bx=topicTokens((b.title||'')+' '+String(b.excerpt||'').slice(0,300));
+ const sharedX=[...ax].filter(w=>bx.has(w)).length;
+ if(sharedX>=7&&sharedX/Math.max(1,Math.min(ax.size,bx.size))>=0.45&&(samePlace||sharedEnt>=1))return true;
+ return false;
+}
 async function fetchText(url,ms=8000){
  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
  try{const r=await fetch(url,{signal:ctl.signal,headers:{'user-agent':'Mozilla/5.0 (compatible; FirstLight/3.0; +poidh 1627 good-news feed)','accept':'application/rss+xml,application/atom+xml,application/xml,text/html;q=0.8','cache-control':'no-cache'}});
@@ -397,6 +431,8 @@ async function fillImages(stories){
 // once a minute per warm instance, never once a second.
 const CACHE_TTL_MS=60*1000;
 let _cache=null,_cacheAt=0,_refreshing=null,_editionCache={date:'',ids:[]};
+const _checks=[];
+function recordCheck(result,ok,total,keptLastGood){const entry={checkedAt:new Date().toISOString(),builtAt:result.generatedAt||null,count:result.count||0,sourcesOk:ok,sourcesTotal:total,newestStoryAt:result.newestStoryAt||null,editionDate:result.editionDate||null,keptLastGood:!!keptLastGood};_checks.push(entry);while(_checks.length>5)_checks.shift();result.checks=[..._checks].reverse();return result}
 function refreshFeed(){
  if(_refreshing)return _refreshing;
  _refreshing=buildFeedFresh()
@@ -405,10 +441,11 @@ function refreshFeed(){
    const oldOk=_cache?_cache.sources.filter(x=>x.ok).length:0;
    if(_cache&&result.count>0&&(result.count<_cache.count*.65||ok<oldOk*.65)){
     // A partial publisher outage must never replace a good snapshot with
-    // a thin one. Keep serving the last good feed and retry soon.
-    _cacheAt=Date.now()-30000;return _cache;
+    // a thin one. Keep serving the last good feed and retry soon. The
+    // check itself is still recorded, honestly labelled.
+    _cacheAt=Date.now()-30000;return recordCheck(_cache,ok,result.sources.length,true);
    }
-   _cache=result;_cacheAt=Date.now();return result})
+   _cache=result;_cacheAt=Date.now();return recordCheck(result,ok,result.sources.length,false)})
   .finally(()=>{_refreshing=null});
  return _refreshing;
 }
@@ -443,6 +480,7 @@ async function buildFeedFresh(){
    else if(ageDays>FRESH_DAYS||ageDays<-1)reason='outside '+FRESH_DAYS+'-day freshness window';
    else if(/horoscope|good news in history|annual report|quote of the day|christmas greetings|podcast transcript/i.test(title))reason='not a reported story (horoscope, history note or housekeeping)';
    else if((/what gift|gift guide|watch list|movies to watch|gifts to bring|shop now|discount|coupon|deal of|sponsored|giveaway|lottery|lotto|jackpot|casino|betting/i.test(title)&&!/world champion|championship/i.test(title))||COMMERCIAL.test(title))reason='shopping, sales or prize bait';
+   else if(isHardBlocked(title,it.excerpt))reason='conflict, threat, crime, roundup or evergreen history, not a fresh good outcome';
    else if(isDeathStory(title,it.excerpt)||isNegativeSummary(title,it.excerpt))reason='death or missing-person story, not good news';
    else if(isHeavyStory(title,it.excerpt))reason='heavy background (death, displacement, crisis or melting ice), not a light good-news story';
    else if(staleEvent(it.excerpt,now))reason='outside '+FRESH_DAYS+'-day freshness window';
@@ -454,10 +492,10 @@ async function buildFeedFresh(){
    let duplicateOf=null;
    if(!reason&&(seen.has(key)||seenLinks.has(link)))duplicateOf=storyByKey.get(key)||null;
    if(!reason&&sumKey.length>120&&seenSummaries.has(sumKey))duplicateOf=storyByKey.get('sum:'+sumKey)||duplicateOf;
-   if(!reason){const toks=new Set(key.split(' ').filter(w=>w.length>3&&!['this','that','with','from','after','their','about','more','good','news','week'].includes(w)));
-    for(const prev of seenTitles){const inter=[...toks].filter(w=>prev.toks.has(w)).length;
-     if(inter>=4&&inter/Math.min(toks.size,prev.toks.size)>=0.6){duplicateOf=prev.story;break}}
-    if(!duplicateOf)seenTitles.push({toks,story:null,key})}
+   const plEarly=placeOf(title,it.excerpt,src);
+   if(!reason&&!duplicateOf){
+    const probe={title,excerpt:it.excerpt,place:plEarly.place,placeKind:plEarly.placeKind};
+    for(const prev of seenTitles){if(sameTopic(probe,prev)){duplicateOf=prev.story;break}}}
    if(!reason&&duplicateOf){
      if(duplicateOf.source!==src.name&&!(duplicateOf.alsoReportedBy||[]).some(x=>x.source===src.name)){
        duplicateOf.alsoReportedBy=[...(duplicateOf.alsoReportedBy||[]),{source:src.name,host,link}].slice(0,4);
@@ -469,17 +507,17 @@ async function buildFeedFresh(){
     if(rejected.length-rejBefore<6&&title)rejected.push({title,source:src.name,reason});
     continue}
    seen.add(key);seenLinks.add(link);if(sumKey.length>120)seenSummaries.add(sumKey);
-   const cat=classify(title,it.excerpt);
+   const cat=classify(title,'');
    if(src.tier==='wire'&&cat==='Good Things'){rejectedTotal++;reasonCounts['no clear good outcome in the headline']=(reasonCounts['no clear good outcome in the headline']||0)+1;if(rejected.length-rejBefore<6&&title)rejected.push({title,source:src.name,reason:'no clear good outcome in the headline'});continue}
-   const pl=placeOf(title,it.excerpt,src);
+   const pl=plEarly;
    const signals=(title.match(GOOD)||[]).length;
    const score=Math.min(100,Math.round(34+Math.min(24,signals*5)+(it.image?12:0)+Math.max(0,22-ageDays*0.9)+(it.excerpt.length>200?6:it.excerpt.length>90?3:0)));
    const candidate={id:hash(link),title,link,source:src.name,host,date:new Date(ts).toISOString(),
     ageHours:Math.max(0,Math.round((now-ts)/36e5)),excerpt:leadOf(it.excerpt),summary:it.excerpt,
     image:it.image.replace('fit-in/1280x960','fit-in/800x600'),editionPhoto:!!it.image,stableRank:signals*5+(it.image?12:0)+(it.excerpt.length>200?6:it.excerpt.length>90?3:0),category:cat,
-    place:pl.place,continent:pl.continent,lon:pl.lon,lat:pl.lat,placeKind:pl.placeKind,score,editionCategory:classify(title,''),editionPlace:(placeOf(title,'',src).place),
+    place:pl.place,continent:pl.continent,lon:pl.lon,lat:pl.lat,placeKind:pl.placeKind,score,editionCategory:cat,editionPlace:pl.place,
     gates:['Original publisher link ('+host+')','Published '+new Date(ts).toISOString().slice(0,10)+', inside '+FRESH_DAYS+' days','Clear good outcome in the headline','No doom, outrage, sales or bait framing','Not a duplicate of another story'],alsoReportedBy:[]};
-   candidates.push(candidate);storyByKey.set(key,candidate);if(sumKey.length>120)storyByKey.set('sum:'+sumKey,candidate);const titleRecord=seenTitles[seenTitles.length-1];if(titleRecord&&titleRecord.key===key)titleRecord.story=candidate;
+   candidates.push(candidate);storyByKey.set(key,candidate);if(sumKey.length>120)storyByKey.set('sum:'+sumKey,candidate);seenTitles.push({title,excerpt:it.excerpt,place:pl.place,placeKind:pl.placeKind,story:candidate,key});
   }
   // Rank before the per-publisher cap, so a busy newsroom's best stories
   // win the slots instead of whichever happened to be first in the feed.
@@ -504,6 +542,10 @@ async function buildFeedFresh(){
  }
  edition=[...edition].sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
  for(const e of edition)if(!stories.some(x=>x.id===e.id))stories.push(e);
+ // Edition cards must not sit photo-less because their candidate was
+ // outside the per-publisher cap when fillImages ran: borrow the
+ // article's own og:image for any edition story still missing one.
+ await fillImages(edition);
  const editionIds=edition.map(x=>x.id);
  if(editionIds.length===5)_editionCache={date:editionDate,ids:editionIds};
  const newestStoryAt=stories.length?stories.map(s=>s.date).sort().slice(-1)[0]:null;
@@ -524,26 +566,37 @@ function editionDateFor(date=new Date()){return date.toISOString().slice(0,10)}
 function editionNumberFor(dateStr){const start=Date.parse('2026-12-21T00:00:00Z');const day=Date.parse(dateStr+'T00:00:00Z');return Math.max(1,Math.floor((day-start)/864e5)+1)}
 function morningEdition(stories,dateStr=editionDateFor()){
  const cutoff=Date.parse(dateStr+'T00:00:00Z');
- // Frozen means frozen: rank only on fields that cannot move during the
- // day (title, date, source, category, place). Live score, corroboration
- // count and late og:image fills must never reshuffle today's five.
- const poolAll=stories.filter(s=>s.title.length>=12&&Date.parse(s.date)<cutoff&&(cutoff-Date.parse(s.date))<=168*36e5&&!/^\d+\s*[:.]/i.test(s.title)&&!/roundup|newsletter|podcast/i.test(s.title));
- const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
- const pool=poolAll.filter(hasPhoto).length>=5?poolAll.filter(hasPhoto):poolAll;
- const scary=/burning|inmates?|cobra|snake|earthquake|flood|\bfire\b/i;
  const ageAtCutoff=s=>Math.max(0,(cutoff-Date.parse(s.date))/36e5);
+ const hasPhoto=s=>s.editionPhoto!==undefined?s.editionPhoto:!!s.image;
+ const animalCommunity=s=>/\b(dog|cat|puppy|kitten|dolphins?|otters?|salmon|gorillas?|hippo|wildlife|species|cobras?|community|village|neighbours?|neighbors?|kindergarten|students|families)\b/i.test(s.title);
+ const weak=/warming winters|rewriting the script|\burges\b|amid .*recovery|beneficiaries|philanthropic|foundation|group rallies|corporate|\bcampaign\b|viral video|lottery|lotto|can'?t heal|howler|rage|controversial/i;
  const signals=s=>(s.title.match(GOOD)||[]).length;
- const weak=/warming winters|rewriting the script|\burges\b|amid .*recovery|beneficiaries|philanthropic|foundation|group rallies|corporate|\bcampaign\b/i;
- const rank=s=>signals(s)*6-(scary.test(s.title)?18:0)-(weak.test(s.title)?30:0)-Math.max(0,ageAtCutoff(s)-48)/3+Math.max(0,36-ageAtCutoff(s))*.35-(/upworthy/i.test(s.source)?18:0)-(/^(how|why)\b/i.test(s.title)?7:0)-(/\?$/.test(s.title)?4:0)+(s.placeKind==='reported'?3:0);
- const sorted=[...pool].sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
- for(const [maxAge,varyCat,varyPlace] of [[72,true,true],[120,true,true],[168,false,true],[168,true,false],[168,false,false]]){
-  const out=[],srcs=new Set(),cats=new Set(),places=new Set();
-  for(const s of sorted){if(out.length>=5)break;if(ageAtCutoff(s)>maxAge||srcs.has(s.source))continue;
-   if(varyCat&&cats.has(s.editionCategory||s.category))continue;
-   if(varyPlace&&s.placeKind!=='global'&&places.has(s.editionPlace||s.place))continue;
-   out.push(s);srcs.add(s.source);cats.add(s.editionCategory||s.category);places.add(s.editionPlace||s.place)}
-  if(out.length===5)return out.sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
- }
- return sorted.slice(0,5).sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
+ const rank=s=>signals(s)*6+(ageAtCutoff(s)<=12?18:ageAtCutoff(s)<=24?8:-8)-Math.max(0,ageAtCutoff(s)-24)*.8
+  +(s.placeKind==='reported'?10:-14)+(hasPhoto(s)?8:-20)+(animalCommunity(s)?6:0)
+  -((s.excerpt||'').length<70?18:0)-(weak.test(s.title)?30:0)-(/^(how|why)\b/i.test(s.title)?10:0)-(/\?$/.test(s.title)?6:0)-(/upworthy/i.test(s.source)?10:0);
+ // Fail closed: max 36h at the UTC cutoff, no old-story fallback, no
+ // roundup/evergreen/conflict leak, excerpt must carry a real summary.
+ const pool=stories.filter(s=>s.title.length>=12&&Date.parse(s.date)<cutoff&&ageAtCutoff(s)<=36
+  &&!/^\d+\s*[:.]/i.test(s.title)&&!isHardBlocked(s.title,s.excerpt)
+  &&(s.excerpt||'').length>=70&&s.category!=='Good Things')
+  .sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id)).slice(0,20);
+ if(pool.length<=5)return [...pool].sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
+ let best=null,bestScore=-Infinity;
+ const comboScore=c=>{
+  const countries=new Set(c.filter(x=>x.placeKind==='reported').map(x=>x.place));
+  const cats=new Set(c.map(x=>x.category));const conts=new Set(c.filter(x=>x.continent!=='Global').map(x=>x.continent));
+  const srcs=new Set(c.map(x=>x.source));
+  if(srcs.size<5)return -Infinity;
+  for(let i=0;i<c.length;i++)for(let j=i+1;j<c.length;j++)if(sameTopic(c[i],c[j]))return -Infinity;
+  let score=c.reduce((n,x)=>n+rank(x),0)+countries.size*16+cats.size*12+conts.size*5
+   +c.filter(x=>ageAtCutoff(x)<=12).length*7+(c.some(animalCommunity)?12:-25)
+   -(5-cats.size)*10-(5-countries.size)*14;
+  if(countries.size>=5)score+=25; if(cats.size>=4)score+=20;
+  return score};
+ for(let a=0;a<pool.length;a++)for(let b=a+1;b<pool.length;b++)for(let c=b+1;c<pool.length;c++)
+  for(let d=c+1;d<pool.length;d++)for(let e=d+1;e<pool.length;e++){
+   const combo=[pool[a],pool[b],pool[c],pool[d],pool[e]];const score=comboScore(combo);
+   if(score>bestScore){bestScore=score;best=combo}}
+ return [...best].sort((a,b)=>b.lon-a.lon||a.id.localeCompare(b.id));
 }
-module.exports={buildFeed,isDeathStory,isNegativeSummary,isHeavyStory,staleEvent,morningEdition,editionDateFor,editionNumberFor,SOURCES,FRESH_DAYS,classify,placeOf,decode,cleanSummary,summaryOf,leadOf};
+module.exports={buildFeed,sameTopic,topicTokens,isHardBlocked,isDeathStory,isNegativeSummary,isHeavyStory,staleEvent,morningEdition,editionDateFor,editionNumberFor,SOURCES,FRESH_DAYS,classify,placeOf,decode,cleanSummary,summaryOf,leadOf};

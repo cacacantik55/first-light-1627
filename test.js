@@ -101,3 +101,53 @@ assert.ok(!/Source:|Well done/.test(cleanSummary('When friends spotted a woman s
 const weakPool=[...stories.slice(0,5),{...mk(7,'2026-12-25T21:00:00Z','G','Planet','United States',-98),title:'Christmastown warming winters are rewriting the script'}];
 assert.ok(!morningEdition(weakPool,day).some(s=>s.id==='7'),'weak warming story must not enter edition');
 console.log('V22 tests passed: edition quality, Riga, Denmark fragment, rescue category');
+// V23: today's leaked edition must never pass again.
+const {isHardBlocked}=require('./api/_lib');
+assert.ok(isHardBlocked('Turkey put Hamas chief under protection over Israel assassination fears, Palestinian official tells BBC','secret messages indicating an Israeli plot to kill Hamas leaders'));
+assert.ok(isHardBlocked('Literacy rates have skyrocketed — and more good news from this week: December 26, 2026','Your weekly roundup of the best good news worth celebrating'));
+assert.ok(isHardBlocked('The Mysterious Androgynous Seers of Ancient Scythia Described by Herodotus','passages in Herodotus Histories'));
+assert.ok(isHardBlocked('Ancient Egyptian Myths Cast Gods as Rulers','myths portrayed male gods'));
+assert.ok(!isHardBlocked('Kedah sets sights on dragon boat racing revival after 14-year break','sport set to make a comeback'));
+assert.strictEqual(classify('Kedah sets sights on dragon boat racing revival after 14-year break',''),'Culture & Joy');
+assert.strictEqual(placeOf('Ring in 2027 with an All-Night Celebration','Magyar Banda will perform on December 31',{region:'Hungary',lon:20,lat:47}).place,'Global');
+const freshPool=[
+ {...mk(21,'2026-12-25T20:00:00Z','A','Culture & Joy','Thailand',101),title:'Christmas celebrations bring festive cheer to Thailand'},
+ {...mk(22,'2026-12-25T19:00:00Z','B','Culture & Joy','Malaysia',102),title:'Kedah dragon boat racing revival after break'},
+ {...mk(23,'2026-12-25T18:00:00Z','C','Community','United States',-98),title:'Wisconsin families can send students tuition-free'},
+ {...mk(24,'2026-12-25T17:00:00Z','D','Planet','Japan',138),title:'Japan to protect rare species'},
+ {...mk(25,'2026-12-25T16:00:00Z','E','Breakthroughs','Bhutan',90),title:'Bhutan becomes nation to eradicate malaria'},
+ {...mk(26,'2026-12-24T08:00:00Z','F','Culture & Joy','India',78),title:'Old parenting story from three days ago'},
+];
+const ed23=morningEdition(freshPool,'2026-12-26');
+assert.strictEqual(ed23.length,5);
+assert.ok(!ed23.some(s=>s.id==='26'),'72h story must not enter 36h edition');
+assert.ok(new Set(ed23.map(s=>s.place)).size>=5);
+console.log('V23 tests passed: conflict/roundup/evergreen blocked, title category, explicit country, 36h edition');
+
+// V24: one event one card, paraphrases merge, distinct stories stay apart.
+const {sameTopic}=require('./api/_lib');
+assert.ok(sameTopic(
+ {title:'Wisconsin families earning $100k or less can send students to university tuition-free',excerpt:'The university announced free tuition for Wisconsin families.',place:'United States'},
+ {title:'University of Wisconsin offers free tuition to families earning under $100,000',excerpt:'Wisconsin students from lower-income families will study tuition-free.',place:'United States'}),'paraphrased same event must merge');
+assert.ok(sameTopic(
+ {title:'Kedah dragon boat racing revival after 14-year break',excerpt:'Dragon boat racing returns to Kedah.',place:'Malaysia'},
+ {title:'Dragon boat races return to Kedah after fourteen years',excerpt:'Kedah welcomes back dragon boat racing.',place:'Malaysia'}),'same race, two headlines, one card');
+assert.ok(!sameTopic(
+ {title:'Christmas celebrations bring festive cheer to predominantly Buddhist Thailand',excerpt:'Thailand celebrates Christmas.',place:'Thailand'},
+ {title:'While much of the world celebrates Boxing Day, Croatia marks a different tradition',excerpt:'Croatia marks St Stephen day.',place:'Croatia'}),'different countries and traditions must not merge');
+assert.ok(!sameTopic(
+ {title:'Japan to require developers to protect rare species',excerpt:'New rules protect rare species in Japan.',place:'Japan'},
+ {title:'Bhutan becomes first nation to eradicate malaria',excerpt:'Bhutan eliminated malaria.',place:'Bhutan'}),'unrelated stories must not merge');
+// Edition combo never carries the same event twice.
+const dupPool=[
+ {...mk(31,'2026-12-25T20:00:00Z','A','Community','United States',-98),title:'Wisconsin families earning $100k or less can send students tuition-free',excerpt:'The university announced free tuition for Wisconsin families earning less. '.repeat(2)},
+ {...mk(32,'2026-12-25T19:00:00Z','B','Community','United States',-98),title:'University of Wisconsin offers free tuition to families earning under $100,000',excerpt:'Wisconsin students from lower-income families will study tuition-free. '.repeat(2)},
+ {...mk(33,'2026-12-25T18:00:00Z','C','Planet','Japan',138),title:'Japan to require developers to protect rare species',excerpt:'New rules protect rare species across Japan. '.repeat(2)},
+ {...mk(34,'2026-12-25T17:00:00Z','D','Kindness','United Kingdom',-2),title:'Four guys write a letter asking to walk their new neighbour dog',excerpt:'Neighbours offered to walk the dog every day. '.repeat(2)},
+ {...mk(35,'2026-12-25T16:00:00Z','E','Culture & Joy','Thailand',101),title:'Christmas celebrations bring festive cheer to Thailand',excerpt:'Thailand celebrated Christmas with lights and music. '.repeat(2)},
+ {...mk(36,'2026-12-25T15:00:00Z','F','Breakthroughs','Bhutan',90),title:'Bhutan becomes first nation to eradicate malaria',excerpt:'Bhutan eliminated malaria after years of work. '.repeat(2)},
+];
+const ed24=morningEdition(dupPool,'2026-12-26');
+assert.strictEqual(ed24.length,5);
+assert.ok(!(ed24.some(s=>s.id==='31')&&ed24.some(s=>s.id==='32')),'edition must not carry same event twice');
+console.log('V24 tests passed: topic dedup paraphrases merge, distinct stay apart, edition one-event-one-card');
